@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { getUsuarios, deleteUsuario } from '@/lib/api';
+import { getUsuarios, deleteUsuario, updatePlanUsuario, type UsuarioAdmin, type PlanEspecialista } from '@/lib/api';
 import { formatDate } from '@/utils';
 import { Trash2 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 
-interface Usuario {
-  id: string;
-  nombre: string;
-  email: string;
-  rol: string;
-  createdAt: string;
-}
+type Usuario = UsuarioAdmin;
+
+const PLAN_LABEL: Record<PlanEspecialista, string> = {
+  GRATUITO: 'Gratuito',
+  PREMIUM: 'Premium',
+};
 
 const ROL_COLORS: Record<string, string> = {
   CLIENTE: 'bg-blue-100 text-blue-700',
@@ -25,7 +24,9 @@ export function Admin() {
   const [error, setError] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [confirmPlanId, setConfirmPlanId] = useState<string | null>(null);
+  const [savingPlan, setSavingPlan] = useState<string | null>(null);
 
   useEffect(() => {
     getUsuarios()
@@ -35,16 +36,30 @@ export function Admin() {
   }, []);
 
   const handleDelete = async (id: string) => {
-    setDeleteError('');
+    setActionError('');
     setDeleting(id);
     try {
       await deleteUsuario(id);
       setUsuarios((prev) => prev.filter((u) => u.id !== id));
       setConfirmId(null);
     } catch (err: any) {
-      setDeleteError(err.message || 'Error al eliminar usuario');
+      setActionError(err.message || 'Error al eliminar usuario');
     } finally {
       setDeleting(null);
+    }
+  };
+
+  const handleCambiarPlan = async (id: string, plan: PlanEspecialista) => {
+    setActionError('');
+    setSavingPlan(id);
+    try {
+      const res = await updatePlanUsuario(id, plan);
+      setUsuarios((prev) => prev.map((u) => (u.id === res.id ? { ...u, plan: res.plan } : u)));
+      setConfirmPlanId(null);
+    } catch (err: any) {
+      setActionError(err.message || 'Error al cambiar el plan');
+    } finally {
+      setSavingPlan(null);
     }
   };
 
@@ -67,9 +82,9 @@ export function Admin() {
         </div>
       )}
 
-      {deleteError && (
+      {actionError && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
-          {deleteError}
+          {actionError}
         </div>
       )}
 
@@ -86,6 +101,7 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Nombre</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
                   <th className="px-4 py-3 text-left font-semibold">Rol</th>
+                  <th className="px-4 py-3 text-left font-semibold">Plan</th>
                   <th className="px-4 py-3 text-left font-semibold">Registro</th>
                   <th className="px-4 py-3 text-right font-semibold">Acción</th>
                 </tr>
@@ -103,6 +119,53 @@ export function Admin() {
                       >
                         {u.rol}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {u.rol === 'ESPECIALISTA' && u.plan ? (
+                        (() => {
+                          const destino: PlanEspecialista = u.plan === 'PREMIUM' ? 'GRATUITO' : 'PREMIUM';
+                          return (
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
+                                  u.plan === 'PREMIUM' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600'
+                                }`}
+                              >
+                                {PLAN_LABEL[u.plan]}
+                              </span>
+                              {confirmPlanId === u.id ? (
+                                <>
+                                  <span className="text-xs text-gray-500">¿Pasar a {PLAN_LABEL[destino]}?</span>
+                                  <button
+                                    onClick={() => handleCambiarPlan(u.id, destino)}
+                                    disabled={savingPlan === u.id}
+                                    className="text-xs font-semibold text-teal-700 hover:text-teal-900 disabled:opacity-50"
+                                  >
+                                    {savingPlan === u.id ? 'Guardando...' : 'Sí, cambiar'}
+                                  </button>
+                                  <button
+                                    onClick={() => setConfirmPlanId(null)}
+                                    disabled={savingPlan === u.id}
+                                    className="text-xs text-gray-500 hover:text-gray-700 disabled:opacity-50"
+                                  >
+                                    Cancelar
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  onClick={() => setConfirmPlanId(u.id)}
+                                  disabled={savingPlan !== null}
+                                  className="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline disabled:opacity-50"
+                                >
+                                  Pasar a {PLAN_LABEL[destino]}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
                     <td className="px-4 py-3 text-right">
