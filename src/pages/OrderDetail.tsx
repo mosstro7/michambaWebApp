@@ -10,8 +10,11 @@ import {
   updateProposalStatus,
   reactivarPropuesta,
   getCategories,
+  isApiError,
 } from '@/lib/api';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
+import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
+import { useCupo } from '@/hooks/useCupo';
 import { useAuthStore } from '@/store/authStore';
 import {
   OrderStatus,
@@ -535,17 +538,25 @@ function ProposalModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  // El modal solo se abre para ESPECIALISTA.
+  const { plan, cupo, refresh: refreshCupo } = useCupo(true);
+  const sinCupo = cupoAgotado(plan, cupo);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sinCupo) return;
     setError('');
     setIsSubmitting(true);
     try {
       await createProposal(orderId, Number(precio), mensaje);
       setSuccess(true);
       onCreated();
+      refreshCupo();
     } catch (err: any) {
       setError(err.message || 'Error al enviar la propuesta');
+      // Límite alcanzado desde otra pestaña o con datos viejos: se actualiza el
+      // cupo para que el botón quede deshabilitado con la fecha.
+      if (isApiError(err, 'LIMITE_PLAN_GRATUITO')) refreshCupo();
     } finally {
       setIsSubmitting(false);
     }
@@ -578,6 +589,7 @@ function ProposalModal({
                 {error}
               </div>
             )}
+            <CupoPropuestas plan={plan} cupo={cupo} compact />
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Precio ofrecido (ARS)
@@ -619,7 +631,7 @@ function ProposalModal({
                 type="submit"
                 className="flex-1"
                 isLoading={isSubmitting}
-                disabled={!precio || !mensaje}
+                disabled={!precio || !mensaje || sinCupo}
               >
                 Enviar propuesta
               </Button>

@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyProposals, getChats } from '@/lib/api';
-import { Chat, ProposalStatus, OrderStatus, ProposalWithOrder } from '@/types';
+import { Chat, ProposalStatus, OrderStatus, ProposalWithOrder, Role } from '@/types';
+import { useAuthStore } from '@/store/authStore';
+import { useCupo } from '@/hooks/useCupo';
+import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
 import { formatCurrency, cn } from '@/utils';
 import { MapPin, User, ArrowRight, Briefcase, FileText } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -30,6 +33,8 @@ export function MyJobs() {
   const [allProposals, setAllProposals] = useState<ProposalWithOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const isEspecialista = useAuthStore((s) => s.user?.rol === Role.ESPECIALISTA);
+  const { plan, cupo } = useCupo(isEspecialista);
 
   useEffect(() => {
     Promise.all([getChats(), getMyProposals()])
@@ -67,6 +72,7 @@ export function MyJobs() {
       <div className="mb-5">
         <h1 className="text-2xl font-bold">Mis Trabajos</h1>
         <p className="text-gray-500 text-sm">Seguimiento de tus propuestas y trabajos activos</p>
+        {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
       </div>
 
       {/* Tabs */}

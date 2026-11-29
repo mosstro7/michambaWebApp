@@ -12,11 +12,28 @@ function authHeaders(): HeadersInit {
   };
 }
 
+// Error de una respuesta no-ok. message y status como siempre; code y data
+// conservan el body del backend (p. ej. code 'LIMITE_PLAN_GRATUITO' con limite,
+// usadas y proximaLiberacion) para los casos que necesitan distinguir el error.
+export type ApiError = Error & {
+  status: number;
+  code?: string;
+  data?: Record<string, unknown>;
+};
+
+export function isApiError(err: unknown, code?: string): err is ApiError {
+  return err instanceof Error && typeof (err as ApiError).status === 'number' && (code === undefined || (err as ApiError).code === code);
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: res.statusText }));
-    const error = new Error(body.message || `Error ${res.status}`) as Error & { status: number };
+    const error = new Error(body.message || `Error ${res.status}`) as ApiError;
     error.status = res.status;
+    if (body && typeof body === 'object') {
+      error.data = body;
+      if (typeof body.code === 'string') error.code = body.code;
+    }
     throw error;
   }
   return res.json();
@@ -292,6 +309,19 @@ export interface Me {
   descripcion?: string;
   especialidad?: string;
   experiencia?: string;
+  // Solo vienen para ESPECIALISTA; CLIENTE y ADMIN no los reciben.
+  plan?: PlanEspecialista;
+  cupo?: CupoPropuestas;
+}
+
+export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
+
+// Propuestas nuevas en los últimos 30 días (ventana móvil).
+// PREMIUM: limite null. proximaLiberacion es ISO, o null si no hay nada por liberar.
+export interface CupoPropuestas {
+  usadas: number;
+  limite: number | null;
+  proximaLiberacion: string | null;
 }
 
 export interface PerfilEspecialista {
