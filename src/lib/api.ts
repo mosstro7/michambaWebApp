@@ -171,8 +171,25 @@ export async function createOrder(
   });
 }
 
+export interface UsuarioAdmin {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: string;
+  createdAt: string;
+  // ESPECIALISTA: su plan; CLIENTE y ADMIN: null. Opcional por tolerancia.
+  plan?: PlanEspecialista | null;
+}
+
 export async function getUsuarios() {
-  return apiFetch<{ id: string; nombre: string; email: string; rol: string; createdAt: string }[]>('/admin/usuarios');
+  return apiFetch<UsuarioAdmin[]>('/admin/usuarios');
+}
+
+export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
+  return apiFetch<{ id: string; plan: PlanEspecialista }>(`/admin/usuarios/${id}/plan`, {
+    method: 'PATCH',
+    body: JSON.stringify({ plan }),
+  });
 }
 
 export async function deleteUsuario(id: string) {
