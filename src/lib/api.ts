@@ -309,6 +309,19 @@ export interface Me {
   descripcion?: string;
   especialidad?: string;
   experiencia?: string;
+  // Solo vienen para ESPECIALISTA; CLIENTE y ADMIN no los reciben.
+  plan?: PlanEspecialista;
+  cupo?: CupoPropuestas;
+}
+
+export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
+
+// Propuestas nuevas en los últimos 30 días (ventana móvil).
+// PREMIUM: limite null. proximaLiberacion es ISO, o null si no hay nada por liberar.
+export interface CupoPropuestas {
+  usadas: number;
+  limite: number | null;
+  proximaLiberacion: string | null;
 }
 
 export interface PerfilEspecialista {
