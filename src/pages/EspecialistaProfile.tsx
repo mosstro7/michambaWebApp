@@ -72,7 +72,7 @@ export function EspecialistaProfile() {
 
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center text-center gap-4">
-        <Avatar nombre={perfil.nombre} apellido={perfil.apellido} size="lg" />
+        <Avatar nombre={perfil.nombre} apellido={perfil.apellido} src={perfil.fotoUrl ?? undefined} size="lg" />
         <div className="w-full">
           <h1 className="text-2xl font-bold text-gray-900 text-center">
             {perfil.nombre} {perfil.apellido}

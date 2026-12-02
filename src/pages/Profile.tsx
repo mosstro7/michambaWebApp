@@ -6,6 +6,7 @@ import type { Me, Calificacion } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -205,7 +206,7 @@ function OficiosCard({ oficios, onSave }: OficiosCardProps) {
 }
 
 export function Profile() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, updateUser } = useAuthStore();
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState<Me | null>(null);
@@ -217,9 +218,23 @@ export function Profile() {
 
   const isEspecialista = user?.rol === Role.ESPECIALISTA;
 
+  // La foto del Navbar sale de user.avatar en el authStore: se mantiene al día con fotoUrl.
+  const syncAvatar = (me: Me) => {
+    if (me.fotoUrl !== undefined) updateUser({ avatar: me.fotoUrl ?? undefined });
+  };
+
+  // Respuesta de subir o quitar la foto (mismo formato que getMe).
+  const applyMe = (me: Me) => {
+    setProfile((prev) => (prev ? { ...prev, fotoUrl: me.fotoUrl } : me));
+    syncAvatar(me);
+  };
+
   useEffect(() => {
     getMe()
-      .then(setProfile)
+      .then((me) => {
+        setProfile(me);
+        syncAvatar(me);
+      })
       .catch((err: Error) => setLoadError(err.message || 'Error al cargar el perfil'))
       .finally(() => setIsLoading(false));
   }, []);
@@ -256,20 +271,29 @@ export function Profile() {
 
       {/* Avatar + nombre */}
       <section className="flex flex-col items-center space-y-4">
-        <div className="relative">
-          <Avatar
+        {isEspecialista && profile ? (
+          <AvatarUpload
             nombre={user.nombre}
             apellido={user.apellido}
-            src={user.avatar}
-            size="lg"
-            className="border-4 border-white shadow-md"
+            fotoUrl={profile.fotoUrl}
+            onChange={applyMe}
           />
-          {user.verificado && (
-            <div className="absolute -bottom-1 -right-1 bg-green-500 text-white p-1 rounded-full border-2 border-white">
-              <ShieldCheck size={16} />
-            </div>
-          )}
-        </div>
+        ) : (
+          <div className="relative">
+            <Avatar
+              nombre={user.nombre}
+              apellido={user.apellido}
+              src={user.avatar}
+              size="lg"
+              className="border-4 border-white shadow-md"
+            />
+            {user.verificado && (
+              <div className="absolute -bottom-1 -right-1 bg-green-500 text-white p-1 rounded-full border-2 border-white">
+                <ShieldCheck size={16} />
+              </div>
+            )}
+          </div>
+        )}
         <div className="text-center">
           <h2 className="text-xl font-bold">{user.nombre} {user.apellido}</h2>
           <p className="text-gray-500 text-sm">{user.email}</p>
