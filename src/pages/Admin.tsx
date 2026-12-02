@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
-import { getUsuarios, deleteUsuario, updatePlanUsuario, type UsuarioAdmin, type PlanEspecialista } from '@/lib/api';
+import {
+  getUsuarios,
+  deleteUsuario,
+  updatePlanUsuario,
+  getVerificacionesAdmin,
+  type UsuarioAdmin,
+  type PlanEspecialista,
+  type VerificacionAdmin,
+} from '@/lib/api';
 import { formatDate } from '@/utils';
-import { Trash2 } from 'lucide-react';
+import { Trash2, FileCheck } from 'lucide-react';
+import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { useAuthStore } from '@/store/authStore';
 
 type Usuario = UsuarioAdmin;
@@ -28,12 +37,34 @@ export function Admin() {
   const [confirmPlanId, setConfirmPlanId] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState<string | null>(null);
 
+  // Documentación pendiente: se carga al entrar para mostrar el contador en el botón.
+  const [revisionOpen, setRevisionOpen] = useState(false);
+  const [pendientes, setPendientes] = useState<VerificacionAdmin[]>([]);
+  const [pendientesLoading, setPendientesLoading] = useState(true);
+  const [pendientesError, setPendientesError] = useState('');
+
   useEffect(() => {
     getUsuarios()
       .then(setUsuarios)
       .catch((err) => setError(err.message || 'Error al cargar usuarios'))
       .finally(() => setIsLoading(false));
   }, []);
+
+  const cargarPendientes = () => {
+    setPendientesLoading(true);
+    setPendientesError('');
+    getVerificacionesAdmin('PENDIENTE')
+      .then(setPendientes)
+      .catch((err) => setPendientesError(err.message || 'Error al cargar la documentación'))
+      .finally(() => setPendientesLoading(false));
+  };
+
+  useEffect(cargarPendientes, []);
+
+  const abrirRevision = () => {
+    cargarPendientes(); // lista fresca: pudieron llegar documentos nuevos
+    setRevisionOpen(true);
+  };
 
   const handleDelete = async (id: string) => {
     setActionError('');
@@ -65,10 +96,35 @@ export function Admin() {
 
   return (
     <div className="space-y-6 pt-4">
-      <div>
-        <h1 className="text-2xl font-bold">Panel de Administración</h1>
-        <p className="text-gray-500 text-sm">Gestión de usuarios registrados</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Panel de Administración</h1>
+          <p className="text-gray-500 text-sm">Gestión de usuarios registrados</p>
+        </div>
+        <button
+          type="button"
+          onClick={abrirRevision}
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          <FileCheck size={16} className="text-teal-700" />
+          Revisar documentación
+          {!pendientesLoading && pendientes.length > 0 && (
+            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
+              {pendientes.length}
+            </span>
+          )}
+        </button>
       </div>
+
+      {revisionOpen && (
+        <RevisionVerificacionesModal
+          pendientes={pendientes}
+          isLoading={pendientesLoading}
+          loadError={pendientesError}
+          onRevisada={(id) => setPendientes((prev) => prev.filter((v) => v.id !== id))}
+          onClose={() => setRevisionOpen(false)}
+        />
+      )}
 
       {isLoading && (
         <div className="flex justify-center py-20">
