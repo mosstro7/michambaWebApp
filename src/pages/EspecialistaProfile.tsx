@@ -5,6 +5,7 @@ import type { PerfilEspecialista } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { formatDate } from '@/utils';
 import { ChevronLeft, Star, Briefcase } from 'lucide-react';
 
@@ -82,6 +83,9 @@ export function EspecialistaProfile() {
               Especialista
             </span>
           </div>
+          {perfil.docVerificado && (
+            <div className="flex justify-center mt-2"><DocVerificadoBadge /></div>
+          )}
           {(oficios.length > 0 || perfil.especialidad || perfil.experiencia || perfil.descripcion) && (
             <div className="mt-4 space-y-2 text-left">
               {oficios.length > 0 && (

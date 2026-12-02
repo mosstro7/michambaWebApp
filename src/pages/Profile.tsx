@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -297,6 +298,9 @@ export function Profile() {
         <div className="text-center">
           <h2 className="text-xl font-bold">{user.nombre} {user.apellido}</h2>
           <p className="text-gray-500 text-sm">{user.email}</p>
+          {isEspecialista && profile?.docVerificado && (
+            <div className="mt-2"><DocVerificadoBadge /></div>
+          )}
         </div>
       </section>
 
@@ -359,6 +363,9 @@ export function Profile() {
               />
             </section>
           )}
+
+          {/* Documentación de verificación (solo ESPECIALISTA) */}
+          {isEspecialista && <VerificacionSection />}
 
           {/* Calificaciones recibidas (solo ESPECIALISTA) */}
           {isEspecialista && (
