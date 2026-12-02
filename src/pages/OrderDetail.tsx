@@ -9,12 +9,12 @@ import {
   updateProposal,
   updateProposalStatus,
   reactivarPropuesta,
-  getCategories,
   isApiError,
 } from '@/lib/api';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
 import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
 import { useCupo } from '@/hooks/useCupo';
+import { useCategorias } from '@/hooks/useCategorias';
 import { useAuthStore } from '@/store/authStore';
 import {
   OrderStatus,
@@ -66,7 +66,6 @@ export function OrderDetail() {
   const [isReactivating, setIsReactivating] = useState(false);
   const [reactivateError, setReactivateError] = useState('');
   const [finalizarOpen, setFinalizarOpen] = useState(false);
-  const [categoryName, setCategoryName] = useState<string | undefined>();
 
   const handleFinalizarSuccess = () => {
     setFinalizarOpen(false);
@@ -82,14 +81,10 @@ export function OrderDetail() {
       .finally(() => setIsLoading(false));
   }, [id]);
 
-  // Nombre real de la categoría del pedido (el pedido solo trae categoriaId)
-  const categoriaId = order?.categoriaId;
-  useEffect(() => {
-    if (!categoriaId) return;
-    getCategories()
-      .then((cats) => setCategoryName(cats.find((c) => c.id === categoriaId)?.nombre))
-      .catch(() => {}); // sin categoría, se muestra el ícono genérico
-  }, [categoriaId]);
+  // Nombre real de la categoría del pedido (el pedido solo trae categoriaId).
+  // Sin categorías, se muestra el ícono genérico.
+  const { categorias } = useCategorias();
+  const categoryName = categorias.find((c) => c.id === order?.categoriaId)?.nombre;
 
   // El backend responde 403 a un ESPECIALISTA sin propuesta en el pedido, así que
   // para él los chats se piden recién cuando el pedido cargó y tiene una propuesta

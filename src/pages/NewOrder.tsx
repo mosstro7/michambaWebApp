@@ -1,37 +1,29 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCategories, createOrder } from '@/lib/api';
+import { createOrder } from '@/lib/api';
+import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
 import { Button } from '@/components/ui/Button';
 import { ChevronLeft, Check } from 'lucide-react';
-
-interface Category {
-  id: string;
-  nombre: string;
-}
 
 const STEP_LABELS = ['Categoría', 'Detalles'];
 const TOTAL_STEPS = STEP_LABELS.length;
 
 export function NewOrder() {
   const [step, setStep] = useState(1);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const { categorias: categories, isLoading: isLoadingCats, error: catsError } = useCategorias();
   const [categoriaId, setCategoriaId] = useState('');
   const [titulo, setTitulo] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [barrio, setBarrio] = useState('');
-  const [isLoadingCats, setIsLoadingCats] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch(() => setError('No se pudieron cargar las categorías'))
-      .finally(() => setIsLoadingCats(false));
-  }, []);
+    if (catsError) setError(catsError);
+  }, [catsError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,4 @@
-import * as Icons from 'lucide-react';
 import {
-  LucideProps,
   LucideIcon,
   Briefcase,
   Sparkles,
@@ -11,17 +9,13 @@ import {
   Truck,
   Monitor,
   Hammer,
+  Flame,
+  BrickWall,
+  KeyRound,
+  AirVent,
+  Anvil,
+  House,
 } from 'lucide-react';
-
-interface CategoryIconProps extends LucideProps {
-  name: string;
-}
-
-export function CategoryIcon({ name, ...props }: CategoryIconProps) {
-  // @ts-ignore
-  const Icon = Icons[name] || Icons.HelpCircle;
-  return <Icon {...props} />;
-}
 
 // Ícono por nombre de categoría (los ids reales vienen del backend, el nombre es estable).
 const ICON_BY_CATEGORY: Record<string, LucideIcon> = {
@@ -33,6 +27,12 @@ const ICON_BY_CATEGORY: Record<string, LucideIcon> = {
   mudanzas: Truck,
   computacion: Monitor,
   carpinteria: Hammer,
+  gas: Flame,
+  albanileria: BrickWall,
+  cerrajeria: KeyRound,
+  'aire acondicionado': AirVent,
+  herreria: Anvil,
+  'techos e impermeabilizacion': House,
 };
 
 function normalize(text: string): string {

@@ -35,11 +35,10 @@ export interface User {
   avatar?: string;
 }
 
+// Lo que devuelve GET /categories. También es la forma de cada oficio del especialista.
 export interface Category {
   id: string;
   nombre: string;
-  descripcion: string;
-  icono: string;
 }
 
 export interface Order {
