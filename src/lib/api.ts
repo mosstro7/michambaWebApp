@@ -4,10 +4,11 @@ import type { Order, User, Proposal, ProposalWithOrder, Chat, MessageWithSender,
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
 
-function authHeaders(): HeadersInit {
+// Con FormData no se pone Content-Type: el navegador arma el multipart con su boundary.
+function authHeaders(json = true): HeadersInit {
   const token = useAuthStore.getState().token;
   return {
-    'Content-Type': 'application/json',
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
@@ -36,7 +37,9 @@ async function handleResponse<T>(res: Response): Promise<T> {
     }
     throw error;
   }
-  return res.json();
+  // Un DELETE puede responder sin body (204): no se intenta parsear.
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 // Promesa del refresh en curso, compartida por todas las requests que caen en
@@ -88,10 +91,12 @@ function expireSession(): never {
 
 async function apiFetch<T>(path: string, init: RequestInit = {}, opts: { auth?: boolean } = {}): Promise<T> {
   const auth = opts.auth !== false;
+  const json = !(init.body instanceof FormData);
+  // headers se arma en cada envío para que el reintento lleve el token renovado.
   const send = () =>
     fetch(`${BASE_URL}${path}`, {
       ...init,
-      headers: auth ? authHeaders() : init.body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: auth ? authHeaders(json) : init.body && json ? { 'Content-Type': 'application/json' } : undefined,
     });
 
   // Refresh anticipado: si al access token le quedan menos de 30 s, se renueva
@@ -329,6 +334,9 @@ export interface Me {
   // Solo vienen para ESPECIALISTA; CLIENTE y ADMIN no los reciben.
   plan?: PlanEspecialista;
   cupo?: CupoPropuestas;
+  fotoUrl?: string | null;
+  oficios?: { id: string; nombre: string }[]; // ordenados por nombre
+  docVerificado?: boolean;
 }
 
 export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
@@ -348,6 +356,9 @@ export interface PerfilEspecialista {
   descripcion?: string;
   especialidad?: string;
   experiencia?: string;
+  fotoUrl?: string | null;
+  oficios?: { id: string; nombre: string }[];
+  docVerificado?: boolean;
   totalTrabajosFinalizados: number;
   promedioPuntuacion: number | null;
   calificaciones: Calificacion[];
@@ -389,15 +400,95 @@ export async function getMe() {
   return apiFetch<Me>('/usuarios/me');
 }
 
+// categoriaIds reemplaza los oficios del especialista ([] los deja vacíos).
 export async function updateMe(body: {
   telefono?: string;
   barrio?: string;
   descripcion?: string;
   especialidad?: string;
   experiencia?: string;
+  categoriaIds?: string[];
 }) {
-  return apiFetch<Omit<Me, 'telefono'>>('/usuarios/me', {
+  return apiFetch<Me>('/usuarios/me', {
     method: 'PATCH',
     body: JSON.stringify(body),
+  });
+}
+
+// ── Foto de perfil (solo ESPECIALISTA). Ambas devuelven lo mismo que getMe. ──
+
+export async function subirFoto(archivo: Blob, nombre = 'foto.jpg') {
+  const form = new FormData();
+  form.append('archivo', archivo, nombre);
+  return apiFetch<Me>('/usuarios/me/foto', { method: 'POST', body: form });
+}
+
+export async function borrarFoto() {
+  return apiFetch<Me>('/usuarios/me/foto', { method: 'DELETE' });
+}
+
+// ── Documentación de verificación ──
+
+export type TipoVerificacion = 'DNI' | 'MATRICULA' | 'CERTIFICADO' | 'OTRO';
+export type EstadoVerificacion = 'PENDIENTE' | 'APROBADO' | 'RECHAZADO';
+
+export interface Verificacion {
+  id: string;
+  tipo: TipoVerificacion;
+  formato: string;
+  bytes: number;
+  nombreOriginal: string;
+  estado: EstadoVerificacion;
+  motivoRechazo: string | null;
+  createdAt: string;
+}
+
+export interface VerificacionAdmin extends Verificacion {
+  especialistaId: string;
+  nombre: string;
+  apellido: string;
+}
+
+export interface UrlFirmada {
+  url: string;
+  expiraEn: string;
+}
+
+// 409 code VERIFICACION_LIMITE si ya tiene 5 activos.
+export async function subirVerificacion(archivo: File, tipo: TipoVerificacion) {
+  const form = new FormData();
+  form.append('tipo', tipo);
+  form.append('archivo', archivo);
+  return apiFetch<Verificacion>('/usuarios/me/verificaciones', { method: 'POST', body: form });
+}
+
+export async function getMisVerificaciones() {
+  return apiFetch<Verificacion[]>('/usuarios/me/verificaciones');
+}
+
+export async function getUrlVerificacion(id: string) {
+  return apiFetch<UrlFirmada>(`/usuarios/me/verificaciones/${id}/url`);
+}
+
+// 409 code VERIFICACION_APROBADA si ya fue aprobado.
+export async function borrarVerificacion(id: string) {
+  return apiFetch<unknown>(`/usuarios/me/verificaciones/${id}`, { method: 'DELETE' });
+}
+
+// ── Revisión del admin ──
+
+export async function getVerificacionesAdmin(estado: EstadoVerificacion = 'PENDIENTE') {
+  return apiFetch<VerificacionAdmin[]>(`/admin/verificaciones?estado=${estado}`);
+}
+
+export async function getUrlVerificacionAdmin(id: string) {
+  return apiFetch<UrlFirmada>(`/admin/verificaciones/${id}/url`);
+}
+
+// motivo obligatorio si es RECHAZADO.
+export async function revisarVerificacion(id: string, estado: 'APROBADO' | 'RECHAZADO', motivo?: string) {
+  return apiFetch<Verificacion & { docVerificado: boolean }>(`/admin/verificaciones/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(motivo ? { estado, motivo } : { estado }),
   });
 }

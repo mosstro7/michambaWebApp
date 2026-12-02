@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { CATEGORIES } from '@/data/mockData';
 import { CheckCircle, ShieldCheck, Zap, Users, Download } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -60,7 +60,9 @@ export function Landing() {
       <section className="space-y-6">
         <h2 className="text-2xl font-bold px-4">¿Qué estás buscando?</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
-          {CATEGORIES.slice(0, 8).map((cat, i) => (
+          {CATEGORIES.slice(0, 8).map((cat, i) => {
+            const Icon = getCategoryIcon(cat.nombre);
+            return (
             <motion.div
               key={cat.id}
               initial={{ opacity: 0, scale: 0.9 }}
@@ -68,11 +70,12 @@ export function Landing() {
               transition={{ delay: i * 0.05 }}
             >
               <Card className="flex flex-col items-center justify-center py-6 hover:border-blue-500 transition-all cursor-pointer">
-                <CategoryIcon name={cat.icono} size={32} className="text-blue-600 mb-3" />
+                <Icon size={32} className="text-blue-600 mb-3" aria-hidden="true" />
                 <span className="font-semibold text-sm">{cat.nombre}</span>
               </Card>
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

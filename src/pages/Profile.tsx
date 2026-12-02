@@ -6,8 +6,12 @@ import type { Me, Calificacion } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
+import { AvatarUpload } from '@/components/ui/AvatarUpload';
+import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { formatDate } from '@/utils';
-import { Role } from '@/types';
+import { Role, type Category } from '@/types';
+import { useCategorias } from '@/hooks/useCategorias';
+import { CategoryMultiSelect, OficioChips } from '@/components/ui/CategoryMultiSelect';
 import {
   Phone, MapPin, ShieldCheck, LogOut, Settings, ChevronRight,
   Star, Briefcase, Wrench, FileText,
@@ -116,8 +120,94 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
   );
 }
 
+interface OficiosCardProps {
+  oficios: Category[];
+  onSave: (ids: string[]) => Promise<void>;
+}
+
+function OficiosCard({ oficios, onSave }: OficiosCardProps) {
+  const { categorias, isLoading, error: catsError } = useCategorias();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const start = () => {
+    setDraft(oficios.map((o) => o.id));
+    setError('');
+    setEditing(true);
+  };
+
+  const cancel = () => { setEditing(false); setError(''); };
+
+  const handleSave = async () => {
+    if (draft.length === 0) {
+      setError('Elegí al menos un oficio.');
+      return;
+    }
+    const actuales = oficios.map((o) => o.id);
+    const iguales = draft.length === actuales.length && draft.every((id) => actuales.includes(id));
+    if (iguales) { setEditing(false); return; }
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(draft);
+      setEditing(false);
+    } catch (e: any) {
+      setError(e.message || 'Error al guardar');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card className="p-4 space-y-3">
+      <div className="flex items-start justify-between">
+        <div className="flex items-center space-x-3 min-w-0">
+          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0"><Briefcase size={20} /></div>
+          <div className="min-w-0">
+            <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Oficios</p>
+            {!editing && oficios.length === 0 && (
+              <p className="text-gray-400 italic text-sm mt-0.5">Sin completar</p>
+            )}
+            {editing && (
+              <p className="text-xs text-gray-500 mt-0.5">Elegí todos los que hacés ({draft.length} elegidos)</p>
+            )}
+          </div>
+        </div>
+        {!editing && (
+          <Button variant="ghost" size="sm" className="flex-shrink-0 ml-2" onClick={start}>
+            Editar
+          </Button>
+        )}
+      </div>
+      {!editing && oficios.length > 0 && <OficioChips oficios={oficios} />}
+      {editing && (
+        <div className="space-y-3">
+          {isLoading ? (
+            <p className="text-sm text-gray-400">Cargando rubros...</p>
+          ) : catsError ? (
+            <p className="text-sm text-red-600">{catsError}</p>
+          ) : (
+            <CategoryMultiSelect categorias={categorias} value={draft} onChange={setDraft} disabled={saving} />
+          )}
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={cancel} disabled={saving}>
+              Cancelar
+            </Button>
+            <Button size="sm" isLoading={saving} onClick={handleSave} disabled={isLoading || !!catsError}>
+              Guardar
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export function Profile() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, updateUser } = useAuthStore();
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState<Me | null>(null);
@@ -129,9 +219,23 @@ export function Profile() {
 
   const isEspecialista = user?.rol === Role.ESPECIALISTA;
 
+  // La foto del Navbar sale de user.avatar en el authStore: se mantiene al día con fotoUrl.
+  const syncAvatar = (me: Me) => {
+    if (me.fotoUrl !== undefined) updateUser({ avatar: me.fotoUrl ?? undefined });
+  };
+
+  // Respuesta de subir o quitar la foto (mismo formato que getMe).
+  const applyMe = (me: Me) => {
+    setProfile((prev) => (prev ? { ...prev, fotoUrl: me.fotoUrl } : me));
+    syncAvatar(me);
+  };
+
   useEffect(() => {
     getMe()
-      .then(setProfile)
+      .then((me) => {
+        setProfile(me);
+        syncAvatar(me);
+      })
       .catch((err: Error) => setLoadError(err.message || 'Error al cargar el perfil'))
       .finally(() => setIsLoading(false));
   }, []);
@@ -152,6 +256,12 @@ export function Profile() {
     setProfile((prev) => prev ? { ...prev, [field]: value } : prev);
   };
 
+  // categoriaIds reemplaza la lista entera; la respuesta trae los oficios ordenados.
+  const saveOficios = async (categoriaIds: string[]) => {
+    const res = await updateMe({ categoriaIds });
+    setProfile((prev) => prev ? { ...prev, oficios: res.oficios ?? [] } : prev);
+  };
+
   if (!user) return null;
 
   const handleLogout = () => { logout(); navigate('/login'); };
@@ -162,23 +272,35 @@ export function Profile() {
 
       {/* Avatar + nombre */}
       <section className="flex flex-col items-center space-y-4">
-        <div className="relative">
-          <Avatar
+        {isEspecialista && profile ? (
+          <AvatarUpload
             nombre={user.nombre}
             apellido={user.apellido}
-            src={user.avatar}
-            size="lg"
-            className="border-4 border-white shadow-md"
+            fotoUrl={profile.fotoUrl}
+            onChange={applyMe}
           />
-          {user.verificado && (
-            <div className="absolute -bottom-1 -right-1 bg-green-500 text-white p-1 rounded-full border-2 border-white">
-              <ShieldCheck size={16} />
-            </div>
-          )}
-        </div>
+        ) : (
+          <div className="relative">
+            <Avatar
+              nombre={user.nombre}
+              apellido={user.apellido}
+              src={user.avatar}
+              size="lg"
+              className="border-4 border-white shadow-md"
+            />
+            {user.verificado && (
+              <div className="absolute -bottom-1 -right-1 bg-green-500 text-white p-1 rounded-full border-2 border-white">
+                <ShieldCheck size={16} />
+              </div>
+            )}
+          </div>
+        )}
         <div className="text-center">
           <h2 className="text-xl font-bold">{user.nombre} {user.apellido}</h2>
           <p className="text-gray-500 text-sm">{user.email}</p>
+          {isEspecialista && profile?.docVerificado && (
+            <div className="mt-2"><DocVerificadoBadge /></div>
+          )}
         </div>
       </section>
 
@@ -223,13 +345,7 @@ export function Profile() {
               <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
                 Datos profesionales
               </h3>
-              <FieldCard
-                icon={<Briefcase size={20} />}
-                label="Especialidad"
-                value={profile.especialidad ?? ''}
-                onSave={(v) => save('especialidad', v)}
-                placeholder="Ej: Plomería, Electricidad..."
-              />
+              <OficiosCard oficios={profile.oficios ?? []} onSave={saveOficios} />
               <FieldCard
                 icon={<Wrench size={20} />}
                 label="Experiencia"
@@ -247,6 +363,9 @@ export function Profile() {
               />
             </section>
           )}
+
+          {/* Documentación de verificación (solo ESPECIALISTA) */}
+          {isEspecialista && <VerificacionSection />}
 
           {/* Calificaciones recibidas (solo ESPECIALISTA) */}
           {isEspecialista && (

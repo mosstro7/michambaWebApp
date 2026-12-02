@@ -43,11 +43,26 @@ export default defineConfig(({mode}) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
           runtimeCaching: [
+            // URLs firmadas de la documentación de verificación (vencen a los 10 min y
+            // son privadas): nunca a la caché. Va primero porque gana la primera regla
+            // que coincide. Hoy se abren en una pestaña nueva, fuera del alcance del SW;
+            // esto cubre el caso de que alguna vez se muestren dentro de la app.
+            {
+              urlPattern: ({ url }) =>
+                url.hostname.endsWith('cloudinary.com') &&
+                (/\/(authenticated|private)\//.test(url.pathname) ||
+                  /[?&](signature|__cld_token__|expires_at)=/.test(url.search)),
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: ({ request }) => request.destination === 'image',
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'images',
+                expiration: {
+                  maxEntries: 100,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                },
               },
             },
           ],

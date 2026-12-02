@@ -20,10 +20,12 @@ function timeAgo(date: string): string {
   return rtf.format(Math.round(seconds / (86400 * 365)), 'year');
 }
 
-// Rutas de App.tsx: /chats/:id y /order/:id.
+// Rutas de App.tsx: /chats/:id, /order/:id y /profile.
 function targetPath(n: Notificacion): string | null {
   if (n.chatId) return `/chats/${n.chatId}`;
   if (n.pedidoId) return `/order/${n.pedidoId}`;
+  // Revisión de la documentación: no trae pedido ni chat, el resultado está en el Perfil.
+  if (n.tipo === 'VERIFICACION_REVISADA') return '/profile';
   return null;
 }
 

@@ -3,8 +3,9 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { useAuthStore } from '@/store/authStore';
-import { getOrders, getMyOrders, getCategories } from '@/lib/api';
-import { Role, OrderStatus, Order } from '@/types';
+import { getOrders, getMyOrders } from '@/lib/api';
+import { useCategorias } from '@/hooks/useCategorias';
+import { Role, OrderStatus, Order, type Category } from '@/types';
 import { formatDate, cn } from '@/utils';
 import { Plus, MapPin, ChevronDown, Check } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -27,14 +28,9 @@ export function Dashboard() {
       .finally(() => setIsLoading(false));
   }, [isCliente]);
 
-  // Categorías reales del backend: alimentan los chips del feed y el ícono de cada tarjeta
-  const [categories, setCategories] = useState<ApiCategory[]>([]);
-
-  useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch(() => {}); // sin categorías, no hay chips y las tarjetas usan el ícono genérico
-  }, []);
+  // Categorías reales del backend: alimentan los chips del feed y el ícono de cada tarjeta.
+  // Si fallan, no hay chips y las tarjetas usan el ícono genérico.
+  const { categorias: categories } = useCategorias();
 
   const categoryNames = useMemo(
     () => Object.fromEntries(categories.map((c) => [c.id, c.nombre])) as Record<string, string>,
@@ -68,8 +64,6 @@ export function Dashboard() {
     <EspecialistaDashboard orders={orders} categories={categories} categoryNames={categoryNames} />
   );
 }
-
-type ApiCategory = { id: string; nombre: string };
 
 interface DashboardViewProps {
   orders: Order[];
@@ -119,7 +113,7 @@ function EspecialistaDashboard({
   orders,
   categories,
   categoryNames,
-}: DashboardViewProps & { categories: ApiCategory[] }) {
+}: DashboardViewProps & { categories: Category[] }) {
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [barrioFilter, setBarrioFilter] = useState('ALL');
 

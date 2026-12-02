@@ -4,6 +4,8 @@ import { getPerfilEspecialista } from '@/lib/api';
 import type { PerfilEspecialista } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { formatDate } from '@/utils';
 import { ChevronLeft, Star, Briefcase } from 'lucide-react';
 
@@ -57,6 +59,8 @@ export function EspecialistaProfile() {
     );
   }
 
+  const oficios = perfil.oficios ?? [];
+
   return (
     <div className="space-y-6 pt-4 pb-20">
       <button
@@ -69,7 +73,7 @@ export function EspecialistaProfile() {
 
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center text-center gap-4">
-        <Avatar nombre={perfil.nombre} apellido={perfil.apellido} size="lg" />
+        <Avatar nombre={perfil.nombre} apellido={perfil.apellido} src={perfil.fotoUrl ?? undefined} size="lg" />
         <div className="w-full">
           <h1 className="text-2xl font-bold text-gray-900 text-center">
             {perfil.nombre} {perfil.apellido}
@@ -79,9 +83,19 @@ export function EspecialistaProfile() {
               Especialista
             </span>
           </div>
-          {(perfil.especialidad || perfil.experiencia || perfil.descripcion) && (
+          {perfil.docVerificado && (
+            <div className="flex justify-center mt-2"><DocVerificadoBadge /></div>
+          )}
+          {(oficios.length > 0 || perfil.especialidad || perfil.experiencia || perfil.descripcion) && (
             <div className="mt-4 space-y-2 text-left">
-              {perfil.especialidad && (
+              {oficios.length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Oficios</p>
+                  <OficioChips oficios={oficios} />
+                </div>
+              )}
+              {/* Texto libre anterior a los oficios: solo si todavía no eligió ninguno */}
+              {oficios.length === 0 && perfil.especialidad && (
                 <div>
                   <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Especialidad</p>
                   <p className="text-sm text-gray-700">{perfil.especialidad}</p>

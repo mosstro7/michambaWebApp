@@ -54,16 +54,18 @@ interface AvatarProps {
 }
 
 export function Avatar({ nombre, apellido, src, size = 'sm', className = '' }: AvatarProps) {
-  const [imgError, setImgError] = useState(false);
+  // Se guarda qué src falló (no un booleano): si cambia src, la foto nueva se
+  // vuelve a intentar sin quedar pegada al error de la anterior.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const fullName = `${nombre ?? ''} ${apellido ?? ''}`.trim();
   const baseClasses = `${SIZE_CLASSES[size]} rounded-full flex-shrink-0 ${className}`;
 
-  if (src && !imgError) {
+  if (src && src !== failedSrc) {
     return (
       <img
         src={src}
         alt={fullName || 'Avatar'}
-        onError={() => setImgError(true)}
+        onError={() => setFailedSrc(src)}
         className={`${baseClasses} object-cover`}
       />
     );
