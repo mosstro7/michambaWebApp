@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Plus, Minus } from 'lucide-react';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import type { Category } from '@/types';
 import { cn } from '@/utils';
@@ -41,6 +41,26 @@ export function CategoryMultiSelect({ categorias, value, onChange, disabled = fa
           </button>
         );
       })}
+    </div>
+  );
+}
+
+// Diferencia de un cambio de oficios: verde lo que se agrega, rojo tachado lo que se quita.
+export function CambioChips({ items, tipo }: { items: Category[]; tipo: 'agrega' | 'quita' }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((c) => (
+        <span
+          key={c.id}
+          className={cn(
+            'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold',
+            tipo === 'agrega' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700 line-through',
+          )}
+        >
+          {tipo === 'agrega' ? <Plus size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
+          {c.nombre}
+        </span>
+      ))}
     </div>
   );
 }

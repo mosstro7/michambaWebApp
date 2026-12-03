@@ -1,6 +1,14 @@
 import { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle, X } from 'lucide-react';
 import { Button } from './Button';
+
+// Los modales se montan en document.body: si quedaran como hijos de un
+// contenedor space-y-*, Tailwind 4 les pone margin-bottom y la hoja inferior
+// de mobile quedaba 24 px por encima del borde de la pantalla.
+function Portal({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body);
+}
 
 interface ConfirmModalProps {
   title: string;
@@ -24,6 +32,7 @@ export function ConfirmModal({
   onCancel,
 }: ConfirmModalProps) {
   return (
+    <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
       <div className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 text-center">
@@ -60,6 +69,7 @@ export function ConfirmModal({
         </div>
       </div>
     </div>
+    </Portal>
   );
 }
 
@@ -72,6 +82,7 @@ interface SuccessModalProps {
 
 export function SuccessModal({ title, description, closeLabel = 'Cerrar', onClose }: SuccessModalProps) {
   return (
+    <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-3 text-center">
@@ -83,6 +94,7 @@ export function SuccessModal({ title, description, closeLabel = 'Cerrar', onClos
         </Button>
       </div>
     </div>
+    </Portal>
   );
 }
 
@@ -94,17 +106,19 @@ interface FormModalProps {
 
 export function FormModal({ title, children, onClose }: FormModalProps) {
   return (
+    <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">{title}</h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
         {children}
       </div>
     </div>
+    </Portal>
   );
 }

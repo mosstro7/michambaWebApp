@@ -4,13 +4,16 @@ import {
   deleteUsuario,
   updatePlanUsuario,
   getVerificacionesAdmin,
+  getSolicitudesAdmin,
   type UsuarioAdmin,
   type PlanEspecialista,
   type VerificacionAdmin,
+  type Solicitud,
 } from '@/lib/api';
 import { formatDate } from '@/utils';
-import { Trash2, FileCheck } from 'lucide-react';
+import { Trash2, FileCheck, Inbox } from 'lucide-react';
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
+import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
 
 type Usuario = UsuarioAdmin;
@@ -66,6 +69,28 @@ export function Admin() {
     setRevisionOpen(true);
   };
 
+  // Solicitudes de cambio (rubro y oficios) pendientes: mismo esquema que la documentación.
+  const [solicitudesOpen, setSolicitudesOpen] = useState(false);
+  const [solicitudes, setSolicitudes] = useState<Solicitud[]>([]);
+  const [solicitudesLoading, setSolicitudesLoading] = useState(true);
+  const [solicitudesError, setSolicitudesError] = useState('');
+
+  const cargarSolicitudes = () => {
+    setSolicitudesLoading(true);
+    setSolicitudesError('');
+    getSolicitudesAdmin('PENDIENTE')
+      .then(setSolicitudes)
+      .catch((err) => setSolicitudesError(err.message || 'Error al cargar las solicitudes'))
+      .finally(() => setSolicitudesLoading(false));
+  };
+
+  useEffect(cargarSolicitudes, []);
+
+  const abrirSolicitudes = () => {
+    cargarSolicitudes();
+    setSolicitudesOpen(true);
+  };
+
   const handleDelete = async (id: string) => {
     setActionError('');
     setDeleting(id);
@@ -101,20 +126,45 @@ export function Admin() {
           <h1 className="text-2xl font-bold">Panel de Administración</h1>
           <p className="text-gray-500 text-sm">Gestión de usuarios registrados</p>
         </div>
-        <button
-          type="button"
-          onClick={abrirRevision}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
-          <FileCheck size={16} className="text-teal-700" />
-          Revisar documentación
-          {!pendientesLoading && pendientes.length > 0 && (
-            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
-              {pendientes.length}
-            </span>
-          )}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={abrirSolicitudes}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <Inbox size={16} className="text-teal-700" />
+            Revisar solicitudes
+            {!solicitudesLoading && solicitudes.length > 0 && (
+              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
+                {solicitudes.length}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={abrirRevision}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <FileCheck size={16} className="text-teal-700" />
+            Revisar documentación
+            {!pendientesLoading && pendientes.length > 0 && (
+              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
+                {pendientes.length}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
+
+      {solicitudesOpen && (
+        <RevisionSolicitudesModal
+          pendientes={solicitudes}
+          isLoading={solicitudesLoading}
+          loadError={solicitudesError}
+          onResuelta={(id) => setSolicitudes((prev) => prev.filter((s) => s.id !== id))}
+          onClose={() => setSolicitudesOpen(false)}
+        />
+      )}
 
       {revisionOpen && (
         <RevisionVerificacionesModal

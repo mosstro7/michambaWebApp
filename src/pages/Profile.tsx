@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
-import { getMe, updateMe, getPerfilEspecialista } from '@/lib/api';
-import type { Me, Calificacion } from '@/lib/api';
+import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError } from '@/lib/api';
+import type { Me, Calificacion, Solicitud } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
@@ -11,10 +11,10 @@ import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/Verific
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
-import { CategoryMultiSelect, OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { CategoryMultiSelect, OficioChips, CambioChips } from '@/components/ui/CategoryMultiSelect';
 import {
   Phone, MapPin, ShieldCheck, LogOut, Settings, ChevronRight,
-  Star, Briefcase, Wrench, FileText,
+  Star, Briefcase, Wrench, FileText, Clock,
 } from 'lucide-react';
 
 function StarDisplay({ value }: { value: number }) {
@@ -122,43 +122,117 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
 
 interface OficiosCardProps {
   oficios: Category[];
+  solicitud: Solicitud | null;
+  // Primera carga (sin oficios): PATCH /usuarios/me directo.
   onSave: (ids: string[]) => Promise<void>;
+  onSolicitudChange: (s: Solicitud | null) => void;
+  // Vuelve a leer /usuarios/me (p. ej. ante un 409 SOLICITUD_PENDIENTE).
+  onRecargar: () => void;
 }
 
-function OficiosCard({ oficios, onSave }: OficiosCardProps) {
+// Sin oficios, se guardan directo. Con oficios, el cambio es una solicitud que
+// revisa un administrador; mientras hay una pendiente no se puede pedir otra.
+function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar }: OficiosCardProps) {
   const { categorias, isLoading, error: catsError } = useCategorias();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
+  const [motivo, setMotivo] = useState('');
   const [saving, setSaving] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
   const [error, setError] = useState('');
+  // El PATCH respondió 409 OFICIOS_REQUIEREN_APROBACION: se ofrece mandar la solicitud.
+  const [requiereAprobacion, setRequiereAprobacion] = useState(false);
+
+  const conOficios = oficios.length > 0;
+  const modoSolicitud = conOficios || requiereAprobacion;
 
   const start = () => {
     setDraft(oficios.map((o) => o.id));
+    setMotivo('');
     setError('');
+    setRequiereAprobacion(false);
     setEditing(true);
   };
 
-  const cancel = () => { setEditing(false); setError(''); };
+  const cancel = () => { setEditing(false); setError(''); setRequiereAprobacion(false); };
 
-  const handleSave = async () => {
+  const validar = (): boolean => {
     if (draft.length === 0) {
       setError('Elegí al menos un oficio.');
-      return;
+      return false;
     }
     const actuales = oficios.map((o) => o.id);
     const iguales = draft.length === actuales.length && draft.every((id) => actuales.includes(id));
-    if (iguales) { setEditing(false); return; }
+    if (iguales) {
+      if (modoSolicitud) setError('Elegiste los mismos oficios que ya tenés.');
+      else setEditing(false);
+      return false;
+    }
+    return true;
+  };
+
+  const handleGuardarDirecto = async () => {
+    if (!validar()) return;
     setSaving(true);
     setError('');
     try {
       await onSave(draft);
       setEditing(false);
-    } catch (e: any) {
-      setError(e.message || 'Error al guardar');
+    } catch (e) {
+      if (isApiError(e, 'OFICIOS_REQUIEREN_APROBACION')) {
+        setRequiereAprobacion(true);
+        setError('');
+      } else {
+        setError((e as Error).message || 'Error al guardar');
+      }
     } finally {
       setSaving(false);
     }
   };
+
+  const handleEnviarSolicitud = async () => {
+    if (!validar()) return;
+    setSaving(true);
+    setError('');
+    try {
+      const nueva = await crearSolicitud({
+        tipo: 'CAMBIO_OFICIOS',
+        categoriaIds: draft,
+        ...(motivo.trim() ? { motivo: motivo.trim() } : {}),
+      });
+      onSolicitudChange(nueva);
+      setEditing(false);
+      setRequiereAprobacion(false);
+    } catch (e) {
+      setError((e as Error).message || 'No se pudo enviar la solicitud');
+      // Ya había una en revisión (otra pestaña): se recarga para mostrar el banner.
+      if (isApiError(e, 'SOLICITUD_PENDIENTE')) {
+        setEditing(false);
+        onRecargar();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancelarSolicitud = async () => {
+    if (!solicitud) return;
+    setCancelando(true);
+    setError('');
+    try {
+      await cancelarSolicitud(solicitud.id);
+      onSolicitudChange(null);
+    } catch (e) {
+      setError((e as Error).message || 'No se pudo cancelar la solicitud');
+      // 409: ya la revisó un admin; se recarga para ver los oficios al día.
+      if (isApiError(e) && e.status === 409) onRecargar();
+    } finally {
+      setCancelando(false);
+    }
+  };
+
+  const agrega = solicitud?.agrega ?? [];
+  const quita = solicitud?.quita ?? [];
 
   return (
     <Card className="p-4 space-y-3">
@@ -167,21 +241,65 @@ function OficiosCard({ oficios, onSave }: OficiosCardProps) {
           <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0"><Briefcase size={20} /></div>
           <div className="min-w-0">
             <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Oficios</p>
-            {!editing && oficios.length === 0 && (
+            {!editing && !conOficios && (
               <p className="text-gray-400 italic text-sm mt-0.5">Sin completar</p>
             )}
             {editing && (
-              <p className="text-xs text-gray-500 mt-0.5">Elegí todos los que hacés ({draft.length} elegidos)</p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {modoSolicitud
+                  ? `Elegí la lista completa que querés tener (${draft.length} elegidos)`
+                  : `Elegí todos los que hacés (${draft.length} elegidos)`}
+              </p>
             )}
           </div>
         </div>
-        {!editing && (
+        {!editing && !solicitud && (
           <Button variant="ghost" size="sm" className="flex-shrink-0 ml-2" onClick={start}>
-            Editar
+            {conOficios ? 'Pedir cambio de oficios' : 'Editar'}
           </Button>
         )}
       </div>
-      {!editing && oficios.length > 0 && <OficioChips oficios={oficios} />}
+
+      {!editing && conOficios && <OficioChips oficios={oficios} />}
+
+      {!editing && solicitud && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <Clock size={16} aria-hidden="true" />
+            Cambio en revisión
+          </div>
+          <p className="text-xs text-amber-800">
+            Un administrador tiene que aprobarlo. Hasta entonces seguís con tus oficios actuales.
+          </p>
+          {agrega.length > 0 && (
+            <div className="space-y-1">
+              <p className="text-[11px] font-bold uppercase text-gray-500">Agrega</p>
+              <CambioChips items={agrega} tipo="agrega" />
+            </div>
+          )}
+          {quita.length > 0 && (
+            <div className="space-y-1">
+              <p className="text-[11px] font-bold uppercase text-gray-500">Quita</p>
+              <CambioChips items={quita} tipo="quita" />
+            </div>
+          )}
+          {solicitud.motivo && (
+            <p className="text-xs text-gray-600 italic">"{solicitud.motivo}"</p>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={cancelando}
+            onClick={handleCancelarSolicitud}
+            className="border-red-200 text-red-600 hover:bg-red-50"
+          >
+            Cancelar solicitud
+          </Button>
+        </div>
+      )}
+
+      {!editing && error && <p className="text-xs text-red-600">{error}</p>}
+
       {editing && (
         <div className="space-y-3">
           {isLoading ? (
@@ -191,13 +309,39 @@ function OficiosCard({ oficios, onSave }: OficiosCardProps) {
           ) : (
             <CategoryMultiSelect categorias={categorias} value={draft} onChange={setDraft} disabled={saving} />
           )}
+          {modoSolicitud && (
+            <>
+              {requiereAprobacion && (
+                <p className="text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2">
+                  Ya tenés oficios cargados: el cambio lo tiene que aprobar un administrador. Podés mandarlo
+                  como solicitud.
+                </p>
+              )}
+              <textarea
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                placeholder="Motivo (opcional): por ejemplo, la matrícula o la experiencia que tenés"
+                maxLength={500}
+                disabled={saving}
+                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[70px]"
+              />
+              <p className="text-xs text-gray-500">
+                Lo revisa un administrador. Te avisamos cuando lo apruebe o lo rechace.
+              </p>
+            </>
+          )}
           {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={cancel} disabled={saving}>
               Cancelar
             </Button>
-            <Button size="sm" isLoading={saving} onClick={handleSave} disabled={isLoading || !!catsError}>
-              Guardar
+            <Button
+              size="sm"
+              isLoading={saving}
+              onClick={modoSolicitud ? handleEnviarSolicitud : handleGuardarDirecto}
+              disabled={isLoading || !!catsError}
+            >
+              {modoSolicitud ? 'Enviar solicitud' : 'Guardar'}
             </Button>
           </div>
         </div>
@@ -262,6 +406,17 @@ export function Profile() {
   const saveOficios = async (categoriaIds: string[]) => {
     const res = await updateMe({ categoriaIds });
     setProfile((prev) => prev ? { ...prev, oficios: res.oficios ?? [] } : prev);
+  };
+
+  // Oficios y solicitud al día (después de un 409 al pedir o cancelar un cambio).
+  const recargarOficios = () => {
+    getMe()
+      .then((me) =>
+        setProfile((prev) =>
+          prev ? { ...prev, oficios: me.oficios ?? [], solicitudOficios: me.solicitudOficios ?? null } : me,
+        ),
+      )
+      .catch((err) => console.error('[Profile] getMe:', err));
   };
 
   if (!user) return null;
@@ -347,7 +502,13 @@ export function Profile() {
               <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
                 Datos profesionales
               </h3>
-              <OficiosCard oficios={profile.oficios ?? []} onSave={saveOficios} />
+              <OficiosCard
+                oficios={profile.oficios ?? []}
+                solicitud={profile.solicitudOficios ?? null}
+                onSave={saveOficios}
+                onSolicitudChange={(s) => setProfile((prev) => (prev ? { ...prev, solicitudOficios: s } : prev))}
+                onRecargar={recargarOficios}
+              />
               <FieldCard
                 icon={<Wrench size={20} />}
                 label="Experiencia"
