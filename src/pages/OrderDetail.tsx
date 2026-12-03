@@ -17,6 +17,7 @@ import {
   type Solicitud,
 } from '@/lib/api';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
+import { FormModal } from '@/components/ui/Modal';
 import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
 import { useCupo } from '@/hooks/useCupo';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -860,15 +861,7 @@ function CambioRubroModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold">Cambiar rubro</h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600" aria-label="Cerrar">
-            <X size={20} />
-          </button>
-        </div>
+    <FormModal title="Cambiar rubro" onClose={onClose}>
         <p className="text-sm text-gray-500">
           Elegí el rubro correcto para tu pedido. Lo revisa un administrador y te avisamos cuando lo apruebe.
         </p>
@@ -924,8 +917,7 @@ function CambioRubroModal({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </FormModal>
   );
 }
 
