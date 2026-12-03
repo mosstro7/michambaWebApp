@@ -41,6 +41,20 @@ export interface Category {
   nombre: string;
 }
 
+// Persona mínima que el backend anida en pedidos, propuestas, chats y mensajes.
+// fotoUrl: null sin foto; opcional por tolerancia con respuestas viejas.
+export interface PersonaResumen {
+  id: string;
+  nombre: string;
+  apellido: string;
+  fotoUrl?: string | null;
+}
+
+// El especialista anidado trae además sus oficios (ordenados por nombre).
+export interface EspecialistaResumen extends PersonaResumen {
+  oficios?: Category[];
+}
+
 export interface Order {
   id: string;
   clienteId: string;
@@ -70,11 +84,7 @@ export interface Proposal {
   createdAt: string;
   version?: number;
   versionHistory?: ProposalVersionEntry[];
-  especialista?: {
-    id: string;
-    nombre: string;
-    apellido: string;
-  };
+  especialista?: EspecialistaResumen;
 }
 
 export interface ProposalWithOrder extends Proposal {
@@ -83,7 +93,7 @@ export interface ProposalWithOrder extends Proposal {
     titulo: string;
     barrio: string;
     estado?: string;
-    cliente?: { id: string; nombre: string; apellido: string };
+    cliente?: PersonaResumen;
   };
 }
 
@@ -98,11 +108,7 @@ export interface Message {
 }
 
 export interface MessageWithSender extends Message {
-  remitente?: {
-    id: string;
-    nombre: string;
-    apellido: string;
-  };
+  remitente?: PersonaResumen;
 }
 
 export interface Chat {
@@ -123,16 +129,8 @@ export interface Chat {
     titulo: string;
     estado?: string;
   };
-  cliente?: {
-    id: string;
-    nombre: string;
-    apellido: string;
-  };
-  especialista?: {
-    id: string;
-    nombre: string;
-    apellido: string;
-  };
+  cliente?: PersonaResumen;
+  especialista?: EspecialistaResumen;
   ultimoMensaje?: {
     contenido?: string;
     content?: string;
