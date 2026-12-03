@@ -313,9 +313,11 @@ export async function createProposal(orderId: string, precio: number, mensaje: s
 
 // El ESPECIALISTA recibe solo su propia propuesta en propuestas; un CLIENTE que
 // no es el dueño recibe 403.
+// solicitudPendiente: solo para el cliente dueño (cambio de rubro en revisión o null).
 export type OrderDetalle = Order & {
   propuestas?: Proposal[];
   cliente?: PersonaResumen;
+  solicitudPendiente?: Solicitud | null;
 };
 
 export async function getOrder(id: string) {
@@ -386,6 +388,8 @@ export interface Me {
   // oficios y docVerificado: solo ESPECIALISTA.
   oficios?: { id: string; nombre: string }[]; // ordenados por nombre
   docVerificado?: boolean;
+  // Solo ESPECIALISTA: su pedido de cambio de oficios en revisión, o null.
+  solicitudOficios?: Solicitud | null;
 }
 
 export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
@@ -449,7 +453,9 @@ export async function getMe() {
   return apiFetch<Me>('/usuarios/me');
 }
 
-// categoriaIds reemplaza los oficios del especialista ([] los deja vacíos).
+// categoriaIds: sin oficios cargados se aplica directo (primera carga); la misma
+// lista responde 200; una lista distinta con oficios ya cargados responde 409
+// code OFICIOS_REQUIEREN_APROBACION y no guarda nada (va por crearSolicitud).
 export async function updateMe(body: {
   telefono?: string;
   barrio?: string;
@@ -532,6 +538,69 @@ export async function getVerificacionesAdmin(estado: EstadoVerificacion = 'PENDI
 
 export async function getUrlVerificacionAdmin(id: string) {
   return apiFetch<UrlFirmada>(`/admin/verificaciones/${id}/url`);
+}
+
+// ── Solicitudes de cambio (rubro de un pedido y oficios del especialista) ──
+
+export type TipoSolicitud = 'CAMBIO_RUBRO_PEDIDO' | 'CAMBIO_OFICIOS';
+export type EstadoSolicitud = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA';
+
+export interface Solicitud {
+  id: string;
+  tipo: TipoSolicitud;
+  estado: EstadoSolicitud;
+  motivo: string | null;
+  motivoRechazo: string | null;
+  createdAt: string;
+  revisadoEn: string | null;
+  pedido: { id: string; titulo: string } | null; // solo CAMBIO_RUBRO_PEDIDO
+  categoriasActuales: string[];
+  categoriasPropuestas: string[];
+  actuales: Category[];
+  propuestas: Category[];
+  // Solo CAMBIO_OFICIOS: diferencia entre la lista actual y la propuesta.
+  agrega?: Category[];
+  quita?: Category[];
+  // Solo en las listas del admin.
+  solicitante?: { id: string; nombre: string; apellido: string };
+}
+
+export type NuevaSolicitud =
+  | { tipo: 'CAMBIO_RUBRO_PEDIDO'; pedidoId: string; categoriaId: string; motivo?: string }
+  | { tipo: 'CAMBIO_OFICIOS'; categoriaIds: string[]; motivo?: string };
+
+// 409 code SOLICITUD_PENDIENTE si ya hay una en revisión; 400 con message
+// (lista vacía o igual a la actual, primera carga desde el perfil, pedido no ABIERTO).
+export async function crearSolicitud(body: NuevaSolicitud) {
+  return apiFetch<Solicitud>('/solicitudes', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export async function getMisSolicitudes(estado?: EstadoSolicitud) {
+  return apiFetch<Solicitud[]>(`/solicitudes/mine${estado ? `?estado=${estado}` : ''}`);
+}
+
+// Solo PENDIENTE; 409 si ya fue revisada o cancelada.
+export async function cancelarSolicitud(id: string) {
+  return apiFetch<Solicitud>(`/solicitudes/${id}/cancelar`, { method: 'PATCH' });
+}
+
+export async function getSolicitudesAdmin(estado: EstadoSolicitud = 'PENDIENTE', tipo?: TipoSolicitud) {
+  const params = new URLSearchParams({ estado });
+  if (tipo) params.set('tipo', tipo);
+  return apiFetch<Solicitud[]>(`/admin/solicitudes?${params}`);
+}
+
+// 409 si ya no está pendiente o code PEDIDO_NO_ABIERTO.
+export async function aprobarSolicitud(id: string) {
+  return apiFetch<Solicitud>(`/admin/solicitudes/${id}/aprobar`, { method: 'PATCH' });
+}
+
+// motivo obligatorio (lo ve el solicitante en la notificación).
+export async function rechazarSolicitud(id: string, motivo: string) {
+  return apiFetch<Solicitud>(`/admin/solicitudes/${id}/rechazar`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo }),
+  });
 }
 
 // motivo obligatorio si es RECHAZADO.
