@@ -44,6 +44,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 
 type OrderWithProposals = Order & { propuestas?: Proposal[] };
 
@@ -1026,9 +1027,10 @@ function ProposalCard({
           <Avatar
             nombre={especialista?.nombre || 'Especialista'}
             apellido={especialista?.apellido}
+            src={especialista?.fotoUrl ?? undefined}
             size="md"
           />
-          <div>
+          <div className="min-w-0">
             <Link
               to={`/especialistas/${proposal.especialistaId}`}
               className="font-bold hover:text-teal-700 hover:underline transition-colors"
@@ -1061,6 +1063,12 @@ function ProposalCard({
           </span>
         </div>
       </div>
+
+      {especialista?.oficios && especialista.oficios.length > 0 && (
+        <div className="mb-3">
+          <OficioChips oficios={especialista.oficios} />
+        </div>
+      )}
 
       <p className="text-sm text-gray-600 mb-2 italic">"{proposal.descripcion}"</p>
 

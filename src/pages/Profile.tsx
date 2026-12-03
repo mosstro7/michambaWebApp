@@ -218,6 +218,8 @@ export function Profile() {
   const [totalTrabajos, setTotalTrabajos] = useState(0);
 
   const isEspecialista = user?.rol === Role.ESPECIALISTA;
+  // La foto de perfil la pueden subir ESPECIALISTA y CLIENTE (el ADMIN no).
+  const isCliente = user?.rol === Role.CLIENTE;
 
   // La foto del Navbar sale de user.avatar en el authStore: se mantiene al día con fotoUrl.
   const syncAvatar = (me: Me) => {
@@ -272,7 +274,7 @@ export function Profile() {
 
       {/* Avatar + nombre */}
       <section className="flex flex-col items-center space-y-4">
-        {isEspecialista && profile ? (
+        {(isEspecialista || isCliente) && profile ? (
           <AvatarUpload
             nombre={user.nombre}
             apellido={user.apellido}
