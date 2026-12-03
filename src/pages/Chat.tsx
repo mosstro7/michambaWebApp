@@ -202,13 +202,18 @@ export function Chat() {
             Propuesta
           </button>
         )}
-        <span className="flex items-center gap-1 text-xs flex-shrink-0">
+        {/* En mobile solo el ícono: con el avatar, el texto le quitaba lugar al nombre. */}
+        <span
+          className="flex items-center gap-1 text-xs flex-shrink-0"
+          title={connected ? 'Conectado' : 'Reconectando...'}
+          aria-label={connected ? 'Conectado' : 'Reconectando...'}
+        >
           {connected ? (
             <Wifi size={14} className="text-teal-600" />
           ) : (
             <WifiOff size={14} className="text-gray-400" />
           )}
-          <span className={connected ? 'text-teal-600' : 'text-gray-400'}>
+          <span className={cn('hidden sm:inline', connected ? 'text-teal-600' : 'text-gray-400')}>
             {connected ? 'Conectado' : 'Reconectando...'}
           </span>
         </span>
