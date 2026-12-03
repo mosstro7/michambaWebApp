@@ -11,10 +11,10 @@ import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/Verific
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
-import { CategoryMultiSelect, OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { CategoryMultiSelect, OficioChips, CambioChips } from '@/components/ui/CategoryMultiSelect';
 import {
   Phone, MapPin, ShieldCheck, LogOut, Settings, ChevronRight,
-  Star, Briefcase, Wrench, FileText, Plus, Minus, Clock,
+  Star, Briefcase, Wrench, FileText, Clock,
 } from 'lucide-react';
 
 function StarDisplay({ value }: { value: number }) {
@@ -117,27 +117,6 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
         </div>
       )}
     </Card>
-  );
-}
-
-// Chips de lectura con color: verde lo que se agrega, rojo lo que se quita.
-function CambioChips({ items, tipo }: { items: Category[]; tipo: 'agrega' | 'quita' }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {items.map((c) => (
-        <span
-          key={c.id}
-          className={
-            tipo === 'agrega'
-              ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-100 text-green-800 text-xs font-semibold'
-              : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold line-through'
-          }
-        >
-          {tipo === 'agrega' ? <Plus size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
-          {c.nombre}
-        </span>
-      ))}
-    </div>
   );
 }
 
