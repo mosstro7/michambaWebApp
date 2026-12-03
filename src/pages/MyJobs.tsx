@@ -181,7 +181,12 @@ function ChatJobCard({ chat }: { chat: Chat }) {
       <Card className="hover:border-teal-500 transition-colors">
         <div className="flex items-start gap-3">
           {cliente ? (
-            <Avatar nombre={cliente.nombre} apellido={cliente.apellido} size="md" />
+            <Avatar
+              nombre={cliente.nombre}
+              apellido={cliente.apellido}
+              src={cliente.fotoUrl ?? undefined}
+              size="md"
+            />
           ) : (
             <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
               <User size={20} className="text-gray-400" />

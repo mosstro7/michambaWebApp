@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   getOrder,
+  getMe,
   createProposal,
   acceptProposal,
   getChatByOrder,
@@ -24,6 +25,7 @@ import {
   Proposal,
   ProposalVersionEntry,
   Chat,
+  Category,
 } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -39,21 +41,31 @@ import {
   X,
   CheckCircle,
   AlertTriangle,
+  Lock,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 
 type OrderWithProposals = Order & { propuestas?: Proposal[] };
 
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuthStore();
 
   const isEspecialista = user?.rol === Role.ESPECIALISTA;
+  // Viene en el state del link cuando se entra desde el feed.
+  const puedeProponerFeed = (location.state as { puedeProponer?: boolean } | null)?.puedeProponer;
 
   const [order, setOrder] = useState<OrderWithProposals | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [noEsTuyo, setNoEsTuyo] = useState(false);
+  // Oficios del especialista (GET /usuarios/me). undefined mientras carga o si falla.
+  const [misOficios, setMisOficios] = useState<Category[] | undefined>();
+  // El backend respondió 403 OFICIO_NO_CORRESPONDE al proponer.
+  const [rechazoOficio, setRechazoOficio] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [chats, setChats] = useState<Chat[]>([]);
   const [miPropuesta, setMiPropuesta] = useState<Proposal | null>(null);
@@ -75,11 +87,26 @@ export function OrderDetail() {
   useEffect(() => {
     if (!id) return;
     setIsLoading(true);
+    setNoEsTuyo(false);
     getOrder(id)
       .then((data) => setOrder(data))
-      .catch((err) => setError(err.message || 'Error al cargar el pedido'))
+      .catch((err) => {
+        // Un CLIENTE que abre un pedido de otro cliente recibe 403.
+        if (isApiError(err) && err.status === 403 && user?.rol === Role.CLIENTE) {
+          setNoEsTuyo(true);
+          return;
+        }
+        setError(err.message || 'Error al cargar el pedido');
+      })
       .finally(() => setIsLoading(false));
-  }, [id]);
+  }, [id, user?.rol]);
+
+  useEffect(() => {
+    if (!isEspecialista) return;
+    getMe()
+      .then((me) => setMisOficios(me.oficios ?? []))
+      .catch((err) => console.error('[OrderDetail] getMe:', err));
+  }, [isEspecialista]);
 
   // Nombre real de la categoría del pedido (el pedido solo trae categoriaId).
   // Sin categorías, se muestra el ícono genérico.
@@ -89,6 +116,8 @@ export function OrderDetail() {
   // El backend responde 403 a un ESPECIALISTA sin propuesta en el pedido, así que
   // para él los chats se piden recién cuando el pedido cargó y tiene una propuesta
   // suya. CLIENTE y ADMIN los piden al montar, en paralelo con el pedido.
+  // Al ESPECIALISTA GET /orders/:id le trae solo su propia propuesta (nunca las
+  // ajenas), así que no hay nada que contar ni mostrar de otros.
   const tengoPropuesta = !!order?.propuestas?.some((p) => p.especialistaId === user?.id);
   const puedeVerChats = !isEspecialista || tengoPropuesta;
 
@@ -207,6 +236,23 @@ export function OrderDetail() {
     );
   }
 
+  if (noEsTuyo) {
+    return (
+      <div className="py-20 flex flex-col items-center text-center space-y-3">
+        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+          <Lock size={22} aria-hidden="true" />
+        </div>
+        <h2 className="text-xl font-bold">Este pedido no es tuyo</h2>
+        <p className="text-sm text-gray-500 max-w-xs">
+          Solo el cliente que lo publicó puede ver este pedido y sus propuestas.
+        </p>
+        <Button onClick={() => navigate('/')} className="mt-2">
+          Ir a mis pedidos
+        </Button>
+      </div>
+    );
+  }
+
   if (error || !order) {
     return (
       <div className="py-20 text-center">
@@ -221,6 +267,16 @@ export function OrderDetail() {
   const CategoryIcon = getCategoryIcon(categoryName);
   const isOwner = user?.id === order.clienteId;
   const propuestas = order.propuestas ?? [];
+
+  // ¿El rubro del pedido está entre los oficios del especialista? Manda la
+  // lista de /usuarios/me; mientras no llega, el puedeProponer del feed. Sin
+  // ninguno de los dos se deja proponer y decide el backend (403 de oficio).
+  const sinOficios = misOficios !== undefined && misOficios.length === 0;
+  const esDeMisOficios = rechazoOficio
+    ? false
+    : misOficios !== undefined
+    ? misOficios.some((o) => o.id === order.categoriaId)
+    : puedeProponerFeed ?? true;
 
   return (
     <div className="space-y-6 pt-4 pb-20">
@@ -476,9 +532,22 @@ export function OrderDetail() {
       {/* ESPECIALISTA: CTA "Enviar mi Propuesta" solo cuando no hay propuesta propia */}
       {isEspecialista && !miPropuesta && order.estado === OrderStatus.ABIERTO && (
         <div className="sticky bottom-4 mx-auto w-full md:relative bg-white p-4 rounded-2xl shadow-lg border border-gray-100">
-          <Button className="w-full" onClick={() => setModalOpen(true)}>
+          <Button className="w-full" onClick={() => setModalOpen(true)} disabled={!esDeMisOficios}>
             Enviar mi Propuesta
           </Button>
+          {!esDeMisOficios && (
+            <p className="text-xs text-gray-500 mt-2 text-center">
+              Este pedido no es de tus oficios.
+              {sinOficios && (
+                <>
+                  {' '}
+                  <Link to="/profile" className="text-teal-700 font-semibold hover:underline">
+                    Cargá tus oficios en tu perfil
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
         </div>
       )}
 
@@ -487,6 +556,7 @@ export function OrderDetail() {
           orderId={id}
           onClose={() => setModalOpen(false)}
           onCreated={handleProposalCreated}
+          onOficioRechazado={() => setRechazoOficio(true)}
         />
       )}
 
@@ -523,16 +593,19 @@ function ProposalModal({
   orderId,
   onClose,
   onCreated,
+  onOficioRechazado,
 }: {
   orderId: string;
   onClose: () => void;
   onCreated: () => void;
+  onOficioRechazado: () => void;
 }) {
   const [precio, setPrecio] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [fueraDeOficio, setFueraDeOficio] = useState(false);
   // El modal solo se abre para ESPECIALISTA.
   const { plan, cupo, refresh: refreshCupo } = useCupo(true);
   const sinCupo = cupoAgotado(plan, cupo);
@@ -552,6 +625,12 @@ function ProposalModal({
       // Límite alcanzado desde otra pestaña o con datos viejos: se actualiza el
       // cupo para que el botón quede deshabilitado con la fecha.
       if (isApiError(err, 'LIMITE_PLAN_GRATUITO')) refreshCupo();
+      // Rubro fuera de sus oficios (p. ej. los cambió en otra pestaña): se muestra
+      // el message del backend y el botón de la página queda deshabilitado.
+      if (isApiError(err, 'OFICIO_NO_CORRESPONDE')) {
+        setFueraDeOficio(true);
+        onOficioRechazado();
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -626,7 +705,7 @@ function ProposalModal({
                 type="submit"
                 className="flex-1"
                 isLoading={isSubmitting}
-                disabled={!precio || !mensaje || sinCupo}
+                disabled={!precio || !mensaje || sinCupo || fueraDeOficio}
               >
                 Enviar propuesta
               </Button>
@@ -948,9 +1027,10 @@ function ProposalCard({
           <Avatar
             nombre={especialista?.nombre || 'Especialista'}
             apellido={especialista?.apellido}
+            src={especialista?.fotoUrl ?? undefined}
             size="md"
           />
-          <div>
+          <div className="min-w-0">
             <Link
               to={`/especialistas/${proposal.especialistaId}`}
               className="font-bold hover:text-teal-700 hover:underline transition-colors"
@@ -983,6 +1063,12 @@ function ProposalCard({
           </span>
         </div>
       </div>
+
+      {especialista?.oficios && especialista.oficios.length > 0 && (
+        <div className="mb-3">
+          <OficioChips oficios={especialista.oficios} />
+        </div>
+      )}
 
       <p className="text-sm text-gray-600 mb-2 italic">"{proposal.descripcion}"</p>
 

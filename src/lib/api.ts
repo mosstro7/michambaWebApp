@@ -1,6 +1,16 @@
 import { useAuthStore } from '@/store/authStore';
 import { isTokenExpiringSoon } from '@/lib/jwt';
-import type { Order, User, Proposal, ProposalWithOrder, Chat, MessageWithSender, NotificationPage } from '@/types';
+import type {
+  Order,
+  User,
+  Proposal,
+  ProposalWithOrder,
+  Chat,
+  MessageWithSender,
+  NotificationPage,
+  Category,
+  PersonaResumen,
+} from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
 
@@ -164,6 +174,37 @@ export async function getOrders(filtros?: { categoriaId?: string; estado?: strin
   return apiFetch<Order[]>(`/orders${query}`);
 }
 
+// ── Feed del especialista (GET /orders/feed, solo ESPECIALISTA) ──
+// alcance 'mios': pedidos de sus oficios (categoriaIds tiene que ser un subconjunto
+// de sus oficios). 'otros': rubros que NO son suyos, solo para mirar. Si
+// categoriaIds no cumple la regla del alcance, el backend responde 400.
+
+export type AlcanceFeed = 'mios' | 'otros';
+
+export interface PedidoFeed extends Order {
+  cliente?: PersonaResumen;
+  _count?: { propuestas: number };
+  puedeProponer: boolean;
+  yaPropuse: boolean;
+}
+
+export interface FeedResponse {
+  alcance: AlcanceFeed;
+  oficios: Category[];
+  // true si el especialista no cargó oficios; en 'mios' los pedidos vienen vacíos.
+  sinOficios: boolean;
+  pedidos: PedidoFeed[];
+}
+
+export async function getFeed(params: { alcance?: AlcanceFeed; categoriaIds?: string[]; barrio?: string } = {}) {
+  const query = new URLSearchParams();
+  if (params.alcance) query.set('alcance', params.alcance);
+  if (params.categoriaIds?.length) query.set('categoriaIds', params.categoriaIds.join(','));
+  if (params.barrio) query.set('barrio', params.barrio);
+  const qs = query.toString();
+  return apiFetch<FeedResponse>(`/orders/feed${qs ? `?${qs}` : ''}`);
+}
+
 export async function createOrder(
   titulo: string,
   descripcion: string,
@@ -270,8 +311,15 @@ export async function createProposal(orderId: string, precio: number, mensaje: s
   });
 }
 
+// El ESPECIALISTA recibe solo su propia propuesta en propuestas; un CLIENTE que
+// no es el dueño recibe 403.
+export type OrderDetalle = Order & {
+  propuestas?: Proposal[];
+  cliente?: PersonaResumen;
+};
+
 export async function getOrder(id: string) {
-  return apiFetch<Order & { propuestas?: Proposal[] }>(`/orders/${id}`);
+  return apiFetch<OrderDetalle>(`/orders/${id}`);
 }
 
 export async function getMyProposals() {
@@ -334,7 +382,8 @@ export interface Me {
   // Solo vienen para ESPECIALISTA; CLIENTE y ADMIN no los reciben.
   plan?: PlanEspecialista;
   cupo?: CupoPropuestas;
-  fotoUrl?: string | null;
+  fotoUrl?: string | null; // para todos los roles
+  // oficios y docVerificado: solo ESPECIALISTA.
   oficios?: { id: string; nombre: string }[]; // ordenados por nombre
   docVerificado?: boolean;
 }
@@ -415,7 +464,7 @@ export async function updateMe(body: {
   });
 }
 
-// ── Foto de perfil (solo ESPECIALISTA). Ambas devuelven lo mismo que getMe. ──
+// ── Foto de perfil (ESPECIALISTA y CLIENTE). Ambas devuelven lo mismo que getMe. ──
 
 export async function subirFoto(archivo: Blob, nombre = 'foto.jpg') {
   const form = new FormData();

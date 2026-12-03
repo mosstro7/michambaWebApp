@@ -15,7 +15,16 @@ import { ConfirmModal, SuccessModal, FormModal } from '@/components/ui/Modal';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
 import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock } from 'lucide-react';
 import { formatDateTime, formatCurrency, cn } from '@/utils';
-import { Chat as ChatType, Role, ProposalStatus, OrderStatus } from '@/types';
+import { Avatar } from '@/components/ui/Avatar';
+import { OficioChips } from '@/components/ui/CategoryMultiSelect';
+import {
+  Chat as ChatType,
+  Role,
+  ProposalStatus,
+  OrderStatus,
+  type Category,
+  type PersonaResumen,
+} from '@/types';
 
 type ChatProposal = NonNullable<ChatType['propuesta']>;
 
@@ -70,13 +79,15 @@ export function Chat() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  const interlocutor = useMemo(() => {
+  // La otra persona del chat: la del chat si vino, si no el remitente de algún
+  // mensaje suyo. Solo el especialista trae oficios.
+  const otraPersona = useMemo<(PersonaResumen & { oficios?: Category[] }) | null>(() => {
     const persona = user?.rol === Role.ESPECIALISTA ? chatInfo?.cliente : chatInfo?.especialista;
-    if (persona) return `${persona.nombre} ${persona.apellido}`.trim();
-    const other = messages.find((m) => m.remitenteId !== user?.id);
-    if (!other?.remitente) return null;
-    return `${other.remitente.nombre} ${other.remitente.apellido}`.trim();
+    if (persona) return persona;
+    return messages.find((m) => m.remitenteId !== user?.id)?.remitente ?? null;
   }, [chatInfo, messages, user?.id, user?.rol]);
+  const interlocutor = otraPersona ? `${otraPersona.nombre} ${otraPersona.apellido}`.trim() : null;
+  const oficiosInterlocutor = user?.rol === Role.CLIENTE ? otraPersona?.oficios ?? [] : [];
 
   useEffect(() => {
     if (!toastError) return;
@@ -150,6 +161,14 @@ export function Chat() {
         >
           <ChevronLeft size={24} />
         </button>
+        {otraPersona && (
+          <Avatar
+            nombre={otraPersona.nombre}
+            apellido={otraPersona.apellido}
+            src={otraPersona.fotoUrl ?? undefined}
+            size="sm"
+          />
+        )}
         <div className="flex-1 min-w-0">
           {especialistaProfileLink ? (
             <Link
@@ -166,6 +185,12 @@ export function Chat() {
           {tituloPedido && (
             <p className="text-xs text-gray-400 truncate">{tituloPedido}</p>
           )}
+          {/* Oficios del especialista: solo en desktop, en 375 px no entran en el header. */}
+          {oficiosInterlocutor.length > 0 && (
+            <div className="hidden md:block mt-1">
+              <OficioChips oficios={oficiosInterlocutor} />
+            </div>
+          )}
         </div>
         {/* Propuesta button — mobile only, visible when proposal is loaded */}
         {hasProposal && (
@@ -177,13 +202,18 @@ export function Chat() {
             Propuesta
           </button>
         )}
-        <span className="flex items-center gap-1 text-xs flex-shrink-0">
+        {/* En mobile solo el ícono: con el avatar, el texto le quitaba lugar al nombre. */}
+        <span
+          className="flex items-center gap-1 text-xs flex-shrink-0"
+          title={connected ? 'Conectado' : 'Reconectando...'}
+          aria-label={connected ? 'Conectado' : 'Reconectando...'}
+        >
           {connected ? (
             <Wifi size={14} className="text-teal-600" />
           ) : (
             <WifiOff size={14} className="text-gray-400" />
           )}
-          <span className={connected ? 'text-teal-600' : 'text-gray-400'}>
+          <span className={cn('hidden sm:inline', connected ? 'text-teal-600' : 'text-gray-400')}>
             {connected ? 'Conectado' : 'Reconectando...'}
           </span>
         </span>

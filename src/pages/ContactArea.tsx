@@ -104,7 +104,12 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
     <Link to={`/chats/${chat.id}`}>
       <Card className="hover:border-teal-500 transition-colors">
         <div className="flex items-center gap-3">
-          <Avatar nombre={especialista?.nombre || 'E'} apellido={especialista?.apellido} size="md" />
+          <Avatar
+            nombre={especialista?.nombre || 'E'}
+            apellido={especialista?.apellido}
+            src={especialista?.fotoUrl ?? undefined}
+            size="md"
+          />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900 truncate">{nombreEspecialista}</p>
             <p className="text-sm text-gray-400 truncate">{ultimoMensaje || 'Sin mensajes aún'}</p>

@@ -3,75 +3,65 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { useAuthStore } from '@/store/authStore';
-import { getOrders, getMyOrders } from '@/lib/api';
+import { getMyOrders, getFeed, type AlcanceFeed, type FeedResponse } from '@/lib/api';
 import { useCategorias } from '@/hooks/useCategorias';
-import { Role, OrderStatus, Order, type Category } from '@/types';
+import { Role, OrderStatus, Order } from '@/types';
 import { formatDate, cn } from '@/utils';
-import { Plus, MapPin, ChevronDown, Check } from 'lucide-react';
+import { Plus, MapPin, ChevronDown, Check, Eye, CheckCircle, UserCog } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HorizontalScroll } from '@/components/ui/HorizontalScroll';
 
 export function Dashboard() {
   const { user } = useAuthStore();
-  const isCliente = user?.rol === Role.CLIENTE;
+  return user?.rol === Role.CLIENTE ? <ClienteDashboard /> : <EspecialistaDashboard />;
+}
 
+function Spinner() {
+  return (
+    <div className="flex justify-center items-center py-20">
+      <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
+function LoadError({ message }: { message: string }) {
+  return (
+    <div className="py-20 text-center">
+      <p className="text-red-600 font-medium">{message}</p>
+      <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
+        Reintentar
+      </Button>
+    </div>
+  );
+}
+
+// Nombre de cada categoría por id: el pedido solo trae categoriaId. Si las
+// categorías fallan, las tarjetas usan el ícono genérico.
+function useCategoryNames() {
+  const { categorias } = useCategorias();
+  const names = useMemo(
+    () => Object.fromEntries(categorias.map((c) => [c.id, c.nombre])) as Record<string, string>,
+    [categorias],
+  );
+  return { categorias, names };
+}
+
+function ClienteDashboard() {
+  const navigate = useNavigate();
+  const { names: categoryNames } = useCategoryNames();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setIsLoading(true);
-    const fetch = isCliente ? getMyOrders() : getOrders();
-    fetch
+    getMyOrders()
       .then(setOrders)
       .catch((err) => setError(err.message || 'Error al cargar pedidos'))
       .finally(() => setIsLoading(false));
-  }, [isCliente]);
+  }, []);
 
-  // Categorías reales del backend: alimentan los chips del feed y el ícono de cada tarjeta.
-  // Si fallan, no hay chips y las tarjetas usan el ícono genérico.
-  const { categorias: categories } = useCategorias();
-
-  const categoryNames = useMemo(
-    () => Object.fromEntries(categories.map((c) => [c.id, c.nombre])) as Record<string, string>,
-    [categories],
-  );
-
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="py-20 text-center">
-        <p className="text-red-600 font-medium">{error}</p>
-        <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
-          Reintentar
-        </Button>
-      </div>
-    );
-  }
-
-  if (isCliente) {
-    return <ClienteDashboard orders={orders} categoryNames={categoryNames} />;
-  }
-
-  return (
-    <EspecialistaDashboard orders={orders} categories={categories} categoryNames={categoryNames} />
-  );
-}
-
-interface DashboardViewProps {
-  orders: Order[];
-  categoryNames: Record<string, string>;
-}
-
-function ClienteDashboard({ orders, categoryNames }: DashboardViewProps) {
-  const navigate = useNavigate();
+  if (isLoading) return <Spinner />;
+  if (error) return <LoadError message={error} />;
 
   return (
     <div className="space-y-6 pt-4">
@@ -109,38 +99,72 @@ function ClienteDashboard({ orders, categoryNames }: DashboardViewProps) {
   );
 }
 
-function EspecialistaDashboard({
-  orders,
-  categories,
-  categoryNames,
-}: DashboardViewProps & { categories: Category[] }) {
-  const [categoryFilter, setCategoryFilter] = useState('ALL');
+// Feed del especialista desde GET /orders/feed. 'mios' muestra los pedidos de sus
+// oficios; 'otros' los de rubros que no son suyos, solo para mirar. Los chips
+// filtran por categoría (multi-selección; ninguno elegido = todos los del alcance)
+// y el barrio se combina con ellos. Todo se filtra en el backend.
+function EspecialistaDashboard() {
+  const navigate = useNavigate();
+  const { categorias, names: categoryNames } = useCategoryNames();
+  const [alcance, setAlcance] = useState<AlcanceFeed>('mios');
+  const [selected, setSelected] = useState<string[]>([]);
   const [barrioFilter, setBarrioFilter] = useState('ALL');
+  const [feed, setFeed] = useState<FeedResponse | null>(null);
+  const [isFetching, setIsFetching] = useState(true);
+  const [error, setError] = useState('');
+  // Barrios del último resultado sin filtro de barrio: si se armaran con el
+  // resultado ya filtrado, el selector quedaría con un solo barrio.
+  const [barrios, setBarrios] = useState<string[]>([]);
+  const requestId = useRef(0);
 
-  const availableBarrios = useMemo(
-    () =>
-      [
-        ...new Set(
-          orders
-            .filter((o) => o.estado === OrderStatus.ABIERTO)
-            .map((o) => o.barrio)
-            .filter(Boolean),
-        ),
-      ].sort() as string[],
-    [orders],
-  );
+  useEffect(() => {
+    const current = ++requestId.current;
+    setIsFetching(true);
+    const barrio = barrioFilter === 'ALL' ? undefined : barrioFilter;
+    getFeed({ alcance, categoriaIds: selected, barrio })
+      .then((data) => {
+        if (current !== requestId.current) return;
+        setFeed(data);
+        setError('');
+        if (!barrio) {
+          setBarrios([...new Set(data.pedidos.map((p) => p.barrio).filter(Boolean))].sort());
+        }
+      })
+      .catch((err) => {
+        if (current !== requestId.current) return;
+        setError(err.message || 'Error al cargar pedidos');
+      })
+      .finally(() => {
+        if (current === requestId.current) setIsFetching(false);
+      });
+  }, [alcance, selected, barrioFilter]);
 
-  const visible = orders.filter(
-    (o) =>
-      o.estado === OrderStatus.ABIERTO &&
-      (categoryFilter === 'ALL' || o.categoriaId === categoryFilter) &&
-      (barrioFilter === 'ALL' || o.barrio === barrioFilter),
-  );
+  const oficios = feed?.oficios ?? [];
+  // En 'otros' los chips son los rubros que no son suyos.
+  const chips = useMemo(() => {
+    if (alcance === 'mios') return oficios;
+    const mios = new Set(oficios.map((o) => o.id));
+    return categorias.filter((c) => !mios.has(c.id));
+  }, [alcance, oficios, categorias]);
 
-  const hasFilters = categoryFilter !== 'ALL' || barrioFilter !== 'ALL';
+  if (!feed && isFetching) return <Spinner />;
+  if (!feed) return <LoadError message={error || 'Error al cargar pedidos'} />;
+
+  const sinOficiosMios = alcance === 'mios' && feed.sinOficios;
+  const pedidos = feed.pedidos;
+  const hasFilters = selected.length > 0 || barrioFilter !== 'ALL';
+
+  const toggleChip = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
+
+  const changeAlcance = (next: AlcanceFeed) => {
+    if (next === alcance) return;
+    setSelected([]);
+    setAlcance(next);
+  };
 
   const clearFilters = () => {
-    setCategoryFilter('ALL');
+    setSelected([]);
     setBarrioFilter('ALL');
   };
 
@@ -150,79 +174,142 @@ function EspecialistaDashboard({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Feed de Pedidos</h1>
-            <p className="text-gray-500 text-sm">Encuentra nuevas oportunidades de trabajo</p>
+            <p className="text-gray-500 text-sm">
+              {alcance === 'mios' ? 'Pedidos de tus oficios' : 'Pedidos de otros rubros'}
+            </p>
           </div>
-          <BarrioSelector
-            barrios={availableBarrios}
-            value={barrioFilter}
-            onChange={setBarrioFilter}
-          />
+          {!sinOficiosMios && (
+            <BarrioSelector barrios={barrios} value={barrioFilter} onChange={setBarrioFilter} />
+          )}
         </div>
 
-        <HorizontalScroll>
-          <Button
-            size="sm"
-            variant={categoryFilter === 'ALL' ? 'primary' : 'outline'}
-            onClick={() => setCategoryFilter('ALL')}
-            className="rounded-full flex-shrink-0"
+        <div className="flex rounded-xl bg-gray-100 p-1 text-sm font-semibold" role="tablist">
+          <button
+            role="tab"
+            aria-selected={alcance === 'mios'}
+            onClick={() => changeAlcance('mios')}
+            className={cn(
+              'flex-1 rounded-lg px-3 py-1.5 transition-colors',
+              alcance === 'mios' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700',
+            )}
           >
-            Todos
-          </Button>
-          {categories.map((cat) => {
-            const Icon = getCategoryIcon(cat.nombre);
-            return (
-              <Button
-                key={cat.id}
-                size="sm"
-                variant={categoryFilter === cat.id ? 'primary' : 'outline'}
-                onClick={() => setCategoryFilter(cat.id)}
-                className="rounded-full flex-shrink-0 whitespace-nowrap"
-                leftIcon={<Icon size={16} />}
-              >
-                {cat.nombre}
-              </Button>
-            );
-          })}
-        </HorizontalScroll>
+            Mis oficios
+          </button>
+          <button
+            role="tab"
+            aria-selected={alcance === 'otros'}
+            onClick={() => changeAlcance('otros')}
+            className={cn(
+              'flex-1 rounded-lg px-3 py-1.5 transition-colors',
+              alcance === 'otros' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700',
+            )}
+          >
+            Ver otros rubros
+          </button>
+        </div>
 
-        {hasFilters && (
+        {alcance === 'otros' && (
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+            <Eye size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+            Solo para mirar: no podés proponer en rubros que no son tuyos.
+          </div>
+        )}
+
+        {!sinOficiosMios && chips.length > 0 && (
+          <HorizontalScroll>
+            <Button
+              size="sm"
+              variant={selected.length === 0 ? 'primary' : 'outline'}
+              onClick={() => setSelected([])}
+              className="rounded-full flex-shrink-0 whitespace-nowrap"
+            >
+              {alcance === 'mios' ? 'Todos mis oficios' : 'Todos'}
+            </Button>
+            {chips.map((cat) => {
+              const active = selected.includes(cat.id);
+              const Icon = active ? Check : getCategoryIcon(cat.nombre);
+              return (
+                <Button
+                  key={cat.id}
+                  size="sm"
+                  variant={active ? 'primary' : 'outline'}
+                  aria-pressed={active}
+                  onClick={() => toggleChip(cat.id)}
+                  className="rounded-full flex-shrink-0 whitespace-nowrap"
+                  leftIcon={<Icon size={16} />}
+                >
+                  {cat.nombre}
+                </Button>
+              );
+            })}
+          </HorizontalScroll>
+        )}
+
+        {hasFilters && !sinOficiosMios && (
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500">
-              {visible.length} resultado{visible.length !== 1 ? 's' : ''}
+              {pedidos.length} resultado{pedidos.length !== 1 ? 's' : ''}
             </span>
-            <button
-              onClick={clearFilters}
-              className="text-teal-600 hover:text-teal-700 font-medium"
-            >
+            <button onClick={clearFilters} className="text-teal-600 hover:text-teal-700 font-medium">
               Limpiar filtros
             </button>
           </div>
         )}
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {visible.length > 0 ? (
-          visible.map((order) => (
-            <OrderCard key={order.id} order={order} categoryName={categoryNames[order.categoriaId]} />
-          ))
-        ) : (
-          <div className="col-span-full py-12 text-center space-y-2">
-            <p className="text-gray-500">
-              {hasFilters
-                ? 'No hay pedidos con los filtros seleccionados.'
-                : 'No hay pedidos disponibles.'}
-            </p>
-            {hasFilters && (
-              <button
-                onClick={clearFilters}
-                className="text-teal-600 hover:text-teal-700 text-sm font-medium"
-              >
-                Limpiar filtros
-              </button>
-            )}
+        {error && (
+          <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+            {error}
           </div>
         )}
       </div>
+
+      {sinOficiosMios ? (
+        <div className="py-12 flex flex-col items-center text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-teal-50 flex items-center justify-center text-teal-700">
+            <UserCog size={24} aria-hidden="true" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-lg">Cargá tus oficios para ver pedidos</h3>
+            <p className="text-gray-500 text-sm">
+              El feed te muestra los pedidos de los rubros en los que trabajás.
+            </p>
+          </div>
+          <Button onClick={() => navigate('/profile')}>Ir a mi perfil</Button>
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'grid grid-cols-1 md:grid-cols-2 gap-4 transition-opacity',
+            isFetching && 'opacity-60',
+          )}
+        >
+          {pedidos.length > 0 ? (
+            pedidos.map((pedido) => (
+              <OrderCard
+                key={pedido.id}
+                order={pedido}
+                categoryName={categoryNames[pedido.categoriaId]}
+                yaPropuse={pedido.yaPropuse}
+                linkState={{ puedeProponer: pedido.puedeProponer }}
+              />
+            ))
+          ) : (
+            <div className="col-span-full py-12 text-center space-y-2">
+              <p className="text-gray-500">
+                {hasFilters ? 'No hay pedidos con los filtros seleccionados.' : 'No hay pedidos disponibles.'}
+              </p>
+              {hasFilters && (
+                <button
+                  onClick={clearFilters}
+                  className="text-teal-600 hover:text-teal-700 text-sm font-medium"
+                >
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -329,7 +416,17 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
   );
 }
 
-function OrderCard({ order, categoryName }: { order: Order; categoryName?: string }) {
+function OrderCard({
+  order,
+  categoryName,
+  yaPropuse = false,
+  linkState,
+}: {
+  order: Order;
+  categoryName?: string;
+  yaPropuse?: boolean;
+  linkState?: { puedeProponer: boolean };
+}) {
   const Icon = getCategoryIcon(categoryName);
   const statusColors = {
     [OrderStatus.ABIERTO]: 'bg-green-100 text-green-700',
@@ -339,7 +436,7 @@ function OrderCard({ order, categoryName }: { order: Order; categoryName?: strin
   };
 
   return (
-    <Link to={`/order/${order.id}`}>
+    <Link to={`/order/${order.id}`} state={linkState}>
       <Card className="hover:border-teal-500 transition-colors">
         <div className="flex justify-between items-start mb-3">
           <div className="flex items-center space-x-3">
@@ -353,14 +450,22 @@ function OrderCard({ order, categoryName }: { order: Order; categoryName?: strin
               <p className="text-xs text-gray-500">{order.barrio}</p>
             </div>
           </div>
-          <span
-            className={cn(
-              'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
-              statusColors[order.estado as OrderStatus],
+          <div className="flex flex-col items-end gap-1 flex-shrink-0">
+            <span
+              className={cn(
+                'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
+                statusColors[order.estado as OrderStatus],
+              )}
+            >
+              {order.estado}
+            </span>
+            {yaPropuse && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-teal-100 text-teal-800">
+                <CheckCircle size={11} aria-hidden="true" />
+                Ya propusiste
+              </span>
             )}
-          >
-            {order.estado}
-          </span>
+          </div>
         </div>
 
         <p className="text-sm text-gray-600 line-clamp-2 mb-4 h-10">{order.descripcion}</p>
