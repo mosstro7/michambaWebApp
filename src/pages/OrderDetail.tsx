@@ -10,7 +10,11 @@ import {
   updateProposal,
   updateProposalStatus,
   reactivarPropuesta,
+  crearSolicitud,
+  cancelarSolicitud,
   isApiError,
+  type OrderDetalle,
+  type Solicitud,
 } from '@/lib/api';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
 import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
@@ -21,7 +25,6 @@ import {
   OrderStatus,
   ProposalStatus,
   Role,
-  Order,
   Proposal,
   ProposalVersionEntry,
   Chat,
@@ -42,11 +45,14 @@ import {
   CheckCircle,
   AlertTriangle,
   Lock,
+  Clock,
+  ArrowRight,
+  Shuffle,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 
-type OrderWithProposals = Order & { propuestas?: Proposal[] };
+type OrderWithProposals = OrderDetalle;
 
 export function OrderDetail() {
   const { id } = useParams<{ id: string }>();
@@ -78,6 +84,36 @@ export function OrderDetail() {
   const [isReactivating, setIsReactivating] = useState(false);
   const [reactivateError, setReactivateError] = useState('');
   const [finalizarOpen, setFinalizarOpen] = useState(false);
+  const [cambioRubroOpen, setCambioRubroOpen] = useState(false);
+  const [cancelandoSolicitud, setCancelandoSolicitud] = useState(false);
+  const [solicitudError, setSolicitudError] = useState('');
+
+  const setSolicitudPendiente = (s: Solicitud | null) =>
+    setOrder((prev) => (prev ? { ...prev, solicitudPendiente: s } : prev));
+
+  // Relee el pedido (p. ej. tras un 409: la solicitud ya no está como se creía).
+  const recargarPedido = () => {
+    if (!id) return;
+    getOrder(id)
+      .then(setOrder)
+      .catch((err) => console.error('[OrderDetail] getOrder:', err));
+  };
+
+  const handleCancelarSolicitud = async () => {
+    const s = order?.solicitudPendiente;
+    if (!s) return;
+    setCancelandoSolicitud(true);
+    setSolicitudError('');
+    try {
+      await cancelarSolicitud(s.id);
+      setSolicitudPendiente(null);
+    } catch (err) {
+      setSolicitudError((err as Error).message || 'No se pudo cancelar la solicitud');
+      if (isApiError(err) && err.status === 409) recargarPedido();
+    } finally {
+      setCancelandoSolicitud(false);
+    }
+  };
 
   const handleFinalizarSuccess = () => {
     setFinalizarOpen(false);
@@ -313,6 +349,61 @@ export function OrderDetail() {
           {order.descripcion}
         </p>
       </Card>
+
+      {/* CLIENTE dueño: cambio de rubro con aprobación del admin (solo ABIERTO) */}
+      {isOwner && order.solicitudPendiente && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+            <Clock size={16} aria-hidden="true" />
+            Cambio de rubro en revisión
+          </div>
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-amber-900">
+            <span>{order.solicitudPendiente.actuales[0]?.nombre ?? categoryName}</span>
+            <ArrowRight size={14} aria-label="a" />
+            <span className="font-semibold">{order.solicitudPendiente.propuestas[0]?.nombre}</span>
+          </p>
+          <p className="text-xs text-amber-800">Un administrador tiene que aprobarlo.</p>
+          {solicitudError && <p className="text-xs text-red-600">{solicitudError}</p>}
+          <Button
+            variant="outline"
+            size="sm"
+            isLoading={cancelandoSolicitud}
+            onClick={handleCancelarSolicitud}
+            className="border-red-200 text-red-600 hover:bg-red-50"
+          >
+            Cancelar solicitud
+          </Button>
+        </div>
+      )}
+
+      {isOwner && order.estado === OrderStatus.ABIERTO && !order.solicitudPendiente && (
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Shuffle size={14} />}
+            onClick={() => setCambioRubroOpen(true)}
+          >
+            Cambiar rubro
+          </Button>
+        </div>
+      )}
+
+      {cambioRubroOpen && id && (
+        <CambioRubroModal
+          pedidoId={id}
+          categoriaActualId={order.categoriaId}
+          onClose={() => setCambioRubroOpen(false)}
+          onCreada={(s) => {
+            setSolicitudPendiente(s);
+            setCambioRubroOpen(false);
+          }}
+          onYaPendiente={() => {
+            setCambioRubroOpen(false);
+            recargarPedido();
+          }}
+        />
+      )}
 
       {isOwner && order.estado === OrderStatus.EN_PROGRESO && (
         <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -712,6 +803,127 @@ function ProposalModal({
             </div>
           </form>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Pedir cambio de rubro (cliente) ────────────────────────────────────────
+
+function CambioRubroModal({
+  pedidoId,
+  categoriaActualId,
+  onClose,
+  onCreada,
+  onYaPendiente,
+}: {
+  pedidoId: string;
+  categoriaActualId: string;
+  onClose: () => void;
+  onCreada: (s: Solicitud) => void;
+  onYaPendiente: () => void;
+}) {
+  const { categorias, isLoading, error: catsError } = useCategorias();
+  const opciones = categorias.filter((c) => c.id !== categoriaActualId);
+  const [categoriaId, setCategoriaId] = useState('');
+  const [motivo, setMotivo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!categoriaId) {
+      setError('Elegí el rubro nuevo.');
+      return;
+    }
+    setError('');
+    setIsSubmitting(true);
+    try {
+      const s = await crearSolicitud({
+        tipo: 'CAMBIO_RUBRO_PEDIDO',
+        pedidoId,
+        categoriaId,
+        ...(motivo.trim() ? { motivo: motivo.trim() } : {}),
+      });
+      onCreada(s);
+    } catch (err) {
+      // Ya hay una en revisión (otra pestaña): se cierra y se relee el pedido.
+      if (isApiError(err, 'SOLICITUD_PENDIENTE')) {
+        onYaPendiente();
+        return;
+      }
+      // 400 (p. ej. el pedido ya no está ABIERTO) y demás: el message del backend.
+      setError((err as Error).message || 'No se pudo enviar la solicitud');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-bold">Cambiar rubro</h3>
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600" aria-label="Cerrar">
+            <X size={20} />
+          </button>
+        </div>
+        <p className="text-sm text-gray-500">
+          Elegí el rubro correcto para tu pedido. Lo revisa un administrador y te avisamos cuando lo apruebe.
+        </p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">{error}</div>
+          )}
+          {isLoading ? (
+            <p className="text-sm text-gray-400">Cargando rubros...</p>
+          ) : catsError ? (
+            <p className="text-sm text-red-600">{catsError}</p>
+          ) : (
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Rubro nuevo">
+              {opciones.map((c) => {
+                const selected = categoriaId === c.id;
+                const Icon = getCategoryIcon(c.nombre);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setCategoriaId(c.id)}
+                    disabled={isSubmitting}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors disabled:opacity-50',
+                      selected
+                        ? 'bg-teal-700 border-teal-700 text-white'
+                        : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+                    )}
+                  >
+                    <Icon size={14} aria-hidden="true" className="flex-shrink-0" />
+                    {c.nombre}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <textarea
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Motivo (opcional)"
+            maxLength={500}
+            disabled={isSubmitting}
+            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[80px] text-sm"
+          />
+          <div className="flex gap-3">
+            <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
+              Cancelar
+            </Button>
+            <Button type="submit" className="flex-1" isLoading={isSubmitting} disabled={!categoriaId}>
+              Enviar solicitud
+            </Button>
+          </div>
+        </form>
       </div>
     </div>
   );
