@@ -20,13 +20,24 @@ function timeAgo(date: string): string {
   return rtf.format(Math.round(seconds / (86400 * 365)), 'year');
 }
 
-// Rutas de App.tsx: /chats/:id, /order/:id y /profile.
+// Rutas de App.tsx: /chats/:id, /order/:id, /profile y /admin.
+// Las solicitudes de cambio de rubro traen pedidoId y van al pedido; las de
+// oficios no traen nada: la nueva lleva al admin a su panel y el resultado
+// (aprobada o rechazada) lleva al especialista a su Perfil.
 function targetPath(n: Notificacion): string | null {
   if (n.chatId) return `/chats/${n.chatId}`;
   if (n.pedidoId) return `/order/${n.pedidoId}`;
-  // Revisión de la documentación: no trae pedido ni chat, el resultado está en el Perfil.
-  if (n.tipo === 'VERIFICACION_REVISADA') return '/profile';
-  return null;
+  switch (n.tipo) {
+    // Revisión de la documentación: el resultado está en el Perfil.
+    case 'VERIFICACION_REVISADA':
+    case 'SOLICITUD_APROBADA':
+    case 'SOLICITUD_RECHAZADA':
+      return '/profile';
+    case 'SOLICITUD_NUEVA':
+      return '/admin';
+    default:
+      return null;
+  }
 }
 
 export function NotificationBell() {
