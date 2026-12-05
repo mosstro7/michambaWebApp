@@ -20,7 +20,22 @@ export enum ProposalStatus {
   PENDIENTE = 'PENDIENTE',
   ACEPTADA = 'ACEPTADA',
   RECHAZADA = 'RECHAZADA',
-  RETIRADA = 'RETIRADA'
+  RETIRADA = 'RETIRADA',
+  // El cliente canceló el pedido con la propuesta ya aceptada. Las históricas
+  // pueden seguir como ACEPTADA en un pedido CANCELADO: para saber cómo terminó,
+  // mirar desenlace.
+  CANCELADA = 'CANCELADA'
+}
+
+// Cómo terminó una relación aceptada. null: nunca se aceptó o sigue en curso.
+// Una RETIRADA con ESPECIALISTA_SE_RETIRO es una propuesta abandonada: no se
+// reactiva ni se edita.
+export type DesenlaceTrabajo = 'FINALIZADO' | 'CANCELADO_POR_CLIENTE' | 'ESPECIALISTA_SE_RETIRO';
+
+// Reputación: promedio con 1 decimal, null si cantidad es 0.
+export interface Reputacion {
+  promedio: number | null;
+  cantidad: number;
 }
 
 export interface User {
@@ -53,6 +68,14 @@ export interface PersonaResumen {
 // El especialista anidado trae además sus oficios (ordenados por nombre).
 export interface EspecialistaResumen extends PersonaResumen {
   oficios?: Category[];
+  // Solo para el CLIENTE dueño y el ADMIN (propuestas del pedido).
+  calificacion?: Reputacion;
+}
+
+// Cliente anidado en el pedido. calificacion: solo la recibe un ESPECIALISTA
+// (feed y detalle); el cliente nunca ve la suya.
+export interface ClienteResumen extends PersonaResumen {
+  calificacion?: Reputacion;
 }
 
 export interface Order {
@@ -85,6 +108,8 @@ export interface Proposal {
   version?: number;
   versionHistory?: ProposalVersionEntry[];
   especialista?: EspecialistaResumen;
+  desenlace?: DesenlaceTrabajo | null;
+  desenlaceEn?: string | null;
 }
 
 export interface ProposalWithOrder extends Proposal {
@@ -123,7 +148,12 @@ export interface Chat {
     precioOferta: number;
     descripcion: string;
     version?: number;
+    desenlace?: DesenlaceTrabajo | null;
+    desenlaceEn?: string | null;
   } | null;
+  // Solo en GET /chats/:id. null: ninguna propuesta del especialista en el
+  // pedido terminó (no se muestra nada).
+  resena?: ResenaChat | null;
   pedido?: {
     id: string;
     titulo: string;
@@ -137,6 +167,15 @@ export interface Chat {
     createdAt: string;
     remitenteId?: string;
   };
+}
+
+// disponible: hay una propuesta terminada sin reseñar en la dirección de quien
+// pide (propuestaId es la que va a POST /calificaciones). yaCalifique: reseñó todas.
+export interface ResenaChat {
+  disponible: boolean;
+  propuestaId: string;
+  desenlace: DesenlaceTrabajo;
+  yaCalifique: boolean;
 }
 
 export interface Notificacion {

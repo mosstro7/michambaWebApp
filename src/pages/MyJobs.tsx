@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyProposals, getChats } from '@/lib/api';
-import { Chat, ProposalStatus, OrderStatus, ProposalWithOrder, Role } from '@/types';
+import { Chat, ProposalWithOrder, Role } from '@/types';
+import { esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
+import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatCurrency, cn } from '@/utils';
 import { MapPin, User, ArrowRight, Briefcase, FileText } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -12,20 +14,6 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 
 type Tab = 'trabajos' | 'propuestas';
-
-const STATUS_STYLES: Record<ProposalStatus, string> = {
-  [ProposalStatus.ACEPTADA]: 'bg-teal-100 text-teal-700',
-  [ProposalStatus.PENDIENTE]: 'bg-yellow-100 text-yellow-700',
-  [ProposalStatus.RECHAZADA]: 'bg-red-100 text-red-600',
-  [ProposalStatus.RETIRADA]: 'bg-gray-200 text-gray-600',
-};
-
-const STATUS_LABELS: Record<ProposalStatus, string> = {
-  [ProposalStatus.ACEPTADA]: 'Aceptada',
-  [ProposalStatus.PENDIENTE]: 'Pendiente',
-  [ProposalStatus.RECHAZADA]: 'Rechazada',
-  [ProposalStatus.RETIRADA]: 'Retirada',
-};
 
 export function MyJobs() {
   const [activeTab, setActiveTab] = useState<Tab>('trabajos');
@@ -74,6 +62,8 @@ export function MyJobs() {
         <p className="text-gray-500 text-sm">Seguimiento de tus propuestas y trabajos activos</p>
         {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
       </div>
+
+      <ResenasPendientes className="mb-5" />
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 mb-5">
@@ -218,7 +208,8 @@ function ChatJobCard({ chat }: { chat: Chat }) {
 function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
   const pedido = proposal.pedido;
   const navigate = useNavigate();
-  const isPedidoCancelado = pedido?.estado === OrderStatus.CANCELADO;
+  const isPedidoCancelado = esCanceladaPorCliente(proposal, pedido?.estado);
+  const estado = estadoVisible(proposal, 'especialista', pedido?.estado);
 
   return (
     <Card className={cn('transition-colors', isPedidoCancelado ? 'border-red-200' : 'hover:border-gray-300')}>
@@ -251,10 +242,10 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
             <span
               className={cn(
                 'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
-                STATUS_STYLES[proposal.estado],
+                estado.className,
               )}
             >
-              {STATUS_LABELS[proposal.estado]}
+              {estado.label}
             </span>
             <span className="text-sm font-bold text-gray-900">
               {formatCurrency(proposal.precioOferta)}

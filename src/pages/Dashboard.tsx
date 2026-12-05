@@ -5,7 +5,9 @@ import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { useAuthStore } from '@/store/authStore';
 import { getMyOrders, getFeed, type AlcanceFeed, type FeedResponse } from '@/lib/api';
 import { useCategorias } from '@/hooks/useCategorias';
-import { Role, OrderStatus, Order } from '@/types';
+import { Role, OrderStatus, Order, type ClienteResumen } from '@/types';
+import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
+import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatDate, cn } from '@/utils';
 import { Plus, MapPin, ChevronDown, Check, Eye, CheckCircle, UserCog } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -79,6 +81,8 @@ function ClienteDashboard() {
           Nuevo Pedido
         </Button>
       </div>
+
+      <ResenasPendientes />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {orders.length > 0 ? (
@@ -291,6 +295,7 @@ function EspecialistaDashboard() {
                 categoryName={categoryNames[pedido.categoriaId]}
                 yaPropuse={pedido.yaPropuse}
                 linkState={{ puedeProponer: pedido.puedeProponer }}
+                cliente={pedido.cliente}
               />
             ))
           ) : (
@@ -421,11 +426,14 @@ function OrderCard({
   categoryName,
   yaPropuse = false,
   linkState,
+  cliente,
 }: {
   order: Order;
   categoryName?: string;
   yaPropuse?: boolean;
   linkState?: { puedeProponer: boolean };
+  // Solo el feed del especialista: trae cliente.calificacion.
+  cliente?: ClienteResumen;
 }) {
   const Icon = getCategoryIcon(categoryName);
   const statusColors = {
@@ -469,6 +477,8 @@ function OrderCard({
         </div>
 
         <p className="text-sm text-gray-600 line-clamp-2 mb-4 h-10">{order.descripcion}</p>
+
+        <ClienteReputacion cliente={cliente} className="-mt-2 mb-3" />
 
         <div className="flex justify-between items-center pt-3 border-t border-gray-50 text-[10px] sm:text-xs">
           <div className="flex flex-col">
