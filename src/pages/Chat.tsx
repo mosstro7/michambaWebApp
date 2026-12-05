@@ -13,7 +13,8 @@ import { useChat } from '@/hooks/useChat';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal, SuccessModal, FormModal } from '@/components/ui/Modal';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
-import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock } from 'lucide-react';
+import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock, Star, CheckCircle } from 'lucide-react';
+import { ResenaModal } from '@/components/ui/ResenaModal';
 import { formatDateTime, formatCurrency, cn } from '@/utils';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
@@ -45,6 +46,11 @@ export function Chat() {
   const [mobileProposalOpen, setMobileProposalOpen] = useState(false);
   const [localFinalizado, setLocalFinalizado] = useState(false);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [resenaOpen, setResenaOpen] = useState(false);
+  // Propuesta que ya reseñé en esta pantalla (o que dio 409 duplicada): hasta
+  // que el chat se relea, muestra "Ya dejaste tu reseña" en lugar del botón.
+  const [resenaHechaId, setResenaHechaId] = useState<string | null>(null);
+  const [resenaEnviada, setResenaEnviada] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const typingDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,6 +104,7 @@ export function Chat() {
 
   const tituloPedido = chatInfo?.pedido?.titulo ?? tituloFromState;
   const proposal = chatInfo?.propuesta ?? null;
+  const resena = chatInfo?.resena ?? null;
   const hasProposal = proposal !== null;
   const orderEstado = chatInfo?.pedido?.estado;
   const isClosed =
@@ -318,6 +325,27 @@ export function Chat() {
             <div ref={bottomRef} />
           </div>
 
+          {/* Reseña desde el chat: solo cuando el trabajo terminó (resena no null). */}
+          {resena && (resena.disponible && resenaHechaId !== resena.propuestaId ? (
+            <div className="px-4 py-3 bg-amber-50 border-t border-amber-200 flex items-center justify-between gap-3 flex-shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Star size={18} className="text-amber-500 fill-amber-400 flex-shrink-0" aria-hidden="true" />
+                <p className="text-sm text-amber-900 min-w-0">
+                  <span className="font-semibold">El trabajo terminó.</span>{' '}
+                  <span className="hidden sm:inline">Contá cómo te fue.</span>
+                </p>
+              </div>
+              <Button size="sm" className="flex-shrink-0" onClick={() => setResenaOpen(true)}>
+                Dejar reseña
+              </Button>
+            </div>
+          ) : (
+            <div className="px-4 py-2 bg-white border-t border-gray-100 flex items-center gap-2 text-sm text-teal-700 flex-shrink-0">
+              <CheckCircle size={16} className="flex-shrink-0" aria-hidden="true" />
+              Ya dejaste tu reseña
+            </div>
+          ))}
+
           {toastError && (
             <div className="px-4 py-2.5 bg-red-50 border-t border-red-100 flex items-center justify-between gap-3 flex-shrink-0">
               <p className="text-sm text-red-700">{toastError}</p>
@@ -406,6 +434,38 @@ export function Chat() {
 
       {reportOpen && chatId && (
         <ReportModal chatId={chatId} onClose={() => setReportOpen(false)} />
+      )}
+
+      {resenaOpen && resena && (
+        <ResenaModal
+          propuestaId={resena.propuestaId}
+          desenlace={resena.desenlace}
+          nombreContraparte={interlocutor}
+          onClose={() => setResenaOpen(false)}
+          onCreada={() => {
+            setResenaOpen(false);
+            setResenaHechaId(resena.propuestaId);
+            setResenaEnviada(true);
+            reloadChat();
+          }}
+          onDuplicada={() => {
+            setResenaOpen(false);
+            setResenaHechaId(resena.propuestaId);
+            reloadChat();
+          }}
+          onNoDisponible={() => {
+            setResenaOpen(false);
+            setChatInfo((prev) => (prev ? { ...prev, resena: null } : prev));
+            reloadChat();
+          }}
+        />
+      )}
+
+      {resenaEnviada && (
+        <SuccessModal
+          title="¡Gracias por tu reseña!"
+          onClose={() => setResenaEnviada(false)}
+        />
       )}
     </div>
   );
