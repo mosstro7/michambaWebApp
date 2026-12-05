@@ -54,6 +54,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import { RatingStars } from '@/components/ui/Resenas';
+import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 
 type OrderWithProposals = OrderDetalle;
 
@@ -369,6 +370,8 @@ export function OrderDetail() {
         <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">
           {order.descripcion}
         </p>
+        {/* Calificación del cliente: nunca para el rol CLIENTE (el backend tampoco la manda). */}
+        {isEspecialista && <ClienteReputacion cliente={order.cliente} className="mt-3" />}
       </Card>
 
       {/* CLIENTE dueño: cambio de rubro con aprobación del admin (solo ABIERTO) */}
