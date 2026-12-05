@@ -18,7 +18,7 @@ import { ResenaModal } from '@/components/ui/ResenaModal';
 import { formatDateTime, formatCurrency, cn } from '@/utils';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
-import { esAbandonada, estadoVisible } from '@/lib/propuestas';
+import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import {
   Chat as ChatType,
   Role,
@@ -247,6 +247,10 @@ export function Chat() {
                   ? 'Pedido finalizado'
                   : orderEstado === OrderStatus.CANCELADO
                   ? 'Pedido cancelado'
+                  : proposal && esAbandonada(proposal)
+                  ? user?.rol === Role.ESPECIALISTA
+                    ? 'Te retiraste del trabajo'
+                    : 'El especialista se retiró'
                   : 'Propuesta activa'}
               </h2>
             </div>
@@ -607,7 +611,13 @@ function ProposalPanelContent({
     }
   };
 
-  const orderCancelled = localCancelled || pedido?.estado === OrderStatus.CANCELADO;
+  // Banner rojo "cancelado por el cliente": solo si lo canceló el cliente. Cuando
+  // el especialista se retira, el pedido vuelve a ABIERTO y la propuesta queda
+  // abandonada (eso lo dice el badge), no cancelada por el cliente.
+  const orderCancelled =
+    (localCancelled && isCliente) ||
+    pedido?.estado === OrderStatus.CANCELADO ||
+    esCanceladaPorCliente(proposal, pedido?.estado);
   const orderFinalizado = localFinalizado || pedido?.estado === OrderStatus.FINALIZADO;
 
   return (
