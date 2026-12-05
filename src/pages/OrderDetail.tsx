@@ -53,6 +53,7 @@ import {
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
+import { RatingStars } from '@/components/ui/Resenas';
 
 type OrderWithProposals = OrderDetalle;
 
@@ -1326,12 +1327,15 @@ function ProposalCard({
             size="md"
           />
           <div className="min-w-0">
-            <Link
-              to={`/especialistas/${proposal.especialistaId}`}
-              className="font-bold hover:text-teal-700 hover:underline transition-colors"
-            >
-              {nombreCompleto}
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <Link
+                to={`/especialistas/${proposal.especialistaId}`}
+                className="font-bold hover:text-teal-700 hover:underline transition-colors"
+              >
+                {nombreCompleto}
+              </Link>
+              <RatingStars calificacion={especialista?.calificacion} />
+            </div>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', estado.className)}>
                 {estado.label}

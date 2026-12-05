@@ -6,26 +6,9 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { DocVerificadoBadge } from '@/components/ui/VerificacionSection';
+import { DesenlaceBadge, StarDisplay, formatPromedio } from '@/components/ui/Resenas';
 import { formatDate } from '@/utils';
-import { ChevronLeft, Star, Briefcase } from 'lucide-react';
-
-function StarDisplay({ value }: { value: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          size={16}
-          className={
-            n <= Math.round(value)
-              ? 'text-amber-400 fill-amber-400'
-              : 'text-gray-200 fill-gray-200'
-          }
-        />
-      ))}
-    </div>
-  );
-}
+import { ChevronLeft, Briefcase } from 'lucide-react';
 
 export function EspecialistaProfile() {
   const { id } = useParams<{ id: string }>();
@@ -60,6 +43,8 @@ export function EspecialistaProfile() {
   }
 
   const oficios = perfil.oficios ?? [];
+  // Total de reseñas (incluye trabajos cortados); totalTrabajosFinalizados cuenta solo los finalizados.
+  const cantidad = perfil.cantidadCalificaciones ?? perfil.calificaciones.length;
 
   return (
     <div className="space-y-6 pt-4 pb-20">
@@ -125,25 +110,26 @@ export function EspecialistaProfile() {
                 {perfil.totalTrabajosFinalizados}
               </span>
             </div>
-            <span className="text-xs text-gray-400">trabajos</span>
+            <span className="text-xs text-gray-400">
+              trabajo{perfil.totalTrabajosFinalizados !== 1 ? 's' : ''} finalizado{perfil.totalTrabajosFinalizados !== 1 ? 's' : ''}
+            </span>
           </div>
 
           <div className="flex flex-col items-center gap-0.5">
-            {perfil.promedioPuntuacion !== null ? (
+            {perfil.promedioPuntuacion !== null && cantidad > 0 ? (
               <>
                 <div className="flex items-center gap-1.5">
                   <StarDisplay value={perfil.promedioPuntuacion} />
                   <span className="text-xl font-bold text-gray-900">
-                    {perfil.promedioPuntuacion.toFixed(1)}
+                    {formatPromedio(perfil.promedioPuntuacion)}
                   </span>
                 </div>
                 <span className="text-xs text-gray-400">
-                  {perfil.calificaciones.length}{' '}
-                  calificacion{perfil.calificaciones.length !== 1 ? 'es' : ''}
+                  {cantidad} reseña{cantidad !== 1 ? 's' : ''}
                 </span>
               </>
             ) : (
-              <span className="text-sm text-gray-400">Sin calificaciones aún</span>
+              <span className="text-sm text-gray-400">Sin reseñas aún</span>
             )}
           </div>
         </div>
@@ -152,19 +138,22 @@ export function EspecialistaProfile() {
       {/* Reseñas */}
       {perfil.calificaciones.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="font-bold text-lg">Calificaciones</h2>
+          <h2 className="font-bold text-lg">Reseñas</h2>
           {perfil.calificaciones.map((c, i) => (
             <div
               key={i}
               className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <StarDisplay value={c.puntuacion} />
                 <span className="text-xs text-gray-400">{formatDate(c.creadoEn)}</span>
               </div>
-              <p className="text-sm text-gray-700 leading-relaxed italic">
-                "{c.comentario}"
-              </p>
+              <DesenlaceBadge desenlace={c.desenlace} />
+              {c.comentario && (
+                <p className="text-sm text-gray-700 leading-relaxed italic break-words">
+                  "{c.comentario}"
+                </p>
+              )}
               <p className="text-xs font-medium text-gray-500">
                 — {c.cliente.nombre} {c.cliente.apellido}
               </p>
@@ -174,7 +163,7 @@ export function EspecialistaProfile() {
       ) : (
         <div className="text-center py-10 bg-white rounded-2xl border border-gray-100">
           <p className="text-gray-400 text-sm">
-            Este especialista aún no tiene calificaciones.
+            Este especialista aún no tiene reseñas.
           </p>
         </div>
       )}
