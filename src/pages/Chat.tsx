@@ -17,6 +17,7 @@ import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock } from 'lucid
 import { formatDateTime, formatCurrency, cn } from '@/utils';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { esAbandonada, estadoVisible } from '@/lib/propuestas';
 import {
   Chat as ChatType,
   Role,
@@ -102,6 +103,7 @@ export function Chat() {
   const isClosed =
     proposal?.estado === ProposalStatus.RECHAZADA ||
     proposal?.estado === ProposalStatus.RETIRADA ||
+    proposal?.estado === ProposalStatus.CANCELADA ||
     orderEstado === OrderStatus.CANCELADO ||
     orderEstado === OrderStatus.FINALIZADO ||
     localFinalizado;
@@ -329,7 +331,7 @@ export function Chat() {
             <div className="flex items-center gap-3 px-4 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
               <Lock size={15} className="text-gray-400 flex-shrink-0" />
               <p className="text-sm text-gray-500">
-                {getClosedBannerText(proposal?.estado, orderEstado, user?.rol)}
+                {getClosedBannerText(proposal?.estado, orderEstado, user?.rol, !!proposal && esAbandonada(proposal))}
               </p>
             </div>
           ) : (
@@ -413,6 +415,7 @@ function getClosedBannerText(
   proposalEstado?: ProposalStatus,
   orderEstado?: string,
   userRole?: Role,
+  abandonada = false,
 ): string {
   if (orderEstado === OrderStatus.FINALIZADO) {
     return '¡Trabajo finalizado! El pedido fue completado y calificado exitosamente.';
@@ -421,6 +424,11 @@ function getClosedBannerText(
     return userRole === Role.CLIENTE
       ? 'Cancelaste el trabajo — el pedido fue cerrado definitivamente.'
       : 'El cliente canceló el trabajo — el pedido fue cerrado.';
+  }
+  if (abandonada) {
+    return userRole === Role.ESPECIALISTA
+      ? 'Te retiraste de este trabajo — la conversación quedó cerrada.'
+      : 'El especialista se retiró del trabajo — la conversación quedó cerrada.';
   }
   if (proposalEstado === ProposalStatus.RETIRADA) {
     return userRole === Role.ESPECIALISTA
@@ -434,11 +442,11 @@ function getClosedBannerText(
 
 // ─── Contenido del panel de propuesta (sidebar + drawer comparten este componente) ──
 
-const STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  [ProposalStatus.ACEPTADA]: { label: 'Oferta aceptada', className: 'bg-green-100 text-green-700' },
-  [ProposalStatus.RECHAZADA]: { label: 'Oferta rechazada', className: 'bg-red-100 text-red-700' },
-  [ProposalStatus.RETIRADA]: { label: 'Propuesta retirada', className: 'bg-gray-200 text-gray-600' },
-};
+// Badge del estado en el panel; la PENDIENTE no lleva.
+function panelBadge(proposal: ChatProposal, userRole?: Role, pedidoEstado?: string) {
+  if (proposal.estado === ProposalStatus.PENDIENTE) return null;
+  return estadoVisible(proposal, userRole === Role.ESPECIALISTA ? 'especialista' : 'cliente', pedidoEstado);
+}
 
 type ProposalAction = 'accept' | 'reject' | 'withdraw';
 
@@ -491,7 +499,7 @@ function ProposalPanelContent({
   const isCliente = userRole === Role.CLIENTE;
   const isEspecialista = userRole === Role.ESPECIALISTA;
   const isEnProgreso = pedido?.estado === OrderStatus.EN_PROGRESO;
-  const badge = STATUS_BADGE[proposal.estado];
+  const badge = panelBadge(proposal, userRole, pedido?.estado);
 
   const runAction = async () => {
     if (!confirmAction) return;

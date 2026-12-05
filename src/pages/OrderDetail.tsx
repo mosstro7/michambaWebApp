@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
+import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 
 type OrderWithProposals = OrderDetalle;
 
@@ -492,14 +493,14 @@ export function OrderDetail() {
                 : '',
             )}
           >
-            {miPropuesta.estado === ProposalStatus.ACEPTADA && order.estado === OrderStatus.CANCELADO && (
+            {esCanceladaPorCliente(miPropuesta, order.estado) && (
               <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
                 <p className="text-white font-bold uppercase tracking-wide text-xs">
                   Trabajo cancelado por el cliente
                 </p>
               </div>
             )}
-            {miPropuesta.estado === ProposalStatus.ACEPTADA && (
+            {miPropuesta.estado === ProposalStatus.ACEPTADA && !esCanceladaPorCliente(miPropuesta, order.estado) && (
               <div className="flex items-center gap-2 text-teal-700 text-sm font-medium mb-4">
                 <CheckCircle size={16} />
                 Propuesta aceptada — no se puede modificar
@@ -541,7 +542,7 @@ export function OrderDetail() {
             )}
 
             <div className="mt-4">
-              {miPropuesta.estado === ProposalStatus.ACEPTADA ? (
+              {miPropuesta.estado === ProposalStatus.ACEPTADA || miPropuesta.estado === ProposalStatus.CANCELADA ? (
                 <>
                   <Button
                     className="w-full"
@@ -1189,11 +1190,13 @@ function ProposalCard({
     ? `${especialista.nombre} ${especialista.apellido}`.trim()
     : `Especialista #${proposal.especialistaId.slice(0, 6)}`;
 
-  const isAceptada = proposal.estado === ProposalStatus.ACEPTADA;
+  const isCancelled = esCanceladaPorCliente(proposal, orderEstado);
+  const isAceptada = proposal.estado === ProposalStatus.ACEPTADA && !isCancelled;
   const isRechazada = proposal.estado === ProposalStatus.RECHAZADA;
   const isRetirada = proposal.estado === ProposalStatus.RETIRADA;
-  const isPendiente = !isAceptada && !isRechazada && !isRetirada;
-  const isCancelled = isAceptada && orderEstado === OrderStatus.CANCELADO;
+  const isAbandonada = esAbandonada(proposal);
+  const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
+  const estado = estadoVisible(proposal, 'cliente', orderEstado);
   const hasHistory = proposal.versionHistory && proposal.versionHistory.length > 0;
 
   const displayVersion = proposal.version ??
@@ -1213,6 +1216,8 @@ function ProposalCard({
           ? 'border-teal-400 bg-teal-50/40'
           : isRechazada
           ? 'opacity-50'
+          : isAbandonada
+          ? 'border-amber-200 bg-amber-50/30'
           : isRetirada
           ? 'opacity-60 border-gray-200'
           : 'hover:border-teal-400',
@@ -1242,13 +1247,8 @@ function ProposalCard({
               {nombreCompleto}
             </Link>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span
-                className={cn(
-                  'text-xs uppercase font-semibold',
-                  isAceptada ? 'text-teal-700' : isRetirada ? 'text-gray-500' : 'text-gray-400',
-                )}
-              >
-                {isAceptada ? '✓ Aceptada' : isRechazada ? 'Rechazada' : isRetirada ? 'Retirada' : 'Pendiente'}
+              <span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', estado.className)}>
+                {estado.label}
               </span>
             </div>
           </div>
@@ -1288,7 +1288,9 @@ function ProposalCard({
           {isRetirada && (
             <div className="flex items-center gap-2 text-gray-500 text-sm mb-3 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
               <X size={14} className="flex-shrink-0" />
-              El especialista retiró esta propuesta
+              {isAbandonada
+                ? 'El especialista se retiró del trabajo después de ser aceptado'
+                : 'El especialista retiró esta propuesta'}
             </div>
           )}
 
