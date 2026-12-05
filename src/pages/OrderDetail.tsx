@@ -174,10 +174,22 @@ export function OrderDetail() {
       });
   }, [id, puedeVerChats]);
 
+  // ESPECIALISTA: puede tener más de una propuesta en el pedido (la abandonada
+  // después de retirarse y la nueva). La principal es la más reciente; las
+  // demás quedan como historial.
+  const misPropuestas = isEspecialista && user?.id
+    ? [...(order?.propuestas ?? [])]
+        .filter((p) => p.especialistaId === user.id)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    : [];
+  const propuestasAnteriores = misPropuestas.slice(1);
+
   useEffect(() => {
     if (!order || !isEspecialista || !user?.id) return;
-    const mine = order.propuestas?.find((p) => p.especialistaId === user.id) ?? null;
-    setMiPropuesta(mine);
+    const mine = (order.propuestas ?? [])
+      .filter((p) => p.especialistaId === user.id)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    setMiPropuesta(mine[0] ?? null);
   }, [order, isEspecialista, user?.id]);
 
   // ESPECIALISTA: chat propio para este pedido (creado por el cliente)
@@ -221,6 +233,9 @@ export function OrderDetail() {
     } catch (err: any) {
       // En el 409 el backend explica por qué no se puede reactivar.
       setReactivateError(err.message || 'No se pudo reactivar la propuesta');
+      // Abandonada (se retiró después de aceptado): se relee el pedido para que
+      // la tarjeta quede sin botones y aparezca "Enviar una propuesta nueva".
+      if (isApiError(err, 'PROPUESTA_ABANDONADA')) recargarPedido();
     } finally {
       setIsReactivating(false);
     }
@@ -305,6 +320,9 @@ export function OrderDetail() {
   const CategoryIcon = getCategoryIcon(categoryName);
   const isOwner = user?.id === order.clienteId;
   const propuestas = order.propuestas ?? [];
+  const miAbandonada = !!miPropuesta && esAbandonada(miPropuesta);
+  // Sin propuestas, o con todas terminadas (con desenlace): puede proponer.
+  const puedeProponerNueva = misPropuestas.every((p) => !!p.desenlace);
 
   // ¿El rubro del pedido está entre los oficios del especialista? Manda la
   // lista de /usuarios/me; mientras no llega, el puedeProponer del feed. Sin
@@ -484,10 +502,14 @@ export function OrderDetail() {
           </div>
           <Card
             className={cn(
-              miPropuesta.estado === ProposalStatus.ACEPTADA
+              esCanceladaPorCliente(miPropuesta, order.estado)
+                ? 'border-red-200'
+                : miPropuesta.estado === ProposalStatus.ACEPTADA
                 ? 'border-teal-400 bg-teal-50/40'
                 : miPropuesta.estado === ProposalStatus.RECHAZADA
                 ? 'border-red-200 bg-red-50/20'
+                : miAbandonada
+                ? 'border-amber-200 bg-amber-50/30'
                 : miPropuesta.estado === ProposalStatus.RETIRADA
                 ? 'border-gray-200 bg-gray-50/60'
                 : '',
@@ -512,7 +534,12 @@ export function OrderDetail() {
                 Esta oferta fue rechazada por el cliente
               </div>
             )}
-            {miPropuesta.estado === ProposalStatus.RETIRADA && (
+            {miAbandonada ? (
+              <div className="flex items-start gap-2 text-amber-800 text-sm font-medium mb-4">
+                <X size={16} className="flex-shrink-0 mt-0.5" />
+                Te retiraste del trabajo después de que te aceptaran. Esta propuesta ya no se puede reactivar ni editar.
+              </div>
+            ) : miPropuesta.estado === ProposalStatus.RETIRADA && (
               <div className="flex items-center gap-2 text-gray-500 text-sm font-medium mb-4">
                 <X size={16} />
                 Retiraste esta propuesta
@@ -542,7 +569,24 @@ export function OrderDetail() {
             )}
 
             <div className="mt-4">
-              {miPropuesta.estado === ProposalStatus.ACEPTADA || miPropuesta.estado === ProposalStatus.CANCELADA ? (
+              {miAbandonada ? (
+                // Sin Reactivar ni Editar. El chat sigue disponible para dejar la reseña.
+                <>
+                  {miChat && (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      leftIcon={<MessageCircle size={18} />}
+                      onClick={goToChat}
+                    >
+                      Abrir chat
+                    </Button>
+                  )}
+                  {reactivateError && (
+                    <p className="text-xs text-amber-800 mt-2 text-center">{reactivateError}</p>
+                  )}
+                </>
+              ) :miPropuesta.estado === ProposalStatus.ACEPTADA || miPropuesta.estado === ProposalStatus.CANCELADA ? (
                 <>
                   <Button
                     className="w-full"
@@ -619,14 +663,44 @@ export function OrderDetail() {
               )}
             </div>
           </Card>
+
+          {propuestasAnteriores.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-sm font-semibold text-gray-500">Propuestas anteriores en este pedido</h4>
+              {propuestasAnteriores.map((p) => {
+                const est = estadoVisible(p, 'especialista', order.estado);
+                return (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <span className={cn('inline-block text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', est.className)}>
+                        {est.label}
+                      </span>
+                      <p className="text-xs text-gray-400">Enviada el {formatDate(p.createdAt)}</p>
+                    </div>
+                    <span className="text-sm font-bold text-gray-700 flex-shrink-0">{formatCurrency(p.precioOferta)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
-      {/* ESPECIALISTA: CTA "Enviar mi Propuesta" solo cuando no hay propuesta propia */}
-      {isEspecialista && !miPropuesta && order.estado === OrderStatus.ABIERTO && (
+      {/* ESPECIALISTA: CTA para proponer cuando no tiene propuesta, o cuando todas
+          las suyas terminaron (se retiró después de aceptado y el pedido volvió a
+          ABIERTO). No se usa yaPropuse del feed: queda en true igual. */}
+      {isEspecialista && puedeProponerNueva && order.estado === OrderStatus.ABIERTO && (
         <div className="sticky bottom-4 mx-auto w-full md:relative bg-white p-4 rounded-2xl shadow-lg border border-gray-100">
+          {misPropuestas.length > 0 && (
+            <p className="text-xs text-gray-500 mb-2 text-center">
+              El pedido volvió a estar abierto. Podés enviar una propuesta nueva.
+            </p>
+          )}
           <Button className="w-full" onClick={() => setModalOpen(true)} disabled={!esDeMisOficios}>
-            Enviar mi Propuesta
+            {misPropuestas.length > 0 ? 'Enviar una propuesta nueva' : 'Enviar mi Propuesta'}
           </Button>
           {!esDeMisOficios && (
             <p className="text-xs text-gray-500 mt-2 text-center">
@@ -673,6 +747,11 @@ export function OrderDetail() {
           onGoToChat={() => {
             setEditModalOpen(false);
             goToChat();
+          }}
+          onAbandonada={() => {
+            setEditModalOpen(false);
+            setReactivateError('Te retiraste de este trabajo después de que te aceptaran: esta propuesta ya no se puede editar. Podés enviar una propuesta nueva.');
+            recargarPedido();
           }}
         />
       )}
@@ -929,11 +1008,14 @@ function EditProposalModal({
   onClose,
   onSaved,
   onGoToChat,
+  onAbandonada,
 }: {
   proposal: Proposal;
   onClose: () => void;
   onSaved: (updated: Proposal) => void;
   onGoToChat: () => void;
+  // 409 PROPUESTA_ABANDONADA: se cierra y se relee el pedido.
+  onAbandonada: () => void;
 }) {
   const [precio, setPrecio] = useState(String(proposal.precioOferta));
   const [mensaje, setMensaje] = useState(proposal.descripcion);
@@ -965,6 +1047,10 @@ function EditProposalModal({
       const updated = await updateProposal(proposal.id, Number(precio), mensaje);
       onSaved(updated);
     } catch (err: any) {
+      if (isApiError(err, 'PROPUESTA_ABANDONADA')) {
+        onAbandonada();
+        return;
+      }
       const msg =
         err.status === 403
           ? 'Esta oferta ya no puede modificarse (fue rechazada o retirada).'
