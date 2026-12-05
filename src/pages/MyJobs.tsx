@@ -18,6 +18,7 @@ const STATUS_STYLES: Record<ProposalStatus, string> = {
   [ProposalStatus.PENDIENTE]: 'bg-yellow-100 text-yellow-700',
   [ProposalStatus.RECHAZADA]: 'bg-red-100 text-red-600',
   [ProposalStatus.RETIRADA]: 'bg-gray-200 text-gray-600',
+  [ProposalStatus.CANCELADA]: 'bg-red-100 text-red-700',
 };
 
 const STATUS_LABELS: Record<ProposalStatus, string> = {
@@ -25,6 +26,7 @@ const STATUS_LABELS: Record<ProposalStatus, string> = {
   [ProposalStatus.PENDIENTE]: 'Pendiente',
   [ProposalStatus.RECHAZADA]: 'Rechazada',
   [ProposalStatus.RETIRADA]: 'Retirada',
+  [ProposalStatus.CANCELADA]: 'Cancelada',
 };
 
 export function MyJobs() {

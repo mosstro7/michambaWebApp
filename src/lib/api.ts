@@ -10,6 +10,8 @@ import type {
   NotificationPage,
   Category,
   PersonaResumen,
+  ClienteResumen,
+  DesenlaceTrabajo,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -182,9 +184,11 @@ export async function getOrders(filtros?: { categoriaId?: string; estado?: strin
 export type AlcanceFeed = 'mios' | 'otros';
 
 export interface PedidoFeed extends Order {
-  cliente?: PersonaResumen;
+  cliente?: ClienteResumen;
   _count?: { propuestas: number };
   puedeProponer: boolean;
+  // Queda en true aunque todas sus propuestas en el pedido hayan terminado
+  // (p. ej. se retiró después de aceptado): no sirve para bloquear una nueva.
   yaPropuse: boolean;
 }
 
@@ -311,12 +315,13 @@ export async function createProposal(orderId: string, precio: number, mensaje: s
   });
 }
 
-// El ESPECIALISTA recibe solo su propia propuesta en propuestas; un CLIENTE que
-// no es el dueño recibe 403.
+// El ESPECIALISTA recibe solo sus propias propuestas (puede tener más de una si
+// se retiró después de aceptado y volvió a proponer) y cliente.calificacion; un
+// CLIENTE que no es el dueño recibe 403.
 // solicitudPendiente: solo para el cliente dueño (cambio de rubro en revisión o null).
 export type OrderDetalle = Order & {
   propuestas?: Proposal[];
-  cliente?: PersonaResumen;
+  cliente?: ClienteResumen;
   solicitudPendiente?: Solicitud | null;
 };
 
@@ -362,9 +367,12 @@ export async function toggleReportRevisado(id: string) {
   return apiFetch<Report>(`/reports/${id}/revisado`, { method: 'PATCH' });
 }
 
+// Reseña de un cliente en el perfil público del especialista.
 export interface Calificacion {
   puntuacion: number;
-  comentario: string;
+  comentario: string | null;
+  // Opcional por tolerancia; las reseñas viejas del backend nuevo lo traen.
+  desenlace?: DesenlaceTrabajo | null;
   creadoEn: string;
   cliente: { nombre: string; apellido: string };
 }
@@ -412,7 +420,10 @@ export interface PerfilEspecialista {
   fotoUrl?: string | null;
   oficios?: { id: string; nombre: string }[];
   docVerificado?: boolean;
+  // Solo trabajos con desenlace FINALIZADO (antes era el total de reseñas).
   totalTrabajosFinalizados: number;
+  // Total de reseñas, incluidas las de trabajos cortados.
+  cantidadCalificaciones?: number;
   promedioPuntuacion: number | null;
   calificaciones: Calificacion[];
 }
@@ -426,6 +437,66 @@ export async function finalizarPedido(id: string, puntuacion: number, comentario
 
 export async function getPerfilEspecialista(id: string) {
   return apiFetch<PerfilEspecialista>(`/especialistas/${id}/perfil`, {}, { auth: false });
+}
+
+// ── Calificaciones en las dos direcciones ──
+// La dirección la pone el backend según el rol de quien escribe.
+
+export interface CalificacionCreada {
+  id: string;
+  pedidoId: string;
+  propuestaId: string;
+  clienteId: string;
+  especialistaId: string;
+  direccion: 'CLIENTE_A_ESPECIALISTA' | 'ESPECIALISTA_A_CLIENTE';
+  desenlace: DesenlaceTrabajo;
+  puntuacion: number;
+  comentario: string | null;
+  creadoEn: string;
+}
+
+// 409 code CALIFICACION_DUPLICADA (ya reseñó) o CALIFICACION_NO_DISPONIBLE
+// (la propuesta no terminó); 403 si no participó del trabajo.
+export async function crearCalificacion(propuestaId: string, puntuacion: number, comentario?: string) {
+  const texto = comentario?.trim();
+  return apiFetch<CalificacionCreada>('/calificaciones', {
+    method: 'POST',
+    body: JSON.stringify(texto ? { propuestaId, puntuacion, comentario: texto } : { propuestaId, puntuacion }),
+  });
+}
+
+// Trabajos terminados que el usuario todavía no reseñó. contraparte: para el
+// cliente es el especialista y al revés. chatId null si nunca se abrió el chat.
+export interface CalificacionPendiente {
+  propuestaId: string;
+  desenlace: DesenlaceTrabajo;
+  desenlaceEn: string;
+  pedido: { id: string; titulo: string };
+  contraparte: PersonaResumen;
+  chatId: string | null;
+}
+
+export async function getCalificacionesPendientes() {
+  return apiFetch<CalificacionPendiente[]>('/calificaciones/pendientes');
+}
+
+// Solo ESPECIALISTA y ADMIN: un CLIENTE recibe 403 aunque pida su propio id.
+export interface CalificacionesCliente {
+  clienteId: string;
+  promedio: number | null;
+  cantidad: number;
+  calificaciones: {
+    id: string;
+    puntuacion: number;
+    comentario: string | null;
+    desenlace: DesenlaceTrabajo;
+    creadoEn: string;
+    especialista: PersonaResumen;
+  }[];
+}
+
+export async function getCalificacionesCliente(clienteId: string) {
+  return apiFetch<CalificacionesCliente>(`/clientes/${clienteId}/calificaciones`);
 }
 
 // Notificaciones: ordenadas de la más nueva a la más vieja. Para la página
