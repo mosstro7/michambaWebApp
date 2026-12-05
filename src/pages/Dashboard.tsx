@@ -7,6 +7,7 @@ import { getMyOrders, getFeed, type AlcanceFeed, type FeedResponse } from '@/lib
 import { useCategorias } from '@/hooks/useCategorias';
 import { Role, OrderStatus, Order, type ClienteResumen } from '@/types';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
+import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatDate, cn } from '@/utils';
 import { Plus, MapPin, ChevronDown, Check, Eye, CheckCircle, UserCog } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -80,6 +81,8 @@ function ClienteDashboard() {
           Nuevo Pedido
         </Button>
       </div>
+
+      <ResenasPendientes />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {orders.length > 0 ? (

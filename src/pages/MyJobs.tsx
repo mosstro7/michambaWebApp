@@ -6,6 +6,7 @@ import { esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
+import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatCurrency, cn } from '@/utils';
 import { MapPin, User, ArrowRight, Briefcase, FileText } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
@@ -61,6 +62,8 @@ export function MyJobs() {
         <p className="text-gray-500 text-sm">Seguimiento de tus propuestas y trabajos activos</p>
         {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
       </div>
+
+      <ResenasPendientes className="mb-5" />
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 mb-5">
