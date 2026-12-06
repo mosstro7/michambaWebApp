@@ -89,7 +89,7 @@ export function Chat() {
   // La otra persona del chat: la del chat si vino, si no el remitente de algún
   // mensaje suyo. Solo el especialista trae oficios.
   const otraPersona = useMemo<(PersonaResumen & { oficios?: Category[] }) | null>(() => {
-    const persona = user?.rol === Role.ESPECIALISTA ? chatInfo?.cliente : chatInfo?.especialista;
+    const persona = user?.rol === Role.ESPECIALISTA ? chatInfo?.pedido?.cliente : chatInfo?.especialista;
     if (persona) return persona;
     return messages.find((m) => m.remitenteId !== user?.id)?.remitente ?? null;
   }, [chatInfo, messages, user?.id, user?.rol]);

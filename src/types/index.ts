@@ -154,12 +154,13 @@ export interface Chat {
   // Solo en GET /chats/:id. null: ninguna propuesta del especialista en el
   // pedido terminó (no se muestra nada).
   resena?: ResenaChat | null;
+  // El cliente del chat viene dentro del pedido.
   pedido?: {
     id: string;
     titulo: string;
     estado?: string;
+    cliente?: PersonaResumen;
   };
-  cliente?: PersonaResumen;
   especialista?: EspecialistaResumen;
   ultimoMensaje?: {
     contenido?: string;

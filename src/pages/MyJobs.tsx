@@ -162,7 +162,7 @@ function EmptyState({ message, detail }: { message: string; detail: string }) {
 
 function ChatJobCard({ chat }: { chat: Chat }) {
   const pedido = chat.pedido;
-  const cliente = chat.cliente;
+  const cliente = pedido?.cliente;
   const nombreCliente = cliente ? `${cliente.nombre} ${cliente.apellido}`.trim() : null;
   const ultimoMensaje = chat.ultimoMensaje?.contenido || chat.ultimoMensaje?.content;
 
