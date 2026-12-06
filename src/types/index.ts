@@ -63,6 +63,13 @@ export interface PersonaResumen {
   nombre: string;
   apellido: string;
   fotoUrl?: string | null;
+  // false: la cuenta está desactivada. Ausente se toma como activa (ver estaInactivo).
+  activo?: boolean;
+}
+
+// Solo false explícito cuenta como desactivada: una respuesta sin el campo es activa.
+export function estaInactivo(persona?: { activo?: boolean | null } | null): boolean {
+  return persona?.activo === false;
 }
 
 // El especialista anidado trae además sus oficios (ordenados por nombre).
