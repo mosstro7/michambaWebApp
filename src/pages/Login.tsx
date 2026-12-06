@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login, MOTIVO_LOGOUT_KEY } from '@/lib/api';
 
@@ -22,19 +22,18 @@ export function Login() {
   const [desactivada, setDesactivada] = useState(() => leerMotivoLogout() === 'CUENTA_DESACTIVADA');
   const navigate = useNavigate();
 
-  // El aviso se muestra una sola vez: recargar el login ya no lo trae.
-  useEffect(() => {
-    try {
-      sessionStorage.removeItem(MOTIVO_LOGOUT_KEY);
-    } catch {
-      // nada
-    }
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    // El motivo se borra recién al intentar entrar, no al montar: al cerrar la
+    // sesión el login se monta dos veces (la navegación de ProtectedRoute y
+    // después la recarga de endSession) y el segundo montaje tiene que leerlo.
     setDesactivada(false);
+    try {
+      sessionStorage.removeItem(MOTIVO_LOGOUT_KEY);
+    } catch {
+      // Sin sessionStorage no hay nada que borrar.
+    }
     setIsLoading(true);
     try {
       const { user } = await login(email, password);
