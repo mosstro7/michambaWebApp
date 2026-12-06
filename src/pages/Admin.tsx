@@ -245,13 +245,21 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Rol</th>
                   <th className="px-4 py-3 text-left font-semibold">Plan</th>
                   <th className="px-4 py-3 text-left font-semibold">Registro</th>
-                  <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+                  <th className="hidden md:table-cell px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {usuarios.map((u) => {
                   const inactivo = u.activo === false;
                   const protegido = u.rol === 'ADMIN' || u.id === currentUser?.id;
+                  const acciones = (
+                    <AccionesUsuario
+                      usuario={u}
+                      protegido={protegido}
+                      disabled={savingActivo}
+                      onCambiarActivo={(activo) => setConfirmActivo({ usuario: u, activo })}
+                    />
+                  );
                   return (
                   <tr key={u.id} className={`hover:bg-gray-50 transition-colors ${inactivo ? 'bg-gray-50/70' : ''}`}>
                     <td className="px-4 py-3 font-medium text-gray-900">
@@ -262,6 +270,7 @@ export function Admin() {
                             Desactivado
                           </span>
                         )}
+                        <div className="md:hidden flex flex-wrap gap-1 -ml-2 whitespace-nowrap">{acciones}</div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-gray-500">{u.email}</td>
@@ -322,49 +331,9 @@ export function Admin() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
-                    <td className="px-4 py-3">
+                    <td className="hidden md:table-cell px-4 py-3">
                       <div className="flex items-center justify-end gap-1 whitespace-nowrap">
-                        <Link
-                          to={`/admin/actividad/usuario/${u.id}`}
-                          state={{ nombre: u.nombre, rol: u.rol }}
-                          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
-                        >
-                          <Activity size={14} aria-hidden="true" />
-                          Ver actividad
-                        </Link>
-                        {protegido ? (
-                          // El title va en el wrapper: algunos navegadores no muestran tooltips de botones disabled
-                          <span
-                            className="inline-flex cursor-not-allowed"
-                            title={u.rol === 'ADMIN' ? 'No se puede desactivar un administrador' : 'No podés desactivar tu propia cuenta'}
-                          >
-                            <button
-                              disabled
-                              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
-                            >
-                              <UserX size={14} aria-hidden="true" />
-                              Desactivar
-                            </button>
-                          </span>
-                        ) : inactivo ? (
-                          <button
-                            onClick={() => setConfirmActivo({ usuario: u, activo: true })}
-                            disabled={savingActivo}
-                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50"
-                          >
-                            <UserCheck size={14} aria-hidden="true" />
-                            Reactivar
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setConfirmActivo({ usuario: u, activo: false })}
-                            disabled={savingActivo}
-                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <UserX size={14} aria-hidden="true" />
-                            Desactivar
-                          </button>
-                        )}
+                        {acciones}
                       </div>
                     </td>
                   </tr>
@@ -376,5 +345,67 @@ export function Admin() {
         </div>
       )}
     </div>
+  );
+}
+
+// "Ver actividad" y "Desactivar"/"Reactivar" de una fila. En desktop van en la
+// última columna; en mobile, debajo del nombre (si no, quedan fuera de la
+// pantalla y hay que desplazar la tabla de costado).
+function AccionesUsuario({
+  usuario: u,
+  protegido,
+  disabled,
+  onCambiarActivo,
+}: {
+  usuario: Usuario;
+  protegido: boolean;
+  disabled: boolean;
+  onCambiarActivo: (activo: boolean) => void;
+}) {
+  const inactivo = u.activo === false;
+  return (
+    <>
+      <Link
+        to={`/admin/actividad/usuario/${u.id}`}
+        state={{ nombre: u.nombre, rol: u.rol }}
+        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+      >
+        <Activity size={14} aria-hidden="true" />
+        Ver actividad
+      </Link>
+      {protegido ? (
+        // El title va en el wrapper: algunos navegadores no muestran tooltips de botones disabled
+        <span
+          className="inline-flex cursor-not-allowed"
+          title={u.rol === 'ADMIN' ? 'No se puede desactivar un administrador' : 'No podés desactivar tu propia cuenta'}
+        >
+          <button
+            disabled
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
+          >
+            <UserX size={14} aria-hidden="true" />
+            Desactivar
+          </button>
+        </span>
+      ) : inactivo ? (
+        <button
+          onClick={() => onCambiarActivo(true)}
+          disabled={disabled}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50"
+        >
+          <UserCheck size={14} aria-hidden="true" />
+          Reactivar
+        </button>
+      ) : (
+        <button
+          onClick={() => onCambiarActivo(false)}
+          disabled={disabled}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+        >
+          <UserX size={14} aria-hidden="true" />
+          Desactivar
+        </button>
+      )}
+    </>
   );
 }
