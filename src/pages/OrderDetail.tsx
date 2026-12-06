@@ -55,6 +55,7 @@ import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import { RatingStars } from '@/components/ui/Resenas';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
+import { ActividadLista } from '@/components/admin/ActividadLista';
 
 type OrderWithProposals = OrderDetalle;
 
@@ -720,6 +721,18 @@ export function OrderDetail() {
             </p>
           )}
         </div>
+      )}
+
+      {/* ADMIN: registro de auditoría del pedido */}
+      {user?.rol === Role.ADMIN && id && (
+        <section className="space-y-3">
+          <h3 className="font-bold text-lg">Actividad del pedido</h3>
+          <ActividadLista
+            fuente={{ tipo: 'pedido', id }}
+            conFiltros={false}
+            vacio="Este pedido todavía no tiene actividad registrada."
+          />
+        </section>
       )}
 
       {modalOpen && id && (
