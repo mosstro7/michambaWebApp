@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { DesenlaceBadge, StarDisplay, formatPromedio } from '@/components/ui/Resenas';
+import { CuentaDesactivadaAviso } from '@/components/ui/CuentaDesactivada';
+import { estaInactivo } from '@/types';
 import { formatDate } from '@/utils';
 import { ChevronLeft, Briefcase } from 'lucide-react';
 
@@ -70,6 +72,11 @@ export function EspecialistaProfile() {
           </div>
           {perfil.docVerificado && (
             <div className="flex justify-center mt-2"><DocVerificadoBadge /></div>
+          )}
+          {estaInactivo(perfil) && (
+            <CuentaDesactivadaAviso className="mt-3 text-left">
+              La cuenta de este especialista está desactivada: no está recibiendo trabajos.
+            </CuentaDesactivadaAviso>
           )}
           {(oficios.length > 0 || perfil.especialidad || perfil.experiencia || perfil.descripcion) && (
             <div className="mt-4 space-y-2 text-left">

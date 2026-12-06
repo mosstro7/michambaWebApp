@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, ListChecks, User, LayoutDashboard, MessageCircle, Briefcase, Flag } from 'lucide-react';
+import { Home, ListChecks, User, LayoutDashboard, MessageCircle, Briefcase, Flag, Activity } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Role } from '@/types';
 import { cn } from '@/utils';
@@ -20,6 +20,7 @@ const TAB_CONFIG: Record<Role, TabItem[]> = {
   ],
   [Role.ADMIN]: [
     { to: '/admin', icon: LayoutDashboard, label: 'Panel', end: true },
+    { to: '/admin/actividad', icon: Activity, label: 'Actividad' },
     { to: '/admin/reports', icon: Flag, label: 'Reportes' },
     { to: '/profile', icon: User, label: 'Perfil' },
   ],

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyProposals, getChats } from '@/lib/api';
-import { Chat, ProposalWithOrder, Role } from '@/types';
+import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
+import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
@@ -162,7 +163,7 @@ function EmptyState({ message, detail }: { message: string; detail: string }) {
 
 function ChatJobCard({ chat }: { chat: Chat }) {
   const pedido = chat.pedido;
-  const cliente = chat.cliente;
+  const cliente = pedido?.cliente;
   const nombreCliente = cliente ? `${cliente.nombre} ${cliente.apellido}`.trim() : null;
   const ultimoMensaje = chat.ultimoMensaje?.contenido || chat.ultimoMensaje?.content;
 
@@ -186,7 +187,10 @@ function ChatJobCard({ chat }: { chat: Chat }) {
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-gray-900 truncate">{pedido?.titulo || 'Pedido'}</h3>
             {nombreCliente ? (
-              <p className="text-sm text-teal-700 font-medium">{nombreCliente}</p>
+              <p className="text-sm text-teal-700 font-medium">
+                {nombreCliente}
+                {estaInactivo(cliente) && <CuentaDesactivadaBadge className="ml-2 align-middle" />}
+              </p>
             ) : (
               <p className="text-sm text-gray-400 italic">Cliente</p>
             )}

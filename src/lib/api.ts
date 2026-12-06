@@ -85,8 +85,19 @@ export function refreshTokens(): Promise<void> {
 
 let redirectingToLogin = false;
 
+// Motivo del cierre que el login muestra al cargar (sobrevive al replace).
+export const MOTIVO_LOGOUT_KEY = 'michamba:motivo-logout';
+export type MotivoLogout = 'CUENTA_DESACTIVADA';
+
 // Logout + redirección a /login sin lanzar: la usa también el socket del chat.
-export function endSession(): void {
+export function endSession(motivo?: MotivoLogout): void {
+  if (motivo) {
+    try {
+      sessionStorage.setItem(MOTIVO_LOGOUT_KEY, motivo);
+    } catch {
+      // Sin sessionStorage (modo privado estricto) solo se pierde el aviso.
+    }
+  }
   useAuthStore.getState().logout();
   if (!redirectingToLogin) {
     redirectingToLogin = true;
@@ -229,10 +240,130 @@ export interface UsuarioAdmin {
   createdAt: string;
   // ESPECIALISTA: su plan; CLIENTE y ADMIN: null. Opcional por tolerancia.
   plan?: PlanEspecialista | null;
+  // false: desactivado (sigue en la lista). Ausente se toma como activo.
+  activo?: boolean;
 }
 
 export async function getUsuarios() {
   return apiFetch<UsuarioAdmin[]>('/admin/usuarios');
+}
+
+// cambio false: ya estaba en ese estado. 403 si es un admin o la propia
+// cuenta; 404 si no existe. Al desactivar, el backend corta sus sesiones.
+export async function setUsuarioActivo(id: string, activo: boolean) {
+  return apiFetch<{ id: string; activo: boolean; cambio: boolean; message: string }>(
+    `/admin/usuarios/${id}/activo`,
+    { method: 'PATCH', body: JSON.stringify({ activo }) },
+  );
+}
+
+// ── Auditoría (solo ADMIN) ──
+// Orden: más nuevo primero. Para la página siguiente se pasa el nextCursor
+// (null en la última). El backend no arma frases: ver src/lib/auditoria.ts.
+
+export const ACCIONES_AUDITORIA = [
+  'USUARIO_REGISTRADO',
+  'LOGIN',
+  'LOGIN_FALLIDO',
+  'OFICIOS_CARGADOS',
+  'PEDIDO_CREADO',
+  'PEDIDO_CANCELADO',
+  'PEDIDO_FINALIZADO',
+  'TRABAJO_ABANDONADO',
+  'PROPUESTA_ENVIADA',
+  'PROPUESTA_EDITADA',
+  'PROPUESTA_RETIRADA',
+  'PROPUESTA_RECHAZADA',
+  'PROPUESTA_REACTIVADA',
+  'PROPUESTA_ACEPTADA',
+  'RESENA_CREADA',
+  'SOLICITUD_CREADA',
+  'SOLICITUD_CANCELADA',
+  'SOLICITUD_APROBADA',
+  'SOLICITUD_RECHAZADA',
+  'DOCUMENTO_SUBIDO',
+  'DOCUMENTO_BORRADO',
+  'DOCUMENTO_REVISADO',
+  'DOCUMENTO_VISTO',
+  'REPORTE_CREADO',
+  'REPORTE_REVISADO',
+  'PLAN_CAMBIADO',
+  'USUARIO_DESACTIVADO',
+  'USUARIO_REACTIVADO',
+] as const;
+
+export type AccionAuditoria = (typeof ACCIONES_AUDITORIA)[number];
+
+export type EntidadAuditoria = 'USUARIO' | 'PEDIDO' | 'PROPUESTA' | 'CALIFICACION' | 'SOLICITUD' | 'ADJUNTO' | 'REPORTE';
+
+// Usuario inexistente: nombre, apellido, rol y activo en null y eliminado true
+// (en actor, el rol sale del snapshot del momento de la acción).
+export interface UsuarioAuditoria {
+  id: string;
+  nombre: string | null;
+  apellido: string | null;
+  rol: string | null;
+  activo: boolean | null;
+  eliminado: boolean;
+}
+
+export interface ItemAuditoria {
+  id: string;
+  // string y no AccionAuditoria: una acción nueva del backend no rompe la lista.
+  accion: AccionAuditoria | (string & {});
+  entidad: EntidadAuditoria | (string & {});
+  entidadId: string | null;
+  createdAt: string;
+  actor: UsuarioAuditoria | null;
+  pedido: { id: string; titulo: string | null; eliminado: boolean } | null;
+  // Solo si entidad es USUARIO.
+  usuarioAfectado: UsuarioAuditoria | null;
+  // Ids de usuario de la metadata, resueltos por clave (clienteId, especialistaId,
+  // solicitanteId, reportadoId) y especialistasRechazados como array.
+  usuarios?: {
+    clienteId?: UsuarioAuditoria;
+    especialistaId?: UsuarioAuditoria;
+    solicitanteId?: UsuarioAuditoria;
+    reportadoId?: UsuarioAuditoria;
+    especialistasRechazados?: UsuarioAuditoria[];
+  } | null;
+  metadata: Record<string, unknown> | null;
+}
+
+export interface PaginaAuditoria {
+  items: ItemAuditoria[];
+  nextCursor: string | null;
+}
+
+export interface FiltrosAuditoria {
+  cursor?: string;
+  limit?: number;
+  acciones?: string[];
+  // ISO, inclusive.
+  desde?: string;
+  hasta?: string;
+}
+
+function queryAuditoria(f: FiltrosAuditoria) {
+  const params = new URLSearchParams({ limit: String(f.limit ?? 20) });
+  if (f.cursor) params.set('cursor', f.cursor);
+  if (f.acciones?.length) params.set('accion', f.acciones.join(','));
+  if (f.desde) params.set('desde', f.desde);
+  if (f.hasta) params.set('hasta', f.hasta);
+  return params.toString();
+}
+
+export async function getAuditoria(f: FiltrosAuditoria = {}) {
+  return apiFetch<PaginaAuditoria>(`/admin/auditoria?${queryAuditoria(f)}`);
+}
+
+// Lo que hizo, lo hecho sobre su cuenta y lo que lo menciona. No da 404.
+export async function getAuditoriaUsuario(usuarioId: string, f: FiltrosAuditoria = {}) {
+  return apiFetch<PaginaAuditoria>(`/admin/usuarios/${usuarioId}/auditoria?${queryAuditoria(f)}`);
+}
+
+export async function getAuditoriaPedido(pedidoId: string, f: FiltrosAuditoria = {}) {
+  return apiFetch<PaginaAuditoria>(`/admin/pedidos/${pedidoId}/auditoria?${queryAuditoria(f)}`);
 }
 
 export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
@@ -240,10 +371,6 @@ export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
     method: 'PATCH',
     body: JSON.stringify({ plan }),
   });
-}
-
-export async function deleteUsuario(id: string) {
-  return apiFetch<{ message: string }>(`/admin/usuarios/${id}`, { method: 'DELETE' });
 }
 
 export async function getCategories() {
@@ -426,6 +553,8 @@ export interface PerfilEspecialista {
   cantidadCalificaciones?: number;
   promedioPuntuacion: number | null;
   calificaciones: Calificacion[];
+  // false: cuenta desactivada (el perfil sigue respondiendo 200). Ausente = activo.
+  activo?: boolean;
 }
 
 export async function finalizarPedido(id: string, puntuacion: number, comentario: string) {

@@ -50,8 +50,24 @@ export function createAuthedSocket(): AuthedSocket {
     reconnectionDelayMax: 5000,
   });
 
+  // Última reconexión manual tras un corte del servidor (ver 'disconnect').
+  let ultimaReconexionManual = 0;
+
   socket.on('connect', () => {
     retriedExpired = false;
+  });
+
+  // "io server disconnect": el backend cerró este socket (p. ej. desactivaron
+  // la cuenta). socket.io-client no reconecta solo con esta reason. Se prueba
+  // UNA reconexión para saber por qué: si la cuenta está desactivada vuelve
+  // connect_error USUARIO_INACTIVO y se cierra la sesión. Si el servidor corta
+  // de nuevo enseguida, no se insiste (no hay loop).
+  socket.on('disconnect', (reason) => {
+    if (reason !== 'io server disconnect' || closed) return;
+    const ahora = Date.now();
+    if (ahora - ultimaReconexionManual < 30_000) return;
+    ultimaReconexionManual = ahora;
+    socket.connect();
   });
 
   // Si el backend rechaza el handshake por auth, socket.io-client no reconecta
@@ -59,6 +75,14 @@ export function createAuthedSocket(): AuthedSocket {
   socket.on('connect_error', async (err: Error & { data?: { code?: string } }) => {
     const code = err.data?.code;
     if (!code) return;
+
+    // Cuenta desactivada: el refresh también daría 401, así que no se reintenta
+    // ni se refresca. Se cierra la sesión como con un 401 de la API.
+    if (code === 'USUARIO_INACTIVO') {
+      closed = true;
+      endSession('CUENTA_DESACTIVADA');
+      return;
+    }
 
     if (code === 'TOKEN_INVALID' || code === 'TOKEN_MISSING') {
       endSession();

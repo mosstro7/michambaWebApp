@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   getUsuarios,
-  deleteUsuario,
+  setUsuarioActivo,
+  isApiError,
   updatePlanUsuario,
   getVerificacionesAdmin,
   getSolicitudesAdmin,
@@ -11,7 +13,8 @@ import {
   type Solicitud,
 } from '@/lib/api';
 import { formatDate } from '@/utils';
-import { Trash2, FileCheck, Inbox } from 'lucide-react';
+import { FileCheck, Inbox, Activity, UserX, UserCheck } from 'lucide-react';
+import { ConfirmModal } from '@/components/ui/Modal';
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
@@ -34,8 +37,9 @@ export function Admin() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
+  // Usuario a desactivar o reactivar (abre el ConfirmModal).
+  const [confirmActivo, setConfirmActivo] = useState<{ usuario: Usuario; activo: boolean } | null>(null);
+  const [savingActivo, setSavingActivo] = useState(false);
   const [actionError, setActionError] = useState('');
   const [confirmPlanId, setConfirmPlanId] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState<string | null>(null);
@@ -46,11 +50,14 @@ export function Admin() {
   const [pendientesLoading, setPendientesLoading] = useState(true);
   const [pendientesError, setPendientesError] = useState('');
 
-  useEffect(() => {
+  const cargarUsuarios = () =>
     getUsuarios()
       .then(setUsuarios)
       .catch((err) => setError(err.message || 'Error al cargar usuarios'))
       .finally(() => setIsLoading(false));
+
+  useEffect(() => {
+    cargarUsuarios();
   }, []);
 
   const cargarPendientes = () => {
@@ -91,17 +98,24 @@ export function Admin() {
     setSolicitudesOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
+  // No borra nada: corta o devuelve el acceso. El usuario sigue en la lista.
+  const handleCambiarActivo = async () => {
+    if (!confirmActivo) return;
+    const { usuario, activo } = confirmActivo;
     setActionError('');
-    setDeleting(id);
+    setSavingActivo(true);
     try {
-      await deleteUsuario(id);
-      setUsuarios((prev) => prev.filter((u) => u.id !== id));
-      setConfirmId(null);
-    } catch (err: any) {
-      setActionError(err.message || 'Error al eliminar usuario');
+      const res = await setUsuarioActivo(usuario.id, activo);
+      setUsuarios((prev) => prev.map((u) => (u.id === res.id ? { ...u, activo: res.activo } : u)));
+      setConfirmActivo(null);
+    } catch (err) {
+      setConfirmActivo(null);
+      // 403: es un admin o la propia cuenta. 404: ya no existe. En los dos casos
+      // el mensaje del backend y la lista releída.
+      setActionError((err as Error).message || 'No se pudo cambiar el estado de la cuenta');
+      if (isApiError(err) && (err.status === 403 || err.status === 404)) cargarUsuarios();
     } finally {
-      setDeleting(null);
+      setSavingActivo(false);
     }
   };
 
@@ -176,6 +190,26 @@ export function Admin() {
         />
       )}
 
+      {confirmActivo && (
+        <ConfirmModal
+          title={
+            confirmActivo.activo
+              ? `¿Reactivar a ${confirmActivo.usuario.nombre}?`
+              : `¿Desactivar a ${confirmActivo.usuario.nombre}?`
+          }
+          description={
+            confirmActivo.activo
+              ? 'Va a poder volver a entrar con su contraseña y todo funciona como antes.'
+              : 'No se borra nada: sus pedidos, propuestas, chats y reseñas quedan como están. Se le corta el acceso en el momento (se cierra su sesión y no puede volver a entrar). Lo podés reactivar cuando quieras.'
+          }
+          confirmLabel={confirmActivo.activo ? 'Reactivar' : 'Desactivar'}
+          danger={!confirmActivo.activo}
+          isSubmitting={savingActivo}
+          onConfirm={handleCambiarActivo}
+          onCancel={() => setConfirmActivo(null)}
+        />
+      )}
+
       {isLoading && (
         <div className="flex justify-center py-20">
           <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
@@ -198,6 +232,8 @@ export function Admin() {
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wide">
             {usuarios.length} usuarios
+            {usuarios.some((u) => u.activo === false) &&
+              ` · ${usuarios.filter((u) => u.activo === false).length} desactivados`}
           </div>
 
           <div className="overflow-x-auto">
@@ -209,13 +245,34 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Rol</th>
                   <th className="px-4 py-3 text-left font-semibold">Plan</th>
                   <th className="px-4 py-3 text-left font-semibold">Registro</th>
-                  <th className="px-4 py-3 text-right font-semibold">Acción</th>
+                  <th className="hidden md:table-cell px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {usuarios.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3 font-medium text-gray-900">{u.nombre}</td>
+                {usuarios.map((u) => {
+                  const inactivo = u.activo === false;
+                  const protegido = u.rol === 'ADMIN' || u.id === currentUser?.id;
+                  const acciones = (
+                    <AccionesUsuario
+                      usuario={u}
+                      protegido={protegido}
+                      disabled={savingActivo}
+                      onCambiarActivo={(activo) => setConfirmActivo({ usuario: u, activo })}
+                    />
+                  );
+                  return (
+                  <tr key={u.id} className={`hover:bg-gray-50 transition-colors ${inactivo ? 'bg-gray-50/70' : ''}`}>
+                    <td className="px-4 py-3 font-medium text-gray-900">
+                      <div className="flex flex-col items-start gap-1">
+                        <span className={inactivo ? 'text-gray-500' : ''}>{u.nombre}</span>
+                        {inactivo && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
+                            Desactivado
+                          </span>
+                        )}
+                        <div className="md:hidden flex flex-wrap gap-1 -ml-2 whitespace-nowrap">{acciones}</div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-gray-500">{u.email}</td>
                     <td className="px-4 py-3">
                       <span
@@ -274,56 +331,81 @@ export function Admin() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
-                    <td className="px-4 py-3 text-right">
-                      {u.rol === 'ADMIN' || u.id === currentUser?.id ? (
-                        // El title va en el wrapper: algunos navegadores no muestran tooltips de botones disabled
-                        <span
-                          className="inline-flex cursor-not-allowed"
-                          title={u.rol === 'ADMIN' ? 'No se puede eliminar un administrador' : 'No podés eliminar tu propio usuario'}
-                        >
-                          <button
-                            disabled
-                            aria-label={u.rol === 'ADMIN' ? 'No se puede eliminar un administrador' : 'No podés eliminar tu propio usuario'}
-                            className="p-1.5 text-gray-400 opacity-50 rounded-lg pointer-events-none"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </span>
-                      ) : confirmId === u.id ? (
-                        <div className="flex items-center justify-end gap-2">
-                          <span className="text-xs text-gray-500">¿Confirmar?</span>
-                          <button
-                            onClick={() => handleDelete(u.id)}
-                            disabled={deleting === u.id}
-                            className="text-xs font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
-                          >
-                            {deleting === u.id ? 'Eliminando...' : 'Sí, eliminar'}
-                          </button>
-                          <button
-                            onClick={() => setConfirmId(null)}
-                            disabled={deleting === u.id}
-                            className="text-xs text-gray-500 hover:text-gray-700"
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          onClick={() => setConfirmId(u.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Eliminar usuario"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
+                    <td className="hidden md:table-cell px-4 py-3">
+                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                        {acciones}
+                      </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+// "Ver actividad" y "Desactivar"/"Reactivar" de una fila. En desktop van en la
+// última columna; en mobile, debajo del nombre (si no, quedan fuera de la
+// pantalla y hay que desplazar la tabla de costado).
+function AccionesUsuario({
+  usuario: u,
+  protegido,
+  disabled,
+  onCambiarActivo,
+}: {
+  usuario: Usuario;
+  protegido: boolean;
+  disabled: boolean;
+  onCambiarActivo: (activo: boolean) => void;
+}) {
+  const inactivo = u.activo === false;
+  return (
+    <>
+      <Link
+        to={`/admin/actividad/usuario/${u.id}`}
+        state={{ nombre: u.nombre, rol: u.rol }}
+        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+      >
+        <Activity size={14} aria-hidden="true" />
+        Ver actividad
+      </Link>
+      {protegido ? (
+        // El title va en el wrapper: algunos navegadores no muestran tooltips de botones disabled
+        <span
+          className="inline-flex cursor-not-allowed"
+          title={u.rol === 'ADMIN' ? 'No se puede desactivar un administrador' : 'No podés desactivar tu propia cuenta'}
+        >
+          <button
+            disabled
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
+          >
+            <UserX size={14} aria-hidden="true" />
+            Desactivar
+          </button>
+        </span>
+      ) : inactivo ? (
+        <button
+          onClick={() => onCambiarActivo(true)}
+          disabled={disabled}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50"
+        >
+          <UserCheck size={14} aria-hidden="true" />
+          Reactivar
+        </button>
+      ) : (
+        <button
+          onClick={() => onCambiarActivo(false)}
+          disabled={disabled}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+        >
+          <UserX size={14} aria-hidden="true" />
+          Desactivar
+        </button>
+      )}
+    </>
   );
 }

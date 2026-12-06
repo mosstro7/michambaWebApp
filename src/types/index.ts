@@ -63,6 +63,13 @@ export interface PersonaResumen {
   nombre: string;
   apellido: string;
   fotoUrl?: string | null;
+  // false: la cuenta está desactivada. Ausente se toma como activa (ver estaInactivo).
+  activo?: boolean;
+}
+
+// Solo false explícito cuenta como desactivada: una respuesta sin el campo es activa.
+export function estaInactivo(persona?: { activo?: boolean | null } | null): boolean {
+  return persona?.activo === false;
 }
 
 // El especialista anidado trae además sus oficios (ordenados por nombre).
@@ -154,12 +161,13 @@ export interface Chat {
   // Solo en GET /chats/:id. null: ninguna propuesta del especialista en el
   // pedido terminó (no se muestra nada).
   resena?: ResenaChat | null;
+  // El cliente del chat viene dentro del pedido.
   pedido?: {
     id: string;
     titulo: string;
     estado?: string;
+    cliente?: PersonaResumen;
   };
-  cliente?: PersonaResumen;
   especialista?: EspecialistaResumen;
   ultimoMensaje?: {
     contenido?: string;

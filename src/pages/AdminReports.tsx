@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Circle, ExternalLink } from 'lucide-react';
-import { getReports, toggleReportRevisado } from '@/lib/api';
+import { getReports, toggleReportRevisado, isApiError } from '@/lib/api';
 import type { Report } from '@/lib/api';
 import { formatDateTime } from '@/utils';
 
@@ -24,19 +24,29 @@ export function AdminReports() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [toggling, setToggling] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
-  useEffect(() => {
+  const cargarReportes = () =>
     getReports()
       .then(setReports)
       .catch((err: Error) => setError(err.message || 'Error al cargar reportes'))
       .finally(() => setIsLoading(false));
+
+  useEffect(() => {
+    cargarReportes();
   }, []);
 
   const handleToggleRevisado = async (id: string) => {
     setToggling(id);
+    setActionError('');
     try {
       const updated = await toggleReportRevisado(id);
       setReports((prev) => prev.map((r) => (r.id === id ? { ...r, revisado: updated.revisado } : r)));
+    } catch (err) {
+      setActionError((err as Error).message || 'No se pudo actualizar el reporte');
+      // 409 "El reporte cambió mientras lo revisabas" (otro admin lo tocó): se
+      // relee la lista para mostrar el estado real.
+      if (isApiError(err) && err.status === 409) cargarReportes();
     } finally {
       setToggling(null);
     }
@@ -58,6 +68,12 @@ export function AdminReports() {
       {error && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
           {error}
+        </div>
+      )}
+
+      {actionError && (
+        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          {actionError}
         </div>
       )}
 

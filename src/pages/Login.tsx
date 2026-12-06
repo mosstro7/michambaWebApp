@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '@/lib/api';
+import { login, MOTIVO_LOGOUT_KEY } from '@/lib/api';
+
+function leerMotivoLogout(): string | null {
+  try {
+    return sessionStorage.getItem(MOTIVO_LOGOUT_KEY);
+  } catch {
+    return null;
+  }
+}
 import { Role } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,11 +19,21 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [desactivada, setDesactivada] = useState(() => leerMotivoLogout() === 'CUENTA_DESACTIVADA');
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    // El motivo se borra recién al intentar entrar, no al montar: al cerrar la
+    // sesión el login se monta dos veces (la navegación de ProtectedRoute y
+    // después la recarga de endSession) y el segundo montaje tiene que leerlo.
+    setDesactivada(false);
+    try {
+      sessionStorage.removeItem(MOTIVO_LOGOUT_KEY);
+    } catch {
+      // Sin sessionStorage no hay nada que borrar.
+    }
     setIsLoading(true);
     try {
       const { user } = await login(email, password);
@@ -47,6 +65,12 @@ export function Login() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <Card className="px-4 py-8 sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
+            {desactivada && (
+              <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 border border-amber-200">
+                <p className="font-semibold">Tu cuenta fue desactivada</p>
+                <p>Se cerró tu sesión. Si creés que es un error, comunicate con el equipo de Mi Chamba.</p>
+              </div>
+            )}
             {error && (
               <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
                 {error}
