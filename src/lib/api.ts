@@ -362,10 +362,6 @@ export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
   });
 }
 
-export async function deleteUsuario(id: string) {
-  return apiFetch<{ message: string }>(`/admin/usuarios/${id}`, { method: 'DELETE' });
-}
-
 export async function getCategories() {
   return apiFetch<{ id: string; nombre: string }[]>('/categories', {}, { auth: false });
 }
