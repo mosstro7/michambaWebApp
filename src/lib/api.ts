@@ -85,8 +85,19 @@ export function refreshTokens(): Promise<void> {
 
 let redirectingToLogin = false;
 
+// Motivo del cierre que el login muestra al cargar (sobrevive al replace).
+export const MOTIVO_LOGOUT_KEY = 'michamba:motivo-logout';
+export type MotivoLogout = 'CUENTA_DESACTIVADA';
+
 // Logout + redirección a /login sin lanzar: la usa también el socket del chat.
-export function endSession(): void {
+export function endSession(motivo?: MotivoLogout): void {
+  if (motivo) {
+    try {
+      sessionStorage.setItem(MOTIVO_LOGOUT_KEY, motivo);
+    } catch {
+      // Sin sessionStorage (modo privado estricto) solo se pierde el aviso.
+    }
+  }
   useAuthStore.getState().logout();
   if (!redirectingToLogin) {
     redirectingToLogin = true;
