@@ -7,7 +7,9 @@ import {
   updateProposalStatus,
   createReport,
   cancelOrder,
+  isApiError,
 } from '@/lib/api';
+import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { useAuthStore } from '@/store/authStore';
 import { useChat } from '@/hooks/useChat';
 import { Button } from '@/components/ui/Button';
@@ -24,6 +26,7 @@ import {
   Role,
   ProposalStatus,
   OrderStatus,
+  estaInactivo,
   type Category,
   type PersonaResumen,
 } from '@/types';
@@ -94,6 +97,7 @@ export function Chat() {
     return messages.find((m) => m.remitenteId !== user?.id)?.remitente ?? null;
   }, [chatInfo, messages, user?.id, user?.rol]);
   const interlocutor = otraPersona ? `${otraPersona.nombre} ${otraPersona.apellido}`.trim() : null;
+  const interlocutorInactivo = estaInactivo(otraPersona);
   const oficiosInterlocutor = user?.rol === Role.CLIENTE ? otraPersona?.oficios ?? [] : [];
 
   useEffect(() => {
@@ -194,6 +198,7 @@ export function Chat() {
           {tituloPedido && (
             <p className="text-xs text-gray-400 truncate">{tituloPedido}</p>
           )}
+          {interlocutorInactivo && <CuentaDesactivadaBadge className="mt-0.5" />}
           {/* Oficios del especialista: solo en desktop, en 375 px no entran en el header. */}
           {oficiosInterlocutor.length > 0 && (
             <div className="hidden md:block mt-1">
@@ -259,7 +264,9 @@ export function Chat() {
                 proposal={proposal}
                 pedido={chatInfo?.pedido}
                 userRole={user?.rol}
+                contraparteInactiva={interlocutorInactivo}
                 onUpdated={reloadChat}
+                onRecargar={reloadChat}
                 onFinalizado={() => setLocalFinalizado(true)}
               />
             </div>
@@ -413,10 +420,12 @@ export function Chat() {
                 proposal={proposal}
                 pedido={chatInfo?.pedido}
                 userRole={user?.rol}
+                contraparteInactiva={interlocutorInactivo}
                 onUpdated={() => {
                   reloadChat();
                   setMobileProposalOpen(false);
                 }}
+                onRecargar={reloadChat}
                 onFinalizado={() => setLocalFinalizado(true)}
               />
               <div className="pt-3 border-t border-gray-100">
@@ -538,13 +547,19 @@ function ProposalPanelContent({
   proposal,
   pedido,
   userRole,
+  contraparteInactiva = false,
   onUpdated,
+  onRecargar,
   onFinalizado,
 }: {
   proposal: ChatProposal;
   pedido?: { id: string; titulo?: string; estado?: string };
   userRole?: Role;
+  // La otra persona del chat tiene la cuenta desactivada.
+  contraparteInactiva?: boolean;
   onUpdated: () => void;
+  // Relee el chat sin cerrar el panel (tras un error que cambió el estado).
+  onRecargar: () => void;
   onFinalizado?: () => void;
 }) {
   const [confirmAction, setConfirmAction] = useState<ProposalAction | null>(null);
@@ -583,6 +598,12 @@ function ProposalPanelContent({
       setConfirmAction(null);
     } catch (err: any) {
       setActionError(err.message || 'No se pudo completar la acción');
+      // Lo desactivaron después de abrir el chat: se cierra la confirmación y se
+      // relee el chat para que aparezca el aviso.
+      if (isApiError(err, 'ESPECIALISTA_INACTIVO')) {
+        setConfirmAction(null);
+        onRecargar();
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -666,9 +687,15 @@ function ProposalPanelContent({
         "{proposal.descripcion}"
       </p>
 
+      {isPendiente && isCliente && contraparteInactiva && (
+        <CuentaDesactivadaAviso>
+          La cuenta de este especialista está desactivada: no se puede aceptar su propuesta.
+        </CuentaDesactivadaAviso>
+      )}
+
       {isPendiente && isCliente && (
         <div className="flex flex-col gap-2">
-          <Button className="w-full" onClick={() => setConfirmAction('accept')}>
+          <Button className="w-full" onClick={() => setConfirmAction('accept')} disabled={contraparteInactiva}>
             Aceptar oferta
           </Button>
           <Button

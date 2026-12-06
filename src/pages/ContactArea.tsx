@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyOrders, getChatByOrder } from '@/lib/api';
-import { Chat, Order } from '@/types';
+import { Chat, Order, estaInactivo } from '@/types';
+import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
@@ -112,6 +113,7 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
           />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-gray-900 truncate">{nombreEspecialista}</p>
+            {estaInactivo(especialista) && <CuentaDesactivadaBadge className="mb-0.5" />}
             <p className="text-sm text-gray-400 truncate">{ultimoMensaje || 'Sin mensajes aún'}</p>
           </div>
           <div className="flex items-center gap-1 text-sm text-teal-600 font-medium flex-shrink-0">

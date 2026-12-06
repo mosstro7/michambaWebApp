@@ -30,7 +30,9 @@ import {
   ProposalVersionEntry,
   Chat,
   Category,
+  estaInactivo,
 } from '@/types';
+import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
@@ -253,7 +255,15 @@ export function OrderDetail() {
   };
 
   const handleAcceptProposal = async (proposalId: string) => {
-    await acceptProposal(proposalId);
+    try {
+      await acceptProposal(proposalId);
+    } catch (err) {
+      // 409 ESPECIALISTA_INACTIVO: lo desactivaron después de que cargó la
+      // página. Se relee el pedido para que la tarjeta muestre el aviso; el
+      // message del backend lo muestra la tarjeta.
+      if (isApiError(err, 'ESPECIALISTA_INACTIVO')) recargarPedido();
+      throw err;
+    }
     if (id) {
       const updated = await getOrder(id);
       setOrder(updated);
@@ -336,6 +346,8 @@ export function OrderDetail() {
     : misOficios !== undefined
     ? misOficios.some((o) => o.id === order.categoriaId)
     : puedeProponerFeed ?? true;
+  // ESPECIALISTA: el cliente del pedido tiene la cuenta desactivada y no recibe propuestas.
+  const clienteInactivo = isEspecialista && estaInactivo(order.cliente);
 
   return (
     <div className="space-y-6 pt-4 pb-20">
@@ -373,6 +385,11 @@ export function OrderDetail() {
         </p>
         {/* Calificación del cliente: nunca para el rol CLIENTE (el backend tampoco la manda). */}
         {isEspecialista && <ClienteReputacion cliente={order.cliente} className="mt-3" />}
+        {clienteInactivo && (
+          <CuentaDesactivadaAviso className="mt-3">
+            La cuenta del cliente de este pedido está desactivada: no recibe propuestas.
+          </CuentaDesactivadaAviso>
+        )}
       </Card>
 
       {/* CLIENTE dueño: cambio de rubro con aprobación del admin (solo ABIERTO) */}
@@ -704,10 +721,14 @@ export function OrderDetail() {
               El pedido volvió a estar abierto. Podés enviar una propuesta nueva.
             </p>
           )}
-          <Button className="w-full" onClick={() => setModalOpen(true)} disabled={!esDeMisOficios}>
+          <Button className="w-full" onClick={() => setModalOpen(true)} disabled={!esDeMisOficios || clienteInactivo}>
             {misPropuestas.length > 0 ? 'Enviar una propuesta nueva' : 'Enviar mi Propuesta'}
           </Button>
-          {!esDeMisOficios && (
+          {clienteInactivo ? (
+            <p className="text-xs text-gray-500 mt-2 text-center">
+              La cuenta del cliente está desactivada.
+            </p>
+          ) : !esDeMisOficios && (
             <p className="text-xs text-gray-500 mt-2 text-center">
               Este pedido no es de tus oficios.
               {sinOficios && (
@@ -741,6 +762,7 @@ export function OrderDetail() {
           onClose={() => setModalOpen(false)}
           onCreated={handleProposalCreated}
           onOficioRechazado={() => setRechazoOficio(true)}
+          onClienteInactivo={recargarPedido}
         />
       )}
 
@@ -783,11 +805,14 @@ function ProposalModal({
   onClose,
   onCreated,
   onOficioRechazado,
+  onClienteInactivo,
 }: {
   orderId: string;
   onClose: () => void;
   onCreated: () => void;
   onOficioRechazado: () => void;
+  // 409 CLIENTE_INACTIVO: la página relee el pedido para mostrar el aviso.
+  onClienteInactivo: () => void;
 }) {
   const [precio, setPrecio] = useState('');
   const [mensaje, setMensaje] = useState('');
@@ -795,6 +820,7 @@ function ProposalModal({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [fueraDeOficio, setFueraDeOficio] = useState(false);
+  const [clienteInactivo, setClienteInactivo] = useState(false);
   // El modal solo se abre para ESPECIALISTA.
   const { plan, cupo, refresh: refreshCupo } = useCupo(true);
   const sinCupo = cupoAgotado(plan, cupo);
@@ -819,6 +845,10 @@ function ProposalModal({
       if (isApiError(err, 'OFICIO_NO_CORRESPONDE')) {
         setFueraDeOficio(true);
         onOficioRechazado();
+      }
+      if (isApiError(err, 'CLIENTE_INACTIVO')) {
+        setClienteInactivo(true);
+        onClienteInactivo();
       }
     } finally {
       setIsSubmitting(false);
@@ -894,7 +924,7 @@ function ProposalModal({
                 type="submit"
                 className="flex-1"
                 isLoading={isSubmitting}
-                disabled={!precio || !mensaje || sinCupo || fueraDeOficio}
+                disabled={!precio || !mensaje || sinCupo || fueraDeOficio || clienteInactivo}
               >
                 Enviar propuesta
               </Button>
@@ -1299,6 +1329,7 @@ function ProposalCard({
   const isRetirada = proposal.estado === ProposalStatus.RETIRADA;
   const isAbandonada = esAbandonada(proposal);
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
+  const especialistaInactivo = estaInactivo(especialista);
   const estado = estadoVisible(proposal, 'cliente', orderEstado);
   const hasHistory = proposal.versionHistory && proposal.versionHistory.length > 0;
 
@@ -1351,6 +1382,7 @@ function ProposalCard({
                 {nombreCompleto}
               </Link>
               <RatingStars calificacion={especialista?.calificacion} />
+              {especialistaInactivo && <CuentaDesactivadaBadge />}
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', estado.className)}>
@@ -1385,6 +1417,12 @@ function ProposalCard({
       <p className="text-[11px] text-gray-400 mb-4">
         Última actualización: {formatDateTime(latestUpdated)}
       </p>
+
+      {especialistaInactivo && isPendiente && (
+        <CuentaDesactivadaAviso className="mb-3">
+          La cuenta de este especialista está desactivada: no se puede aceptar su propuesta.
+        </CuentaDesactivadaAviso>
+      )}
 
       {acceptError && <p className="text-xs text-red-600 mb-3">{acceptError}</p>}
       {chatError && <p className="text-xs text-red-600 mb-3">{chatError}</p>}
@@ -1439,7 +1477,7 @@ function ProposalCard({
                   size="sm"
                   className="flex-1 rounded-lg"
                   isLoading={isAccepting}
-                  disabled={!canAccept || isAccepting || rejectConfirmOpen}
+                  disabled={!canAccept || especialistaInactivo || isAccepting || rejectConfirmOpen}
                   onClick={handleAccept}
                 >
                   Aceptar
