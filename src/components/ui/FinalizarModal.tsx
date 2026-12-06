@@ -36,9 +36,12 @@ interface FinalizarModalProps {
   orderId: string;
   onClose: () => void;
   onSuccess: () => void;
+  // 409: el pedido cambió mientras tanto (p. ej. otra pestaña lo canceló).
+  // La pantalla relee sus datos; el modal muestra el mensaje del backend.
+  onConflicto?: () => void;
 }
 
-export function FinalizarModal({ orderId, onClose, onSuccess }: FinalizarModalProps) {
+export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: FinalizarModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [puntuacion, setPuntuacion] = useState(0);
   const [comentario, setComentario] = useState('');
@@ -54,7 +57,9 @@ export function FinalizarModal({ orderId, onClose, onSuccess }: FinalizarModalPr
       await finalizarPedido(orderId, puntuacion, comentario.trim());
       onSuccess();
     } catch (err: any) {
+      if (err.status === 409) onConflicto?.();
       const msg =
+        err.status === 409 ? err.message || 'El pedido ya no está en progreso.' :
         err.status === 400 ? 'El pedido no está en progreso.' :
         err.status === 403 ? 'No tenés permiso para finalizar este pedido.' :
         err.message || 'Error al finalizar el pedido';

@@ -598,9 +598,11 @@ function ProposalPanelContent({
       setConfirmAction(null);
     } catch (err: any) {
       setActionError(err.message || 'No se pudo completar la acción');
-      // Lo desactivaron después de abrir el chat: se cierra la confirmación y se
-      // relee el chat para que aparezca el aviso.
-      if (isApiError(err, 'ESPECIALISTA_INACTIVO')) {
+      // 409: otra aceptación ganó, la propuesta ya fue procesada o el
+      // especialista fue desactivado (ESPECIALISTA_INACTIVO). 400: ya no está
+      // pendiente. Se cierra la confirmación y se relee el chat; el mensaje
+      // del backend queda arriba del panel.
+      if (isApiError(err) && (err.status === 409 || err.status === 400)) {
         setConfirmAction(null);
         onRecargar();
       }
@@ -627,6 +629,13 @@ function ProposalPanelContent({
       });
     } catch (err: any) {
       setActionError(err.message || 'No se pudo cancelar el trabajo');
+      // 409 "El pedido ya no está en progreso": se cierra el modal y se relee el
+      // chat; el mensaje queda arriba del panel.
+      if (isApiError(err) && err.status === 409) {
+        setCancelOpen(false);
+        setCancelMotivo('');
+        onRecargar();
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -801,6 +810,7 @@ function ProposalPanelContent({
         <FinalizarModal
           orderId={pedido.id}
           onClose={() => setFinalizarOpen(false)}
+          onConflicto={onRecargar}
           onSuccess={() => {
             setFinalizarOpen(false);
             setFinalizarSuccess(true);

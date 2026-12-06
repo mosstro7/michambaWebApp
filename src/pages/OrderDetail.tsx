@@ -258,10 +258,11 @@ export function OrderDetail() {
     try {
       await acceptProposal(proposalId);
     } catch (err) {
-      // 409 ESPECIALISTA_INACTIVO: lo desactivaron después de que cargó la
-      // página. Se relee el pedido para que la tarjeta muestre el aviso; el
-      // message del backend lo muestra la tarjeta.
-      if (isApiError(err, 'ESPECIALISTA_INACTIVO')) recargarPedido();
+      // 409: otra aceptación ganó, la propuesta ya fue procesada o el
+      // especialista fue desactivado (ESPECIALISTA_INACTIVO). 400: la propuesta
+      // ya no está pendiente. En todos los casos el pedido cambió: se relee
+      // para mostrar el estado real; el message del backend lo muestra la tarjeta.
+      if (isApiError(err) && (err.status === 409 || err.status === 400)) recargarPedido();
       throw err;
     }
     if (id) {
@@ -771,6 +772,7 @@ export function OrderDetail() {
           orderId={id}
           onClose={() => setFinalizarOpen(false)}
           onSuccess={handleFinalizarSuccess}
+          onConflicto={recargarPedido}
         />
       )}
 
