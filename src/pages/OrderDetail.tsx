@@ -158,11 +158,12 @@ export function OrderDetail() {
 
   // El backend responde 403 a un ESPECIALISTA sin propuesta en el pedido, así que
   // para él los chats se piden recién cuando el pedido cargó y tiene una propuesta
-  // suya. CLIENTE y ADMIN los piden al montar, en paralelo con el pedido.
+  // suya. El CLIENTE los pide al montar, en paralelo con el pedido. El ADMIN no
+  // los usa en esta pantalla y el backend le responde 403: no se piden.
   // Al ESPECIALISTA GET /orders/:id le trae solo su propia propuesta (nunca las
   // ajenas), así que no hay nada que contar ni mostrar de otros.
   const tengoPropuesta = !!order?.propuestas?.some((p) => p.especialistaId === user?.id);
-  const puedeVerChats = !isEspecialista || tengoPropuesta;
+  const puedeVerChats = user?.rol === Role.CLIENTE || (isEspecialista && tengoPropuesta);
 
   useEffect(() => {
     if (!id || !puedeVerChats) return;
