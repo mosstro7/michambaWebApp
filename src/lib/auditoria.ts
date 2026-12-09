@@ -13,7 +13,11 @@ export type GrupoAuditoria =
   | 'reportes';
 
 export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: AccionAuditoria[] }[] = [
-  { id: 'pedidos', label: 'Pedidos', acciones: ['PEDIDO_CREADO', 'PEDIDO_CANCELADO', 'PEDIDO_FINALIZADO'] },
+  {
+    id: 'pedidos',
+    label: 'Pedidos',
+    acciones: ['PEDIDO_CREADO', 'PEDIDO_EDITADO', 'PEDIDO_CANCELADO', 'PEDIDO_DADO_DE_BAJA', 'PEDIDO_FINALIZADO'],
+  },
   {
     id: 'propuestas',
     label: 'Propuestas',
@@ -50,6 +54,7 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
       'PLAN_CAMBIADO',
       'USUARIO_DESACTIVADO',
       'USUARIO_REACTIVADO',
+      'AVISO_ENVIADO',
     ],
   },
 ];
@@ -59,7 +64,13 @@ export function grupoDe(accion: string): GrupoAuditoria | null {
 }
 
 // Acciones que se marcan como alerta (rojo) aunque su grupo tenga otro color.
-export const ACCIONES_ALERTA = new Set<string>(['LOGIN_FALLIDO', 'USUARIO_DESACTIVADO', 'REPORTE_CREADO', 'TRABAJO_ABANDONADO']);
+export const ACCIONES_ALERTA = new Set<string>([
+  'LOGIN_FALLIDO',
+  'USUARIO_DESACTIVADO',
+  'REPORTE_CREADO',
+  'TRABAJO_ABANDONADO',
+  'PEDIDO_DADO_DE_BAJA',
+]);
 
 // ── Frase ──
 // Se arma como una lista de partes para que el componente pueda poner links
@@ -126,6 +137,22 @@ function listaUsuarios(us: UsuarioAuditoria[]): ParteFrase[] {
   return partes;
 }
 
+const CAMPO_PEDIDO_LABEL: Record<string, string> = {
+  titulo: 'título',
+  descripcion: 'descripción',
+  barrio: 'barrio',
+  costoAproximado: 'costo aproximado',
+};
+
+// " · 2 especialistas afectados: A y B". Con los usuarios resueltos se listan;
+// si no, solo la cantidad de ids de la metadata. Sin ninguno, nada.
+function especialistasAfectados(resueltos: UsuarioAuditoria[] | undefined, ids: unknown, uno: string, varios: string): ParteFrase[] {
+  const lista = resueltos ?? [];
+  const cantidad = lista.length || strs(ids).length;
+  if (!cantidad) return [];
+  return [` · ${plural(cantidad, uno, varios)}`, ...(lista.length ? [': ', ...listaUsuarios(lista)] : [])];
+}
+
 export function armarFrase(item: ItemAuditoria, categoria: (id: string) => string): ParteFrase[] {
   const m = item.metadata ?? {};
   const u = item.usuarios ?? {};
@@ -166,13 +193,49 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         barrio ? ` · ${barrio}` : '',
       ];
     }
-    case 'PEDIDO_CANCELADO':
+    case 'PEDIDO_EDITADO': {
+      const campos = strs(m.campos).map((c) => CAMPO_PEDIDO_LABEL[c] ?? c);
+      const costo = deA(m.costoAproximado);
+      const costoTexto = (v: unknown) => (num(v) !== null ? formatCurrency(v as number) : 'sin costo');
+      return [
+        actor,
+        ' editó el pedido ',
+        pedido,
+        ...(campos.length ? [': ', { tipo: 'destacado', texto: listaTexto(campos) } as ParteFrase] : []),
+        ...(costo
+          ? [' · costo ', { tipo: 'destacado', texto: `${costoTexto(costo.de)} → ${costoTexto(costo.a)}` } as ParteFrase]
+          : []),
+      ];
+    }
+    case 'PEDIDO_CANCELADO': {
+      // de ABIERTO: lo canceló antes de asignarlo y se cerraron las pendientes.
+      if (str(m.de) === 'ABIERTO') {
+        return [
+          actor,
+          ' canceló el pedido ',
+          pedido,
+          ' antes de asignarlo',
+          ...especialistasAfectados(u.especialistasAfectados, m.especialistasAfectados, 'propuesta cerrada', 'propuestas cerradas'),
+          m.conMotivo === true ? ' · con motivo' : '',
+        ];
+      }
       return [
         actor,
         ' canceló el pedido ',
         pedido,
         ...(u.especialistaId ? [' que tenía asignado a ', persona(u.especialistaId)] : []),
         m.conMotivo === true ? ' · con motivo' : '',
+      ];
+    }
+    case 'PEDIDO_DADO_DE_BAJA':
+      return [
+        actor,
+        ' dio de baja el pedido ',
+        pedido,
+        ...(u.clienteId ? [' de ', persona(u.clienteId)] : []),
+        ...especialistasAfectados(u.especialistasAfectados, m.especialistasAfectados, 'especialista afectado', 'especialistas afectados'),
+        m.conMotivo === true ? ' · con motivo' : '',
+        m.solicitudRubroCancelada ? ' · se canceló su solicitud de cambio de rubro' : '',
       ];
     case 'PEDIDO_FINALIZADO':
       return [
@@ -339,6 +402,15 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       return [actor, ' desactivó a ', afectado, m.cuentaDePrueba === true ? ' · cuenta de prueba' : ''];
     case 'USUARIO_REACTIVADO':
       return [actor, ' reactivó a ', afectado, m.cuentaDePrueba === true ? ' · cuenta de prueba' : ''];
+    case 'AVISO_ENVIADO': {
+      const largo = num(m.largo);
+      return [
+        actor,
+        ' le envió un aviso a ',
+        persona(item.usuarioAfectado, 'un usuario'),
+        largo !== null ? ` · ${plural(largo, 'carácter', 'caracteres')}` : '',
+      ];
+    }
     default:
       // Acción nueva que el front todavía no conoce: se muestra legible igual.
       return [actor, ` · ${item.accion.toLowerCase().replace(/_/g, ' ')}`, ...(item.pedido ? [' en ', pedido] : [])];
