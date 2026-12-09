@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   getChatMessages,
   getChat,
+  getOrder,
   acceptProposal,
   updateProposalStatus,
   createReport,
@@ -20,13 +21,21 @@ import { ResenaModal } from '@/components/ui/ResenaModal';
 import { formatDateTime, formatCurrency, cn } from '@/utils';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
-import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
+import {
+  esAbandonada,
+  esCanceladaPorCliente,
+  esCerradaPorCancelacion,
+  estadoVisible,
+  textoCierrePorCancelacion,
+} from '@/lib/propuestas';
+import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
 import {
   Chat as ChatType,
   Role,
   ProposalStatus,
   OrderStatus,
   estaInactivo,
+  type CanceladoPor,
   type Category,
   type PersonaResumen,
 } from '@/types';
@@ -78,6 +87,21 @@ export function Chat() {
       .catch((err) => console.error('[Chat] getChat:', err));
   }, [chatId]);
 
+  // GET /chats/:id no trae pedido.canceladoPor: si la propuesta quedó cerrada
+  // por una cancelación, se lee del pedido para decir si fue el cliente o una baja.
+  const [canceladoPorPedido, setCanceladoPorPedido] = useState<CanceladoPor | null>(null);
+  const pedidoIdChat = chatInfo?.pedido?.id;
+  const necesitaCanceladoPor =
+    !!chatInfo?.propuesta &&
+    esCerradaPorCancelacion(chatInfo.propuesta) &&
+    chatInfo.pedido?.canceladoPor === undefined;
+  useEffect(() => {
+    if (!pedidoIdChat || !necesitaCanceladoPor) return;
+    getOrder(pedidoIdChat)
+      .then((o) => setCanceladoPorPedido(o.canceladoPor ?? null))
+      .catch((err) => console.error('[Chat] getOrder:', err));
+  }, [pedidoIdChat, necesitaCanceladoPor]);
+
   const reloadChat = useCallback(() => {
     if (!chatId) return;
     getChat(chatId)
@@ -111,13 +135,19 @@ export function Chat() {
   const resena = chatInfo?.resena ?? null;
   const hasProposal = proposal !== null;
   const orderEstado = chatInfo?.pedido?.estado;
+  const cerradaPorCancelacion = !!proposal && esCerradaPorCancelacion(proposal);
+  const canceladoPor = chatInfo?.pedido?.canceladoPor ?? canceladoPorPedido;
+  // Manda el cerrado del backend (la misma regla que frena send_message). Sin
+  // el campo (respuesta vieja), la regla de antes con los estados.
   const isClosed =
-    proposal?.estado === ProposalStatus.RECHAZADA ||
-    proposal?.estado === ProposalStatus.RETIRADA ||
-    proposal?.estado === ProposalStatus.CANCELADA ||
-    orderEstado === OrderStatus.CANCELADO ||
-    orderEstado === OrderStatus.FINALIZADO ||
-    localFinalizado;
+    chatInfo?.cerrado !== undefined
+      ? chatInfo.cerrado
+      : proposal?.estado === ProposalStatus.RECHAZADA ||
+        proposal?.estado === ProposalStatus.RETIRADA ||
+        proposal?.estado === ProposalStatus.CANCELADA ||
+        orderEstado === OrderStatus.CANCELADO ||
+        orderEstado === OrderStatus.FINALIZADO ||
+        localFinalizado;
 
   const especialistaId = chatInfo?.especialistaId;
   const especialistaProfileLink =
@@ -251,7 +281,9 @@ export function Chat() {
                 {localFinalizado || orderEstado === OrderStatus.FINALIZADO
                   ? 'Pedido finalizado'
                   : orderEstado === OrderStatus.CANCELADO
-                  ? 'Pedido cancelado'
+                  ? canceladoPor === 'ADMIN'
+                    ? 'Pedido dado de baja'
+                    : 'Pedido cancelado'
                   : proposal && esAbandonada(proposal)
                   ? user?.rol === Role.ESPECIALISTA
                     ? 'Te retiraste del trabajo'
@@ -265,6 +297,7 @@ export function Chat() {
                 pedido={chatInfo?.pedido}
                 userRole={user?.rol}
                 contraparteInactiva={interlocutorInactivo}
+                canceladoPor={canceladoPor}
                 onUpdated={reloadChat}
                 onRecargar={reloadChat}
                 onFinalizado={() => setLocalFinalizado(true)}
@@ -370,7 +403,9 @@ export function Chat() {
             <div className="flex items-center gap-3 px-4 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
               <Lock size={15} className="text-gray-400 flex-shrink-0" />
               <p className="text-sm text-gray-500">
-                {getClosedBannerText(proposal?.estado, orderEstado, user?.rol, !!proposal && esAbandonada(proposal))}
+                {cerradaPorCancelacion
+                  ? textoChatCerradoPorCancelacion(user?.rol, canceladoPor)
+                  : getClosedBannerText(proposal?.estado, orderEstado, user?.rol, !!proposal && esAbandonada(proposal))}
               </p>
             </div>
           ) : (
@@ -421,6 +456,7 @@ export function Chat() {
                 pedido={chatInfo?.pedido}
                 userRole={user?.rol}
                 contraparteInactiva={interlocutorInactivo}
+                canceladoPor={canceladoPor}
                 onUpdated={() => {
                   reloadChat();
                   setMobileProposalOpen(false);
@@ -484,6 +520,16 @@ export function Chat() {
   );
 }
 
+// La propuesta estaba PENDIENTE cuando el pedido se canceló o se dio de baja.
+function textoChatCerradoPorCancelacion(userRole?: Role, canceladoPor?: CanceladoPor | null): string {
+  if (userRole === Role.ESPECIALISTA) {
+    return `${textoCierrePorCancelacion(canceladoPor)}: la conversación quedó cerrada y tu propuesta no te consume cupo.`;
+  }
+  return canceladoPor === 'ADMIN'
+    ? 'Un administrador dio de baja este pedido: la conversación quedó cerrada.'
+    : 'Cancelaste este pedido: la conversación quedó cerrada.';
+}
+
 function getClosedBannerText(
   proposalEstado?: ProposalStatus,
   orderEstado?: string,
@@ -516,9 +562,9 @@ function getClosedBannerText(
 // ─── Contenido del panel de propuesta (sidebar + drawer comparten este componente) ──
 
 // Badge del estado en el panel; la PENDIENTE no lleva.
-function panelBadge(proposal: ChatProposal, userRole?: Role, pedidoEstado?: string) {
+function panelBadge(proposal: ChatProposal, userRole?: Role, pedidoEstado?: string, canceladoPor?: CanceladoPor | null) {
   if (proposal.estado === ProposalStatus.PENDIENTE) return null;
-  return estadoVisible(proposal, userRole === Role.ESPECIALISTA ? 'especialista' : 'cliente', pedidoEstado);
+  return estadoVisible(proposal, userRole === Role.ESPECIALISTA ? 'especialista' : 'cliente', pedidoEstado, canceladoPor);
 }
 
 type ProposalAction = 'accept' | 'reject' | 'withdraw';
@@ -548,6 +594,7 @@ function ProposalPanelContent({
   pedido,
   userRole,
   contraparteInactiva = false,
+  canceladoPor,
   onUpdated,
   onRecargar,
   onFinalizado,
@@ -557,6 +604,7 @@ function ProposalPanelContent({
   userRole?: Role;
   // La otra persona del chat tiene la cuenta desactivada.
   contraparteInactiva?: boolean;
+  canceladoPor?: CanceladoPor | null;
   onUpdated: () => void;
   // Relee el chat sin cerrar el panel (tras un error que cambió el estado).
   onRecargar: () => void;
@@ -578,7 +626,8 @@ function ProposalPanelContent({
   const isCliente = userRole === Role.CLIENTE;
   const isEspecialista = userRole === Role.ESPECIALISTA;
   const isEnProgreso = pedido?.estado === OrderStatus.EN_PROGRESO;
-  const badge = panelBadge(proposal, userRole, pedido?.estado);
+  const badge = panelBadge(proposal, userRole, pedido?.estado, canceladoPor);
+  const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
 
   const runAction = async () => {
     if (!confirmAction) return;
@@ -644,10 +693,13 @@ function ProposalPanelContent({
   // Banner rojo "cancelado por el cliente": solo si lo canceló el cliente. Cuando
   // el especialista se retira, el pedido vuelve a ABIERTO y la propuesta queda
   // abandonada (eso lo dice el badge), no cancelada por el cliente.
+  // Una propuesta que estaba PENDIENTE cuando se canceló el pedido no tuvo
+  // trabajo: lleva su propio aviso gris, no el banner rojo.
   const orderCancelled =
-    (localCancelled && isCliente) ||
-    pedido?.estado === OrderStatus.CANCELADO ||
-    esCanceladaPorCliente(proposal, pedido?.estado);
+    !cerradaPorCancelacion &&
+    ((localCancelled && isCliente) ||
+      pedido?.estado === OrderStatus.CANCELADO ||
+      esCanceladaPorCliente(proposal, pedido?.estado));
   const orderFinalizado = localFinalizado || pedido?.estado === OrderStatus.FINALIZADO;
 
   return (
@@ -659,6 +711,15 @@ function ProposalPanelContent({
           </p>
         </div>
       )}
+
+      {cerradaPorCancelacion &&
+        (isEspecialista ? (
+          <AvisoCierrePorCancelacion canceladoPor={canceladoPor} />
+        ) : (
+          <div role="status" className="rounded-xl bg-gray-100 border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-800">
+            {canceladoPor === 'ADMIN' ? 'Pedido dado de baja por un administrador' : 'Cancelaste este pedido'}
+          </div>
+        ))}
 
       {orderCancelled && (
         <div className="rounded-xl bg-red-600 px-4 py-3 text-center">

@@ -7,14 +7,18 @@ import {
   updatePlanUsuario,
   getVerificacionesAdmin,
   getSolicitudesAdmin,
+  enviarAviso,
+  LIMITE_AVISO,
   type UsuarioAdmin,
   type PlanEspecialista,
   type VerificacionAdmin,
   type Solicitud,
 } from '@/lib/api';
 import { formatDate } from '@/utils';
-import { FileCheck, Inbox, Activity, UserX, UserCheck } from 'lucide-react';
-import { ConfirmModal } from '@/components/ui/Modal';
+import { FileCheck, Inbox, Activity, UserX, UserCheck, MessageSquare, Mail } from 'lucide-react';
+import { ConfirmModal, FormModal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { Contador } from '@/components/ui/Contador';
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
@@ -43,6 +47,8 @@ export function Admin() {
   const [actionError, setActionError] = useState('');
   const [confirmPlanId, setConfirmPlanId] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState<string | null>(null);
+  const [avisoPara, setAvisoPara] = useState<Usuario | null>(null);
+  const [okMessage, setOkMessage] = useState('');
 
   // Documentación pendiente: se carga al entrar para mostrar el contador en el botón.
   const [revisionOpen, setRevisionOpen] = useState(false);
@@ -228,6 +234,31 @@ export function Admin() {
         </div>
       )}
 
+      {okMessage && (
+        <div role="status" className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200">
+          {okMessage}
+        </div>
+      )}
+
+      {avisoPara && (
+        <AvisoModal
+          usuario={avisoPara}
+          onClose={() => setAvisoPara(null)}
+          onEnviado={() => {
+            setOkMessage(`Le enviamos el aviso a ${nombreCompleto(avisoPara)}.`);
+            setAvisoPara(null);
+          }}
+          onError={(mensaje, inactivo) => {
+            const id = avisoPara.id;
+            setAvisoPara(null);
+            setActionError(mensaje);
+            // Lo desactivaron mientras tanto: la fila pasa a desactivada.
+            if (inactivo) setUsuarios((prev) => prev.map((u) => (u.id === id ? { ...u, activo: false } : u)));
+            else cargarUsuarios();
+          }}
+        />
+      )}
+
       {!isLoading && !error && (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wide">
@@ -245,7 +276,6 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Rol</th>
                   <th className="px-4 py-3 text-left font-semibold">Plan</th>
                   <th className="px-4 py-3 text-left font-semibold">Registro</th>
-                  <th className="hidden md:table-cell px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -256,21 +286,29 @@ export function Admin() {
                     <AccionesUsuario
                       usuario={u}
                       protegido={protegido}
+                      esPropia={u.id === currentUser?.id}
                       disabled={savingActivo}
                       onCambiarActivo={(activo) => setConfirmActivo({ usuario: u, activo })}
+                      onAviso={() => {
+                        setActionError('');
+                        setOkMessage('');
+                        setAvisoPara(u);
+                      }}
                     />
                   );
                   return (
                   <tr key={u.id} className={`hover:bg-gray-50 transition-colors ${inactivo ? 'bg-gray-50/70' : ''}`}>
                     <td className="px-4 py-3 font-medium text-gray-900">
                       <div className="flex flex-col items-start gap-1">
-                        <span className={inactivo ? 'text-gray-500' : ''}>{u.nombre}</span>
+                        <span className={inactivo ? 'text-gray-500' : ''}>{nombreCompleto(u)}</span>
                         {inactivo && (
                           <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
                             Desactivado
                           </span>
                         )}
-                        <div className="md:hidden flex flex-wrap gap-1 -ml-2 whitespace-nowrap">{acciones}</div>
+                        {/* Debajo del nombre en todos los tamaños: con cuatro acciones, una columna
+                            propia hacía que la tabla se saliera del ancho también en desktop. */}
+                        <div className="flex flex-wrap gap-x-1 -ml-2 whitespace-nowrap">{acciones}</div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-gray-500">{u.email}</td>
@@ -331,11 +369,6 @@ export function Admin() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
-                    <td className="hidden md:table-cell px-4 py-3">
-                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
-                        {acciones}
-                      </div>
-                    </td>
                   </tr>
                   );
                 })}
@@ -348,21 +381,124 @@ export function Admin() {
   );
 }
 
-// "Ver actividad" y "Desactivar"/"Reactivar" de una fila. En desktop van en la
-// última columna; en mobile, debajo del nombre (si no, quedan fuera de la
-// pantalla y hay que desplazar la tabla de costado).
+function nombreCompleto(u: Usuario) {
+  return `${u.nombre} ${u.apellido ?? ''}`.trim();
+}
+
+// Para comunicaciones largas: el cliente de mail del admin, con el nombre en el asunto.
+function mailtoUsuario(u: Usuario) {
+  const asunto = `Mi Chamba · ${nombreCompleto(u)}`;
+  return `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(asunto)}`;
+}
+
+// Aviso del admin: le llega al usuario como notificación (1 a 1000 caracteres).
+function AvisoModal({
+  usuario,
+  onClose,
+  onEnviado,
+  onError,
+}: {
+  usuario: Usuario;
+  onClose: () => void;
+  onEnviado: () => void;
+  // 409 USUARIO_INACTIVO / 403 / 404: se cierra y la página muestra el mensaje.
+  onError: (mensaje: string, inactivo: boolean) => void;
+}) {
+  const [mensaje, setMensaje] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const largo = mensaje.trim().length;
+  const valido = largo >= 1 && largo <= LIMITE_AVISO;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valido) return;
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await enviarAviso(usuario.id, mensaje);
+      onEnviado();
+    } catch (err) {
+      const texto = (err as Error).message || 'No se pudo enviar el aviso';
+      if (isApiError(err, 'USUARIO_INACTIVO') || (isApiError(err) && (err.status === 403 || err.status === 404))) {
+        onError(texto, isApiError(err, 'USUARIO_INACTIVO'));
+        return;
+      }
+      setError(texto);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <FormModal title={`Enviar aviso a ${nombreCompleto(usuario)}`} onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+            {error}
+          </div>
+        )}
+        <p className="text-sm text-gray-600">
+          Le llega como notificación en Mi Chamba. Para algo más largo o con adjuntos,{' '}
+          <a href={mailtoUsuario(usuario)} className="font-semibold text-teal-700 hover:underline">
+            escribile por mail
+          </a>
+          .
+        </p>
+        <div>
+          <label htmlFor="mensaje-aviso" className="block text-sm font-medium text-gray-700 mb-1">
+            Mensaje
+          </label>
+          <textarea
+            id="mensaje-aviso"
+            value={mensaje}
+            onChange={(e) => setMensaje(e.target.value)}
+            placeholder="Por ejemplo: tu pedido tenía un teléfono en la descripción y lo dimos de baja."
+            disabled={isSubmitting}
+            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[140px] text-sm"
+          />
+          <Contador valor={mensaje} max={LIMITE_AVISO} />
+        </div>
+        <div className="flex gap-3">
+          <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
+            Cancelar
+          </Button>
+          <Button type="submit" className="flex-1" isLoading={isSubmitting} disabled={!valido}>
+            Enviar aviso
+          </Button>
+        </div>
+      </form>
+    </FormModal>
+  );
+}
+
+// Acciones de una fila: ver actividad, aviso, mail y desactivar/reactivar.
+// Van debajo del nombre (en una columna propia la tabla se salía del ancho y
+// había que desplazarla de costado).
 function AccionesUsuario({
   usuario: u,
   protegido,
+  esPropia,
   disabled,
   onCambiarActivo,
+  onAviso,
 }: {
   usuario: Usuario;
   protegido: boolean;
+  esPropia: boolean;
   disabled: boolean;
   onCambiarActivo: (activo: boolean) => void;
+  onAviso: () => void;
 }) {
   const inactivo = u.activo === false;
+  // El backend responde 403 a un aviso para un admin o la propia cuenta, y 409 a un desactivado.
+  const motivoSinAviso = protegido
+    ? u.rol === 'ADMIN'
+      ? 'No se le envían avisos a un administrador'
+      : 'No podés enviarte un aviso'
+    : inactivo
+    ? 'La cuenta está desactivada y no puede ver avisos. Escribile por mail.'
+    : null;
   return (
     <>
       <Link
@@ -373,6 +509,34 @@ function AccionesUsuario({
         <Activity size={14} aria-hidden="true" />
         Ver actividad
       </Link>
+      {motivoSinAviso ? (
+        <span className="inline-flex cursor-not-allowed" title={motivoSinAviso}>
+          <button
+            disabled
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
+          >
+            <MessageSquare size={14} aria-hidden="true" />
+            Enviar aviso
+          </button>
+        </span>
+      ) : (
+        <button
+          onClick={onAviso}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+        >
+          <MessageSquare size={14} aria-hidden="true" />
+          Enviar aviso
+        </button>
+      )}
+      {!esPropia && (
+        <a
+          href={mailtoUsuario(u)}
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+        >
+          <Mail size={14} aria-hidden="true" />
+          Enviar mail
+        </a>
+      )}
       {protegido ? (
         // El title va en el wrapper: algunos navegadores no muestran tooltips de botones disabled
         <span

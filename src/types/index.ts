@@ -85,6 +85,9 @@ export interface ClienteResumen extends PersonaResumen {
   calificacion?: Reputacion;
 }
 
+// Quién canceló un pedido CANCELADO. null: no está cancelado o es de antes de la Tanda P.
+export type CanceladoPor = 'CLIENTE' | 'ADMIN';
+
 export interface Order {
   id: string;
   clienteId: string;
@@ -95,6 +98,11 @@ export interface Order {
   estado: OrderStatus;
   createdAt: string;
   updatedAt: string;
+  costoAproximado?: number | null;
+  canceladoPor?: CanceladoPor | null;
+  canceladoEn?: string | null;
+  // El ESPECIALISTA no lo recibe (la clave no viene). null: sin motivo.
+  motivoCancelacion?: string | null;
 }
 
 export interface ProposalVersionEntry {
@@ -125,6 +133,7 @@ export interface ProposalWithOrder extends Proposal {
     titulo: string;
     barrio: string;
     estado?: string;
+    canceladoPor?: CanceladoPor | null;
     cliente?: PersonaResumen;
   };
 }
@@ -161,11 +170,15 @@ export interface Chat {
   // Solo en GET /chats/:id. null: ninguna propuesta del especialista en el
   // pedido terminó (no se muestra nada).
   resena?: ResenaChat | null;
+  // Solo en GET /chats/:id: la misma regla con la que el backend frena
+  // send_message. Ausente: el front decide con el estado (respuesta vieja).
+  cerrado?: boolean;
   // El cliente del chat viene dentro del pedido.
   pedido?: {
     id: string;
     titulo: string;
     estado?: string;
+    canceladoPor?: CanceladoPor | null;
     cliente?: PersonaResumen;
   };
   especialista?: EspecialistaResumen;
@@ -186,15 +199,19 @@ export interface ResenaChat {
   yaCalifique: boolean;
 }
 
+// AVISO_ADMIN: mensaje de un administrador (hasta 1000 caracteres), sin pedido ni chat.
+// PEDIDO_DADO_DE_BAJA: con pedidoId. tipo sigue siendo string: uno nuevo no rompe la campana.
+export type TipoNotificacion = 'AVISO_ADMIN' | 'PEDIDO_DADO_DE_BAJA' | 'PEDIDO_CANCELADO' | (string & {});
+
 export interface Notificacion {
   id: string;
   usuarioId: string;
-  tipo: string;
+  tipo: TipoNotificacion;
   contenido: string;
   leido: boolean;
   createdAt: string;
-  pedidoId?: string;
-  chatId?: string;
+  pedidoId?: string | null;
+  chatId?: string | null;
 }
 
 export interface NotificationPage {

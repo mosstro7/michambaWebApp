@@ -465,7 +465,7 @@ function OrderCard({
                 statusColors[order.estado as OrderStatus],
               )}
             >
-              {order.estado}
+              {order.estado === OrderStatus.CANCELADO && order.canceladoPor === 'ADMIN' ? 'Dado de baja' : order.estado}
             </span>
             {yaPropuse && (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-teal-100 text-teal-800">

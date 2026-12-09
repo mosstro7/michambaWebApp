@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login, MOTIVO_LOGOUT_KEY } from '@/lib/api';
+import { isApiError, login, MOTIVO_LOGOUT_KEY } from '@/lib/api';
 
 function leerMotivoLogout(): string | null {
   try {
@@ -20,11 +20,14 @@ export function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [desactivada, setDesactivada] = useState(() => leerMotivoLogout() === 'CUENTA_DESACTIVADA');
+  // message del 403 CUENTA_DESACTIVADA al intentar entrar.
+  const [rechazoDesactivada, setRechazoDesactivada] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setRechazoDesactivada('');
     // El motivo se borra recién al intentar entrar, no al montar: al cerrar la
     // sesión el login se monta dos veces (la navegación de ProtectedRoute y
     // después la recarga de endSession) y el segundo montaje tiene que leerlo.
@@ -39,6 +42,12 @@ export function Login() {
       const { user } = await login(email, password);
       navigate(user.rol === Role.ADMIN ? '/admin' : '/');
     } catch (err: any) {
+      // 403 con la contraseña correcta: la cuenta está desactivada. Es un
+      // rechazo del login, no una sesión vencida: se muestra el message tal cual.
+      if (isApiError(err, 'CUENTA_DESACTIVADA')) {
+        setRechazoDesactivada(err.message);
+        return;
+      }
       setError(err.message || 'Email o contraseña incorrectos');
     } finally {
       setIsLoading(false);
@@ -71,8 +80,13 @@ export function Login() {
                 <p>Se cerró tu sesión. Si creés que es un error, comunicate con el equipo de Mi Chamba.</p>
               </div>
             )}
+            {rechazoDesactivada && (
+              <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 border border-amber-200">
+                {rechazoDesactivada}
+              </div>
+            )}
             {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
                 {error}
               </div>
             )}

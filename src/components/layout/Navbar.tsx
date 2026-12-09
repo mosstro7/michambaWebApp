@@ -19,6 +19,7 @@ const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean }[]> = 
   ],
   [Role.ADMIN]: [
     { to: '/admin', label: 'Usuarios', end: true },
+    { to: '/admin/pedidos', label: 'Pedidos' },
     { to: '/admin/actividad', label: 'Actividad' },
     { to: '/admin/reports', label: 'Reportes' },
     { to: '/profile', label: 'Perfil' },
@@ -49,7 +50,7 @@ export function Navbar() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  'hidden md:block px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                  'hidden md:block px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                   isActive
                     ? 'font-bold text-teal-700 bg-teal-50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
@@ -70,7 +71,8 @@ export function Navbar() {
               className="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition-colors"
             >
               <Avatar nombre={user?.nombre || ''} apellido={user?.apellido} src={user?.avatar} size="sm" />
-              <span className="hidden md:block font-medium text-sm">{user?.nombre}</span>
+              {/* Entre md y lg no entra junto a los 5 links del admin. */}
+            <span className="hidden lg:block font-medium text-sm">{user?.nombre}</span>
             </Link>
             <button
               onClick={logout}

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Ban,
+  Megaphone,
+  Pencil,
   CheckCircle,
   ClipboardList,
   Crown,
@@ -62,6 +65,9 @@ const ICONO_ACCION: Partial<Record<string, LucideIcon>> = {
   USUARIO_REACTIVADO: UserCheck,
   PLAN_CAMBIADO: Crown,
   PROPUESTA_ACEPTADA: CheckCircle,
+  PEDIDO_EDITADO: Pencil,
+  PEDIDO_DADO_DE_BAJA: Ban,
+  AVISO_ENVIADO: Megaphone,
 };
 
 function cargar(fuente: FuenteActividad, f: FiltrosAuditoria): Promise<PaginaAuditoria> {

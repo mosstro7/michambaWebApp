@@ -1,0 +1,356 @@
+import { useState } from 'react';
+import { Ban, ShieldAlert } from 'lucide-react';
+import {
+  cancelOrder,
+  editarPedido,
+  isApiError,
+  LIMITES_PEDIDO,
+  type EdicionPedido,
+  type OrderDetalle,
+} from '@/lib/api';
+import { BARRIOS } from '@/data/mockData';
+import { FormModal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { Contador } from '@/components/ui/Contador';
+import type { Order } from '@/types';
+import { cn, formatDateTime } from '@/utils';
+
+const LIMITE_MOTIVO_CANCELACION = 500;
+
+const inputClass =
+  'w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent text-sm';
+
+function ErrorBox({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+      {children}
+    </div>
+  );
+}
+
+// ─── Cancelar un pedido ABIERTO (cliente) ───────────────────────────────────
+// Motivo opcional. Las propuestas PENDIENTE quedan CANCELADA sin desenlace.
+// 409: ya no está abierto (lo aceptaron o lo cancelaron en otra pestaña).
+
+export function CancelarPedidoModal({
+  pedidoId,
+  pendientes,
+  publicarOtro = false,
+  onClose,
+  onCancelado,
+  onConflicto,
+}: {
+  pedidoId: string;
+  pendientes: number;
+  // Viene de "Cancelar y publicar otro": cambia el texto del botón.
+  publicarOtro?: boolean;
+  onClose: () => void;
+  onCancelado: () => void;
+  // El pedido cambió: la página lo relee y muestra el mensaje.
+  onConflicto: (mensaje: string) => void;
+}) {
+  const [motivo, setMotivo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const largo = motivo.trim().length;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (largo > LIMITE_MOTIVO_CANCELACION) return;
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await cancelOrder(pedidoId, motivo);
+      onCancelado();
+    } catch (err) {
+      const mensaje = (err as Error).message || 'No se pudo cancelar el pedido';
+      if (isApiError(err) && (err.status === 409 || err.status === 400)) {
+        onConflicto(mensaje);
+        return;
+      }
+      setError(mensaje);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <FormModal title="Cancelar pedido" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <div className="text-sm text-gray-600 space-y-2">
+          <p>El pedido deja de estar visible para los especialistas y no se puede reabrir.</p>
+          {pendientes > 0 && (
+            <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">
+              {pendientes === 1
+                ? 'La propuesta pendiente se va a cerrar'
+                : `Las ${pendientes} propuestas pendientes se van a cerrar`}{' '}
+              y le avisamos a cada especialista. No les consume cupo.
+            </p>
+          )}
+          {publicarOtro && <p>Después te llevamos a publicar el pedido nuevo.</p>}
+        </div>
+        <div>
+          <label htmlFor="motivo-cancelacion" className="block text-sm font-medium text-gray-700 mb-1">
+            Motivo <span className="font-normal text-gray-400">(opcional)</span>
+          </label>
+          <textarea
+            id="motivo-cancelacion"
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Por ejemplo: ya lo resolví"
+            disabled={isSubmitting}
+            className={cn(inputClass, 'min-h-[90px]')}
+          />
+          <Contador valor={motivo} max={LIMITE_MOTIVO_CANCELACION} />
+          {pendientes > 0 && (
+            <p className="text-xs text-gray-400">Los especialistas ven el motivo en el aviso.</p>
+          )}
+        </div>
+        <div className="flex gap-3">
+          <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
+            Volver
+          </Button>
+          <Button
+            type="submit"
+            variant="danger"
+            className="flex-1"
+            isLoading={isSubmitting}
+            disabled={largo > LIMITE_MOTIVO_CANCELACION}
+          >
+            {publicarOtro ? 'Cancelar y publicar otro' : 'Cancelar pedido'}
+          </Button>
+        </div>
+      </form>
+    </FormModal>
+  );
+}
+
+// ─── Editar un pedido ABIERTO sin propuestas pendientes (cliente) ───────────
+// Se mandan solo los campos que cambiaron. El rubro sigue por "Cambiar rubro".
+
+export function EditarPedidoModal({
+  pedido,
+  onClose,
+  onGuardado,
+  onConflicto,
+}: {
+  pedido: OrderDetalle;
+  onClose: () => void;
+  onGuardado: (actualizado: Order) => void;
+  // 409 PEDIDO_CON_PROPUESTAS o PEDIDO_NO_ABIERTO: la página relee el pedido.
+  onConflicto: (mensaje: string) => void;
+}) {
+  const [titulo, setTitulo] = useState(pedido.titulo);
+  const [descripcion, setDescripcion] = useState(pedido.descripcion);
+  const [barrio, setBarrio] = useState(pedido.barrio);
+  const [costo, setCosto] = useState(pedido.costoAproximado != null ? String(pedido.costoAproximado) : '');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  // El barrio actual puede no estar en la lista (pedidos viejos).
+  const barrios = BARRIOS.includes(pedido.barrio) ? BARRIOS : [pedido.barrio, ...BARRIOS];
+
+  const t = titulo.trim();
+  const d = descripcion.trim();
+  const costoNumero = costo.trim() === '' ? null : Number(costo);
+  const costoValido = costoNumero === null || (Number.isFinite(costoNumero) && costoNumero >= 0);
+  const invalido =
+    !t ||
+    !d ||
+    !barrio ||
+    t.length > LIMITES_PEDIDO.titulo ||
+    d.length > LIMITES_PEDIDO.descripcion ||
+    !costoValido;
+
+  const cambios: EdicionPedido = {};
+  if (t !== pedido.titulo) cambios.titulo = t;
+  if (d !== pedido.descripcion) cambios.descripcion = d;
+  if (barrio !== pedido.barrio) cambios.barrio = barrio;
+  if (costoValido && costoNumero !== (pedido.costoAproximado ?? null)) cambios.costoAproximado = costoNumero;
+  const sinCambios = Object.keys(cambios).length === 0;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (invalido || sinCambios) return;
+    setError('');
+    setIsSubmitting(true);
+    try {
+      const actualizado = await editarPedido(pedido.id, cambios);
+      onGuardado(actualizado);
+    } catch (err) {
+      const mensaje = (err as Error).message || 'No se pudieron guardar los cambios';
+      if (isApiError(err, 'PEDIDO_CON_PROPUESTAS') || isApiError(err, 'PEDIDO_NO_ABIERTO')) {
+        onConflicto(mensaje);
+        return;
+      }
+      setError(mensaje);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <FormModal title="Editar pedido" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <div>
+          <label htmlFor="editar-titulo" className="block text-sm font-medium text-gray-700 mb-1">
+            Título
+          </label>
+          <input
+            id="editar-titulo"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            disabled={isSubmitting}
+            className={inputClass}
+          />
+          <Contador valor={titulo} max={LIMITES_PEDIDO.titulo} />
+        </div>
+        <div>
+          <label htmlFor="editar-descripcion" className="block text-sm font-medium text-gray-700 mb-1">
+            Descripción
+          </label>
+          <textarea
+            id="editar-descripcion"
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            disabled={isSubmitting}
+            className={cn(inputClass, 'min-h-[120px]')}
+          />
+          <Contador valor={descripcion} max={LIMITES_PEDIDO.descripcion} />
+        </div>
+        <div>
+          <label htmlFor="editar-barrio" className="block text-sm font-medium text-gray-700 mb-1">
+            Barrio
+          </label>
+          <select
+            id="editar-barrio"
+            value={barrio}
+            onChange={(e) => setBarrio(e.target.value)}
+            disabled={isSubmitting}
+            className={cn(inputClass, 'bg-white')}
+          >
+            {barrios.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="editar-costo" className="block text-sm font-medium text-gray-700 mb-1">
+            Costo aproximado (ARS) <span className="font-normal text-gray-400">(opcional)</span>
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="editar-costo"
+              type="number"
+              min="0"
+              inputMode="numeric"
+              value={costo}
+              onChange={(e) => setCosto(e.target.value)}
+              onKeyDown={(e) => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
+              placeholder="Sin costo aproximado"
+              disabled={isSubmitting}
+              className={cn(inputClass, 'flex-1 min-w-0')}
+            />
+            {costo !== '' && (
+              <Button type="button" variant="outline" onClick={() => setCosto('')} disabled={isSubmitting}>
+                Borrar
+              </Button>
+            )}
+          </div>
+          {!costoValido && <p className="text-xs text-red-600 mt-1">Ingresá un número mayor o igual a 0.</p>}
+        </div>
+        {sinCambios && !invalido && <p className="text-xs text-gray-500">Todavía no cambiaste nada.</p>}
+        <div className="flex gap-3">
+          <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
+            Cerrar
+          </Button>
+          <Button type="submit" className="flex-1" isLoading={isSubmitting} disabled={invalido || sinCambios}>
+            Guardar cambios
+          </Button>
+        </div>
+      </form>
+    </FormModal>
+  );
+}
+
+// ─── Editar con propuestas pendientes: explica y ofrece cancelar ───────────
+
+export function EditarBloqueadoModal({
+  pendientes,
+  onClose,
+  onCancelarYPublicar,
+}: {
+  pendientes: number;
+  onClose: () => void;
+  onCancelarYPublicar: () => void;
+}) {
+  return (
+    <FormModal title="No se puede editar" onClose={onClose}>
+      <p className="text-sm text-gray-600">
+        {pendientes === 1 ? 'Este pedido ya tiene una propuesta pendiente' : `Este pedido ya tiene ${pendientes} propuestas pendientes`}
+        : los especialistas ofertaron sobre lo que publicaste, así que no se puede cambiar.
+      </p>
+      <p className="text-sm text-gray-600">
+        Si necesitás cambiar algo, podés cancelarlo y publicar uno nuevo. Las propuestas pendientes se cierran y no les
+        consume cupo a los especialistas.
+      </p>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+          Volver
+        </Button>
+        <Button type="button" variant="danger" className="flex-1" onClick={onCancelarYPublicar}>
+          Cancelar y publicar otro
+        </Button>
+      </div>
+    </FormModal>
+  );
+}
+
+// ─── Pedido CANCELADO: quién lo canceló y el motivo ─────────────────────────
+// El motivo solo llega al cliente dueño y al admin (el especialista no lo recibe).
+
+export function PedidoCanceladoAviso({
+  pedido,
+  vista,
+  className,
+}: {
+  pedido: Pick<Order, 'canceladoPor' | 'motivoCancelacion' | 'canceladoEn'>;
+  vista: 'cliente' | 'admin';
+  className?: string;
+}) {
+  const porAdmin = pedido.canceladoPor === 'ADMIN';
+  const titulo = porAdmin
+    ? 'Dado de baja por un administrador'
+    : pedido.canceladoPor === 'CLIENTE'
+    ? vista === 'cliente'
+      ? 'Lo cancelaste'
+      : 'Cancelado por el cliente'
+    : 'Pedido cancelado';
+  const Icono = porAdmin ? ShieldAlert : Ban;
+  return (
+    <div
+      role="status"
+      className={cn(
+        'rounded-2xl border p-4 flex items-start gap-3',
+        porAdmin ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-200',
+        className,
+      )}
+    >
+      <Icono size={18} className={cn('flex-shrink-0 mt-0.5', porAdmin ? 'text-amber-700' : 'text-gray-500')} aria-hidden="true" />
+      <div className="min-w-0 space-y-1">
+        <p className={cn('text-sm font-semibold', porAdmin ? 'text-amber-900' : 'text-gray-800')}>{titulo}</p>
+        {pedido.motivoCancelacion && (
+          <p className="text-sm text-gray-700 break-words">
+            <span className="text-gray-500">Motivo: </span>
+            {pedido.motivoCancelacion}
+          </p>
+        )}
+        {pedido.canceladoEn && <p className="text-xs text-gray-400">{formatDateTime(pedido.canceladoEn)}</p>}
+      </div>
+    </div>
+  );
+}

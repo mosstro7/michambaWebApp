@@ -31,6 +31,7 @@ import {
   Chat,
   Category,
   estaInactivo,
+  type CanceladoPor,
 } from '@/types';
 import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { Button } from '@/components/ui/Button';
@@ -51,10 +52,20 @@ import {
   Clock,
   ArrowRight,
   Shuffle,
+  Pencil,
+  Ban,
+  Wallet,
 } from 'lucide-react';
+import {
+  CancelarPedidoModal,
+  EditarBloqueadoModal,
+  EditarPedidoModal,
+  PedidoCanceladoAviso,
+} from '@/components/pedido/GestionPedido';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
-import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
+import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
 import { RatingStars } from '@/components/ui/Resenas';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 import { ActividadLista } from '@/components/admin/ActividadLista';
@@ -94,6 +105,13 @@ export function OrderDetail() {
   const [cambioRubroOpen, setCambioRubroOpen] = useState(false);
   const [cancelandoSolicitud, setCancelandoSolicitud] = useState(false);
   const [solicitudError, setSolicitudError] = useState('');
+  // CLIENTE dueño: editar y cancelar un pedido ABIERTO.
+  const [editarOpen, setEditarOpen] = useState(false);
+  const [editarBloqueadoOpen, setEditarBloqueadoOpen] = useState(false);
+  const [cancelarOpen, setCancelarOpen] = useState<{ publicarOtro: boolean } | null>(null);
+  // Mensaje del backend tras un 409 o confirmación de un cambio.
+  const [avisoPedido, setAvisoPedido] = useState('');
+  const [avisoOk, setAvisoOk] = useState(false);
 
   const setSolicitudPendiente = (s: Solicitud | null) =>
     setOrder((prev) => (prev ? { ...prev, solicitudPendiente: s } : prev));
@@ -335,7 +353,9 @@ export function OrderDetail() {
   const CategoryIcon = getCategoryIcon(categoryName);
   const isOwner = user?.id === order.clienteId;
   const propuestas = order.propuestas ?? [];
+  const pendientes = propuestas.filter((p) => p.estado === ProposalStatus.PENDIENTE).length;
   const miAbandonada = !!miPropuesta && esAbandonada(miPropuesta);
+  const miCerradaPorCancelacion = !!miPropuesta && esCerradaPorCancelacion(miPropuesta);
   // Sin propuestas, o con todas terminadas (con desenlace): puede proponer.
   const puedeProponerNueva = misPropuestas.every((p) => !!p.desenlace);
 
@@ -382,9 +402,15 @@ export function OrderDetail() {
             </div>
           </div>
         </div>
-        <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed">
+        <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed whitespace-pre-line break-words">
           {order.descripcion}
         </p>
+        {order.costoAproximado != null && (
+          <p className="mt-3 flex items-center gap-1.5 text-sm text-gray-600">
+            <Wallet size={14} className="text-gray-400" aria-hidden="true" />
+            Costo aproximado: <span className="font-semibold text-gray-900">{formatCurrency(order.costoAproximado)}</span>
+          </p>
+        )}
         {/* Calificación del cliente: nunca para el rol CLIENTE (el backend tampoco la manda). */}
         {isEspecialista && <ClienteReputacion cliente={order.cliente} className="mt-3" />}
         {clienteInactivo && (
@@ -420,17 +446,121 @@ export function OrderDetail() {
         </div>
       )}
 
-      {isOwner && order.estado === OrderStatus.ABIERTO && !order.solicitudPendiente && (
-        <div className="flex justify-end">
+      {avisoPedido && (
+        <div
+          role={avisoOk ? 'status' : 'alert'}
+          className={cn(
+            'rounded-lg px-4 py-3 text-sm border flex items-start justify-between gap-3',
+            avisoOk ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-amber-50 text-amber-900 border-amber-200',
+          )}
+        >
+          <span className="flex items-start gap-2">
+            {avisoOk && <CheckCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />}
+            {avisoPedido}
+          </span>
+          <button onClick={() => setAvisoPedido('')} className="opacity-70 hover:opacity-100 flex-shrink-0" aria-label="Cerrar aviso">
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* CLIENTE dueño o ADMIN: quién canceló el pedido y el motivo */}
+      {order.estado === OrderStatus.CANCELADO && (isOwner || user?.rol === Role.ADMIN) && (
+        <PedidoCanceladoAviso pedido={order} vista={isOwner ? 'cliente' : 'admin'} />
+      )}
+
+      {isOwner && order.estado === OrderStatus.ABIERTO && (
+        <div className="flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
-            leftIcon={<Shuffle size={14} />}
-            onClick={() => setCambioRubroOpen(true)}
+            leftIcon={<Pencil size={14} />}
+            onClick={() => {
+              setAvisoPedido('');
+              if (pendientes > 0) setEditarBloqueadoOpen(true);
+              else setEditarOpen(true);
+            }}
           >
-            Cambiar rubro
+            Editar pedido
+          </Button>
+          {!order.solicitudPendiente && (
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Shuffle size={14} />}
+              onClick={() => setCambioRubroOpen(true)}
+            >
+              Cambiar rubro
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Ban size={14} />}
+            className="border-red-200 text-red-600 hover:bg-red-50"
+            onClick={() => {
+              setAvisoPedido('');
+              setCancelarOpen({ publicarOtro: false });
+            }}
+          >
+            Cancelar pedido
           </Button>
         </div>
+      )}
+
+      {editarOpen && (
+        <EditarPedidoModal
+          pedido={order}
+          onClose={() => setEditarOpen(false)}
+          onGuardado={(actualizado) => {
+            setEditarOpen(false);
+            // La respuesta no trae propuestas ni solicitud: se conservan.
+            setOrder((prev) => (prev ? { ...prev, ...actualizado } : prev));
+            setAvisoOk(true);
+            setAvisoPedido('Guardamos los cambios del pedido.');
+          }}
+          onConflicto={(mensaje) => {
+            setEditarOpen(false);
+            setAvisoOk(false);
+            setAvisoPedido(mensaje);
+            recargarPedido();
+          }}
+        />
+      )}
+
+      {editarBloqueadoOpen && (
+        <EditarBloqueadoModal
+          pendientes={pendientes}
+          onClose={() => setEditarBloqueadoOpen(false)}
+          onCancelarYPublicar={() => {
+            setEditarBloqueadoOpen(false);
+            setCancelarOpen({ publicarOtro: true });
+          }}
+        />
+      )}
+
+      {cancelarOpen && id && (
+        <CancelarPedidoModal
+          pedidoId={id}
+          pendientes={pendientes}
+          publicarOtro={cancelarOpen.publicarOtro}
+          onClose={() => setCancelarOpen(null)}
+          onCancelado={() => {
+            const publicarOtro = cancelarOpen.publicarOtro;
+            setCancelarOpen(null);
+            if (publicarOtro) {
+              navigate('/new-order');
+              return;
+            }
+            recargarPedido();
+          }}
+          onConflicto={(mensaje) => {
+            setCancelarOpen(null);
+            setAvisoOk(false);
+            setAvisoPedido(mensaje);
+            recargarPedido();
+          }}
+        />
       )}
 
       {cambioRubroOpen && id && (
@@ -488,6 +618,7 @@ export function OrderDetail() {
                   key={proposal.id}
                   proposal={proposal}
                   orderEstado={order.estado}
+                  canceladoPor={order.canceladoPor}
                   canAccept={order.estado === OrderStatus.ABIERTO}
                   existingChat={chats.find((c) => c.especialistaId === proposal.especialistaId)}
                   onAccept={() => handleAcceptProposal(proposal.id)}
@@ -526,7 +657,9 @@ export function OrderDetail() {
           </div>
           <Card
             className={cn(
-              esCanceladaPorCliente(miPropuesta, order.estado)
+              miCerradaPorCancelacion
+                ? 'border-gray-200 bg-gray-50/60'
+                : esCanceladaPorCliente(miPropuesta, order.estado)
                 ? 'border-red-200'
                 : miPropuesta.estado === ProposalStatus.ACEPTADA
                 ? 'border-teal-400 bg-teal-50/40'
@@ -539,6 +672,9 @@ export function OrderDetail() {
                 : '',
             )}
           >
+            {miCerradaPorCancelacion && (
+              <AvisoCierrePorCancelacion canceladoPor={order.canceladoPor} className="mb-4" />
+            )}
             {esCanceladaPorCliente(miPropuesta, order.estado) && (
               <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
                 <p className="text-white font-bold uppercase tracking-wide text-xs">
@@ -593,7 +729,19 @@ export function OrderDetail() {
             )}
 
             <div className="mt-4">
-              {miAbandonada ? (
+              {miCerradaPorCancelacion ? (
+                // Sin trabajo no hay reseña. El chat queda cerrado, solo para releer.
+                miChat ? (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    leftIcon={<MessageCircle size={18} />}
+                    onClick={goToChat}
+                  >
+                    Ver conversación
+                  </Button>
+                ) : null
+              ) : miAbandonada ? (
                 // Sin Reactivar ni Editar. El chat sigue disponible para dejar la reseña.
                 <>
                   {miChat && (
@@ -692,7 +840,7 @@ export function OrderDetail() {
             <div className="space-y-2">
               <h4 className="text-sm font-semibold text-gray-500">Propuestas anteriores en este pedido</h4>
               {propuestasAnteriores.map((p) => {
-                const est = estadoVisible(p, 'especialista', order.estado);
+                const est = estadoVisible(p, 'especialista', order.estado, order.canceladoPor);
                 return (
                   <div
                     key={p.id}
@@ -1264,6 +1412,7 @@ function EditProposalModal({
 function ProposalCard({
   proposal,
   orderEstado,
+  canceladoPor,
   canAccept,
   existingChat,
   onAccept,
@@ -1272,6 +1421,7 @@ function ProposalCard({
 }: {
   proposal: Proposal;
   orderEstado?: OrderStatus;
+  canceladoPor?: CanceladoPor | null;
   canAccept: boolean;
   existingChat?: Chat;
   onAccept: () => Promise<void>;
@@ -1331,9 +1481,10 @@ function ProposalCard({
   const isRechazada = proposal.estado === ProposalStatus.RECHAZADA;
   const isRetirada = proposal.estado === ProposalStatus.RETIRADA;
   const isAbandonada = esAbandonada(proposal);
+  const isCerradaPorCancelacion = esCerradaPorCancelacion(proposal);
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
   const especialistaInactivo = estaInactivo(especialista);
-  const estado = estadoVisible(proposal, 'cliente', orderEstado);
+  const estado = estadoVisible(proposal, 'cliente', orderEstado, canceladoPor);
   const hasHistory = proposal.versionHistory && proposal.versionHistory.length > 0;
 
   const displayVersion = proposal.version ??
@@ -1355,7 +1506,7 @@ function ProposalCard({
           ? 'opacity-50'
           : isAbandonada
           ? 'border-amber-200 bg-amber-50/30'
-          : isRetirada
+          : isRetirada || isCerradaPorCancelacion
           ? 'opacity-60 border-gray-200'
           : 'hover:border-teal-400',
       )}
@@ -1496,17 +1647,20 @@ function ProposalCard({
                 </Button>
               </>
             )}
-            <Button
-              variant={isAceptada ? 'primary' : 'outline'}
-              size="sm"
-              className="flex-1 rounded-lg"
-              leftIcon={<MessageCircle size={16} />}
-              isLoading={isStartingChat}
-              disabled={isStartingChat}
-              onClick={handleChat}
-            >
-              {existingChat ? 'Abrir chat' : 'Iniciar chat'}
-            </Button>
+            {/* Cerrada por la cancelación: no se abre un chat nuevo (nacería cerrado); el que ya existía se puede releer. */}
+            {(!isCerradaPorCancelacion || existingChat) && (
+              <Button
+                variant={isAceptada ? 'primary' : 'outline'}
+                size="sm"
+                className="flex-1 rounded-lg"
+                leftIcon={<MessageCircle size={16} />}
+                isLoading={isStartingChat}
+                disabled={isStartingChat}
+                onClick={handleChat}
+              >
+                {isCerradaPorCancelacion ? 'Ver conversación' : existingChat ? 'Abrir chat' : 'Iniciar chat'}
+              </Button>
+            )}
           </div>
         </>
       )}
