@@ -1481,6 +1481,7 @@ function ProposalCard({
   const isRechazada = proposal.estado === ProposalStatus.RECHAZADA;
   const isRetirada = proposal.estado === ProposalStatus.RETIRADA;
   const isAbandonada = esAbandonada(proposal);
+  const isCerradaPorCancelacion = esCerradaPorCancelacion(proposal);
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
   const especialistaInactivo = estaInactivo(especialista);
   const estado = estadoVisible(proposal, 'cliente', orderEstado, canceladoPor);
@@ -1505,7 +1506,7 @@ function ProposalCard({
           ? 'opacity-50'
           : isAbandonada
           ? 'border-amber-200 bg-amber-50/30'
-          : isRetirada
+          : isRetirada || isCerradaPorCancelacion
           ? 'opacity-60 border-gray-200'
           : 'hover:border-teal-400',
       )}
@@ -1646,17 +1647,20 @@ function ProposalCard({
                 </Button>
               </>
             )}
-            <Button
-              variant={isAceptada ? 'primary' : 'outline'}
-              size="sm"
-              className="flex-1 rounded-lg"
-              leftIcon={<MessageCircle size={16} />}
-              isLoading={isStartingChat}
-              disabled={isStartingChat}
-              onClick={handleChat}
-            >
-              {existingChat ? 'Abrir chat' : 'Iniciar chat'}
-            </Button>
+            {/* Cerrada por la cancelación: no se abre un chat nuevo (nacería cerrado); el que ya existía se puede releer. */}
+            {(!isCerradaPorCancelacion || existingChat) && (
+              <Button
+                variant={isAceptada ? 'primary' : 'outline'}
+                size="sm"
+                className="flex-1 rounded-lg"
+                leftIcon={<MessageCircle size={16} />}
+                isLoading={isStartingChat}
+                disabled={isStartingChat}
+                onClick={handleChat}
+              >
+                {isCerradaPorCancelacion ? 'Ver conversación' : existingChat ? 'Abrir chat' : 'Iniciar chat'}
+              </Button>
+            )}
           </div>
         </>
       )}
