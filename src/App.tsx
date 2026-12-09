@@ -14,6 +14,7 @@ import { OrderDetail } from './pages/OrderDetail';
 import { Profile } from './pages/Profile';
 import { Admin } from './pages/Admin';
 import { AdminReports } from './pages/AdminReports';
+import { AdminPedidos } from './pages/AdminPedidos';
 import { AdminActividad, AdminActividadUsuario } from './pages/AdminActividad';
 import { EspecialistaProfile } from './pages/EspecialistaProfile';
 import { ContactArea } from './pages/ContactArea';
@@ -46,6 +47,12 @@ export default function App() {
           <Route path="/admin/reports" element={
             <ProtectedRoute role={Role.ADMIN}>
               <AdminReports />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/pedidos" element={
+            <ProtectedRoute role={Role.ADMIN}>
+              <AdminPedidos />
             </ProtectedRoute>
           } />
 
