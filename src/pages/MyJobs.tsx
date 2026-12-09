@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getMyProposals, getChats } from '@/lib/api';
 import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
-import { esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
+import { esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
@@ -213,10 +214,16 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
   const pedido = proposal.pedido;
   const navigate = useNavigate();
   const isPedidoCancelado = esCanceladaPorCliente(proposal, pedido?.estado);
-  const estado = estadoVisible(proposal, 'especialista', pedido?.estado);
+  const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
+  const estado = estadoVisible(proposal, 'especialista', pedido?.estado, pedido?.canceladoPor);
 
   return (
-    <Card className={cn('transition-colors', isPedidoCancelado ? 'border-red-200' : 'hover:border-gray-300')}>
+    <Card
+      className={cn(
+        'transition-colors',
+        isPedidoCancelado ? 'border-red-200' : cerradaPorCancelacion ? 'border-gray-200 bg-gray-50/60' : 'hover:border-gray-300',
+      )}
+    >
       {isPedidoCancelado && (
         <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
           <p className="text-white font-bold uppercase tracking-wide text-xs">
@@ -224,6 +231,7 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
           </p>
         </div>
       )}
+      {cerradaPorCancelacion && <AvisoCierrePorCancelacion canceladoPor={pedido?.canceladoPor} className="mb-4" />}
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

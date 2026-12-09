@@ -31,6 +31,7 @@ import {
   Chat,
   Category,
   estaInactivo,
+  type CanceladoPor,
 } from '@/types';
 import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { Button } from '@/components/ui/Button';
@@ -54,7 +55,8 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
-import { esAbandonada, esCanceladaPorCliente, estadoVisible } from '@/lib/propuestas';
+import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
 import { RatingStars } from '@/components/ui/Resenas';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 import { ActividadLista } from '@/components/admin/ActividadLista';
@@ -336,6 +338,7 @@ export function OrderDetail() {
   const isOwner = user?.id === order.clienteId;
   const propuestas = order.propuestas ?? [];
   const miAbandonada = !!miPropuesta && esAbandonada(miPropuesta);
+  const miCerradaPorCancelacion = !!miPropuesta && esCerradaPorCancelacion(miPropuesta);
   // Sin propuestas, o con todas terminadas (con desenlace): puede proponer.
   const puedeProponerNueva = misPropuestas.every((p) => !!p.desenlace);
 
@@ -488,6 +491,7 @@ export function OrderDetail() {
                   key={proposal.id}
                   proposal={proposal}
                   orderEstado={order.estado}
+                  canceladoPor={order.canceladoPor}
                   canAccept={order.estado === OrderStatus.ABIERTO}
                   existingChat={chats.find((c) => c.especialistaId === proposal.especialistaId)}
                   onAccept={() => handleAcceptProposal(proposal.id)}
@@ -526,7 +530,9 @@ export function OrderDetail() {
           </div>
           <Card
             className={cn(
-              esCanceladaPorCliente(miPropuesta, order.estado)
+              miCerradaPorCancelacion
+                ? 'border-gray-200 bg-gray-50/60'
+                : esCanceladaPorCliente(miPropuesta, order.estado)
                 ? 'border-red-200'
                 : miPropuesta.estado === ProposalStatus.ACEPTADA
                 ? 'border-teal-400 bg-teal-50/40'
@@ -539,6 +545,9 @@ export function OrderDetail() {
                 : '',
             )}
           >
+            {miCerradaPorCancelacion && (
+              <AvisoCierrePorCancelacion canceladoPor={order.canceladoPor} className="mb-4" />
+            )}
             {esCanceladaPorCliente(miPropuesta, order.estado) && (
               <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
                 <p className="text-white font-bold uppercase tracking-wide text-xs">
@@ -593,7 +602,19 @@ export function OrderDetail() {
             )}
 
             <div className="mt-4">
-              {miAbandonada ? (
+              {miCerradaPorCancelacion ? (
+                // Sin trabajo no hay reseña. El chat queda cerrado, solo para releer.
+                miChat ? (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    leftIcon={<MessageCircle size={18} />}
+                    onClick={goToChat}
+                  >
+                    Ver conversación
+                  </Button>
+                ) : null
+              ) : miAbandonada ? (
                 // Sin Reactivar ni Editar. El chat sigue disponible para dejar la reseña.
                 <>
                   {miChat && (
@@ -692,7 +713,7 @@ export function OrderDetail() {
             <div className="space-y-2">
               <h4 className="text-sm font-semibold text-gray-500">Propuestas anteriores en este pedido</h4>
               {propuestasAnteriores.map((p) => {
-                const est = estadoVisible(p, 'especialista', order.estado);
+                const est = estadoVisible(p, 'especialista', order.estado, order.canceladoPor);
                 return (
                   <div
                     key={p.id}
@@ -1264,6 +1285,7 @@ function EditProposalModal({
 function ProposalCard({
   proposal,
   orderEstado,
+  canceladoPor,
   canAccept,
   existingChat,
   onAccept,
@@ -1272,6 +1294,7 @@ function ProposalCard({
 }: {
   proposal: Proposal;
   orderEstado?: OrderStatus;
+  canceladoPor?: CanceladoPor | null;
   canAccept: boolean;
   existingChat?: Chat;
   onAccept: () => Promise<void>;
@@ -1333,7 +1356,7 @@ function ProposalCard({
   const isAbandonada = esAbandonada(proposal);
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
   const especialistaInactivo = estaInactivo(especialista);
-  const estado = estadoVisible(proposal, 'cliente', orderEstado);
+  const estado = estadoVisible(proposal, 'cliente', orderEstado, canceladoPor);
   const hasHistory = proposal.versionHistory && proposal.versionHistory.length > 0;
 
   const displayVersion = proposal.version ??
