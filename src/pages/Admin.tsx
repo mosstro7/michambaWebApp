@@ -276,7 +276,6 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Rol</th>
                   <th className="px-4 py-3 text-left font-semibold">Plan</th>
                   <th className="px-4 py-3 text-left font-semibold">Registro</th>
-                  <th className="hidden md:table-cell px-4 py-3 text-right font-semibold">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -307,7 +306,9 @@ export function Admin() {
                             Desactivado
                           </span>
                         )}
-                        <div className="md:hidden flex flex-wrap gap-1 -ml-2 whitespace-nowrap">{acciones}</div>
+                        {/* Debajo del nombre en todos los tamaños: con cuatro acciones, una columna
+                            propia hacía que la tabla se saliera del ancho también en desktop. */}
+                        <div className="flex flex-wrap gap-x-1 -ml-2 whitespace-nowrap">{acciones}</div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-gray-500">{u.email}</td>
@@ -368,11 +369,6 @@ export function Admin() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
-                    <td className="hidden md:table-cell px-4 py-3">
-                      <div className="flex items-center justify-end gap-1 whitespace-nowrap">
-                        {acciones}
-                      </div>
-                    </td>
                   </tr>
                   );
                 })}
@@ -476,9 +472,9 @@ function AvisoModal({
   );
 }
 
-// "Ver actividad" y "Desactivar"/"Reactivar" de una fila. En desktop van en la
-// última columna; en mobile, debajo del nombre (si no, quedan fuera de la
-// pantalla y hay que desplazar la tabla de costado).
+// Acciones de una fila: ver actividad, aviso, mail y desactivar/reactivar.
+// Van debajo del nombre (en una columna propia la tabla se salía del ancho y
+// había que desplazarla de costado).
 function AccionesUsuario({
   usuario: u,
   protegido,

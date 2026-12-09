@@ -50,7 +50,7 @@ export function Navbar() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  'hidden md:block px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                  'hidden md:block px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                   isActive
                     ? 'font-bold text-teal-700 bg-teal-50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
