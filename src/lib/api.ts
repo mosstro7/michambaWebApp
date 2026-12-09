@@ -12,6 +12,9 @@ import type {
   PersonaResumen,
   ClienteResumen,
   DesenlaceTrabajo,
+  CanceladoPor,
+  Notificacion,
+  OrderStatus,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -235,6 +238,8 @@ export async function createOrder(
 export interface UsuarioAdmin {
   id: string;
   nombre: string;
+  // Opcional por tolerancia con respuestas viejas.
+  apellido?: string;
   email: string;
   rol: string;
   createdAt: string;
@@ -257,6 +262,75 @@ export async function setUsuarioActivo(id: string, activo: boolean) {
   );
 }
 
+// 201 con la notificación creada (tipo AVISO_ADMIN). mensaje de 1 a 1000.
+// 403 si es un ADMIN o la propia cuenta; 409 code USUARIO_INACTIVO si está desactivado.
+export const LIMITE_AVISO = 1000;
+
+export async function enviarAviso(usuarioId: string, mensaje: string) {
+  return apiFetch<Notificacion>(`/admin/usuarios/${usuarioId}/aviso`, {
+    method: 'POST',
+    body: JSON.stringify({ mensaje: mensaje.trim() }),
+  });
+}
+
+// ── Pedidos (solo ADMIN) ──
+// Orden: más nuevo primero; nextCursor null en la última página. Incluye los
+// pedidos de clientes desactivados. El detalle sigue en GET /orders/:id.
+
+export interface PedidoAdmin {
+  id: string;
+  titulo: string;
+  barrio: string;
+  estado: OrderStatus;
+  costoAproximado: number | null;
+  createdAt: string;
+  updatedAt: string;
+  canceladoPor: CanceladoPor | null;
+  motivoCancelacion: string | null;
+  canceladoEn: string | null;
+  categoria: Category;
+  cliente: { id: string; nombre: string; apellido: string; email: string; activo: boolean };
+  propuestas: { total: number; pendientes: number };
+}
+
+export interface FiltrosPedidosAdmin {
+  estados?: OrderStatus[];
+  categoriaId?: string;
+  // Título y descripción, nombre, apellido y email del cliente. Hasta 100.
+  q?: string;
+  clienteActivo?: boolean;
+  limit?: number;
+  cursor?: string;
+}
+
+export async function getAdminPedidos(f: FiltrosPedidosAdmin = {}) {
+  const params = new URLSearchParams({ limit: String(f.limit ?? 20) });
+  if (f.estados?.length) params.set('estado', f.estados.join(','));
+  if (f.categoriaId) params.set('categoriaId', f.categoriaId);
+  if (f.q?.trim()) params.set('q', f.q.trim().slice(0, 100));
+  if (f.clienteActivo !== undefined) params.set('clienteActivo', String(f.clienteActivo));
+  if (f.cursor) params.set('cursor', f.cursor);
+  return apiFetch<{ items: PedidoAdmin[]; nextCursor: string | null }>(`/admin/pedidos?${params}`);
+}
+
+export const LIMITES_BAJA = { min: 10, max: 500 } as const;
+
+// Solo pedidos ABIERTO. motivo de 10 a 500: lo ven el cliente y el admin; los
+// especialistas no. 409 code PEDIDO_NO_ABIERTO.
+export async function darDeBajaPedido(pedidoId: string, motivo: string) {
+  return apiFetch<{
+    id: string;
+    estado: OrderStatus;
+    canceladoPor: CanceladoPor;
+    motivoCancelacion: string;
+    canceladoEn: string;
+    propuestasCanceladas: number;
+  }>(`/admin/pedidos/${pedidoId}/baja`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo: motivo.trim() }),
+  });
+}
+
 // ── Auditoría (solo ADMIN) ──
 // Orden: más nuevo primero. Para la página siguiente se pasa el nextCursor
 // (null en la última). El backend no arma frases: ver src/lib/auditoria.ts.
@@ -267,7 +341,9 @@ export const ACCIONES_AUDITORIA = [
   'LOGIN_FALLIDO',
   'OFICIOS_CARGADOS',
   'PEDIDO_CREADO',
+  'PEDIDO_EDITADO',
   'PEDIDO_CANCELADO',
+  'PEDIDO_DADO_DE_BAJA',
   'PEDIDO_FINALIZADO',
   'TRABAJO_ABANDONADO',
   'PROPUESTA_ENVIADA',
@@ -290,6 +366,7 @@ export const ACCIONES_AUDITORIA = [
   'PLAN_CAMBIADO',
   'USUARIO_DESACTIVADO',
   'USUARIO_REACTIVADO',
+  'AVISO_ENVIADO',
 ] as const;
 
 export type AccionAuditoria = (typeof ACCIONES_AUDITORIA)[number];
@@ -326,6 +403,8 @@ export interface ItemAuditoria {
     solicitanteId?: UsuarioAuditoria;
     reportadoId?: UsuarioAuditoria;
     especialistasRechazados?: UsuarioAuditoria[];
+    // PEDIDO_CANCELADO de un ABIERTO y PEDIDO_DADO_DE_BAJA.
+    especialistasAfectados?: UsuarioAuditoria[];
   } | null;
   metadata: Record<string, unknown> | null;
 }
@@ -460,10 +539,35 @@ export async function getMyProposals() {
   return apiFetch<ProposalWithOrder[]>('/proposals/mine');
 }
 
-export async function cancelOrder(orderId: string, motivo: string) {
-  return apiFetch<Order>(`/orders/${orderId}/cancel`, {
+// ABIERTO: el CLIENTE dueño puede cancelar sin motivo (hasta 500); sus propuestas
+// PENDIENTE quedan CANCELADA sin desenlace. EN_PROGRESO: motivo obligatorio (400 sin él).
+// 409 "El pedido ya no está abierto" si lo aceptaron o cancelaron en el medio.
+export async function cancelOrder(orderId: string, motivo?: string) {
+  const texto = motivo?.trim();
+  return apiFetch<{ estado: string }>(`/orders/${orderId}/cancel`, {
     method: 'PATCH',
-    body: JSON.stringify({ motivo }),
+    body: JSON.stringify(texto ? { motivo: texto } : {}),
+  });
+}
+
+// Límites del backend (se recortan y no pueden quedar vacíos).
+export const LIMITES_PEDIDO = { titulo: 120, descripcion: 2000, barrio: 60 } as const;
+
+export interface EdicionPedido {
+  titulo?: string;
+  descripcion?: string;
+  barrio?: string;
+  // null: lo borra.
+  costoAproximado?: number | null;
+}
+
+// Solo el CLIENTE dueño, con el pedido ABIERTO y sin propuestas PENDIENTE.
+// 409 code PEDIDO_CON_PROPUESTAS (data.pendientes) o PEDIDO_NO_ABIERTO; 400 sin cambios.
+// El rubro no va acá: sigue por solicitud.
+export async function editarPedido(orderId: string, cambios: EdicionPedido) {
+  return apiFetch<Order & { categoria?: Category }>(`/orders/${orderId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(cambios),
   });
 }
 
