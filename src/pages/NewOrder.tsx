@@ -11,6 +11,7 @@ import {
 } from '@/components/pedido/FotosPedido';
 import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
+import { tiposDeTrabajo, type TipoTrabajo } from '@/data/tiposTrabajo';
 import { Button } from '@/components/ui/Button';
 import { ChevronLeft, Check } from 'lucide-react';
 
@@ -40,6 +41,34 @@ export function NewOrder() {
   useEffect(() => {
     if (catsError) setError(catsError);
   }, [catsError]);
+
+  // Trabajos comunes del rubro: el chip completa el título y deja una guía en
+  // la descripción. La guía solo reemplaza una descripción vacía o otra guía.
+  const categoriaNombre = categories.find((c) => c.id === categoriaId)?.nombre;
+  const tipos = tiposDeTrabajo(categoriaNombre);
+  const [tipoElegido, setTipoElegido] = useState<string | null>(null);
+  const [guiaAplicada, setGuiaAplicada] = useState('');
+
+  const elegirTipo = (t: TipoTrabajo) => {
+    setTitulo(t.titulo);
+    setTipoElegido(t.titulo);
+    if (!descripcion.trim() || descripcion === guiaAplicada) {
+      setDescripcion(t.guia);
+      setGuiaAplicada(t.guia);
+    }
+  };
+
+  // Al cambiar de rubro se borra lo que puso un chip y el cliente no tocó.
+  const elegirCategoria = (id: string) => {
+    if (id !== categoriaId) {
+      if (tipoElegido && titulo === tipoElegido) setTitulo('');
+      if (guiaAplicada && descripcion === guiaAplicada) setDescripcion('');
+      setTipoElegido(null);
+      setGuiaAplicada('');
+    }
+    setCategoriaId(id);
+    setStep(2);
+  };
 
   const elegirFotos = async (archivos: File[]) => {
     setFotosError('');
@@ -160,10 +189,7 @@ export function NewOrder() {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => {
-                      setCategoriaId(cat.id);
-                      setStep(2);
-                    }}
+                    onClick={() => elegirCategoria(cat.id)}
                     className={`flex items-center justify-center p-4 rounded-2xl border-2 transition-all ${
                       categoriaId === cat.id
                         ? 'border-teal-700 bg-teal-50 text-teal-700'
@@ -189,6 +215,37 @@ export function NewOrder() {
             )}
 
             <div className="space-y-4 text-left">
+              {tipos.length > 0 && (
+                <div className="space-y-2" data-testid="tipos-trabajo">
+                  <p className="text-sm font-medium text-gray-700">
+                    Trabajos comunes en {categoriaNombre}
+                    <span className="font-normal text-gray-400"> (opcional)</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={`Trabajos comunes en ${categoriaNombre}`}>
+                    {tipos.map((t) => {
+                      const activo = tipoElegido === t.titulo && titulo === t.titulo;
+                      return (
+                        <button
+                          key={t.titulo}
+                          type="button"
+                          aria-pressed={activo}
+                          onClick={() => elegirTipo(t)}
+                          disabled={isSubmitting || !!creado}
+                          className={`px-3 py-1.5 rounded-full border text-sm transition-colors text-left ${
+                            activo
+                              ? 'bg-teal-700 border-teal-700 text-white'
+                              : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700'
+                          }`}
+                        >
+                          {t.titulo}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-gray-500">Completa el título y te deja preguntas guía en la descripción. Podés cambiar todo.</p>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Título del pedido
