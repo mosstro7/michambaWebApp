@@ -16,7 +16,16 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
   {
     id: 'pedidos',
     label: 'Pedidos',
-    acciones: ['PEDIDO_CREADO', 'PEDIDO_EDITADO', 'PEDIDO_CANCELADO', 'PEDIDO_DADO_DE_BAJA', 'PEDIDO_FINALIZADO'],
+    acciones: [
+      'PEDIDO_CREADO',
+      'PEDIDO_EDITADO',
+      'PEDIDO_CANCELADO',
+      'PEDIDO_DADO_DE_BAJA',
+      'PEDIDO_FINALIZADO',
+      'FOTO_SUBIDA',
+      'FOTO_BORRADA',
+      'FOTO_MODERADA',
+    ],
   },
   {
     id: 'propuestas',
@@ -70,6 +79,7 @@ export const ACCIONES_ALERTA = new Set<string>([
   'REPORTE_CREADO',
   'TRABAJO_ABANDONADO',
   'PEDIDO_DADO_DE_BAJA',
+  'FOTO_MODERADA',
 ]);
 
 // ── Frase ──
@@ -250,6 +260,22 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         pedido,
         ...(u.especialistaId ? [' con ', persona(u.especialistaId)] : []),
       ];
+    case 'FOTO_SUBIDA':
+    case 'FOTO_BORRADA': {
+      const formato = str(m.formato);
+      const bytes = num(m.bytes);
+      const detalle = [formato?.toUpperCase(), bytes !== null ? `${Math.max(1, Math.round(bytes / 1024))} KB` : null]
+        .filter(Boolean)
+        .join(', ');
+      return [
+        actor,
+        item.accion === 'FOTO_SUBIDA' ? ' subió una foto a ' : ' borró una foto de ',
+        pedido,
+        detalle ? ` (${detalle})` : '',
+      ];
+    }
+    case 'FOTO_MODERADA':
+      return [actor, ' quitó una foto de ', pedido, ...(u.clienteId ? [' de ', persona(u.clienteId)] : [])];
     case 'TRABAJO_ABANDONADO': {
       const reabierto = str(deA(m.pedido)?.a) === 'ABIERTO';
       return [

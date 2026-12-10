@@ -15,6 +15,7 @@ import type {
   CanceladoPor,
   Notificacion,
   OrderStatus,
+  FotoPedido,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -232,6 +233,9 @@ export interface PedidoFeed extends Order {
   // Queda en true aunque todas sus propuestas en el pedido hayan terminado
   // (p. ej. se retiró después de aceptado): no sirve para bloquear una nueva.
   yaPropuse: boolean;
+  // Miniatura de la primera foto, o null. Opcional por tolerancia.
+  fotoPortada?: string | null;
+  cantidadFotos?: number;
 }
 
 export interface FeedResponse {
@@ -319,6 +323,8 @@ export interface PedidoAdmin {
   categoria: Category;
   cliente: { id: string; nombre: string; apellido: string; email: string; activo: boolean };
   propuestas: { total: number; pendientes: number };
+  // Fotos visibles. Opcional por tolerancia.
+  cantidadFotos?: number;
 }
 
 export interface FiltrosPedidosAdmin {
@@ -373,6 +379,9 @@ export const ACCIONES_AUDITORIA = [
   'PEDIDO_CANCELADO',
   'PEDIDO_DADO_DE_BAJA',
   'PEDIDO_FINALIZADO',
+  'FOTO_SUBIDA',
+  'FOTO_BORRADA',
+  'FOTO_MODERADA',
   'TRABAJO_ABANDONADO',
   'PROPUESTA_ENVIADA',
   'PROPUESTA_EDITADA',
@@ -401,7 +410,7 @@ export const ACCIONES_AUDITORIA = [
 
 export type AccionAuditoria = (typeof ACCIONES_AUDITORIA)[number];
 
-export type EntidadAuditoria = 'USUARIO' | 'PEDIDO' | 'PROPUESTA' | 'CALIFICACION' | 'SOLICITUD' | 'ADJUNTO' | 'REPORTE';
+export type EntidadAuditoria = 'USUARIO' | 'PEDIDO' | 'PROPUESTA' | 'CALIFICACION' | 'SOLICITUD' | 'ADJUNTO' | 'REPORTE' | 'FOTO';
 
 // Usuario inexistente: nombre, apellido, rol y activo en null y eliminado true
 // (en actor, el rol sale del snapshot del momento de la acción).
@@ -600,6 +609,35 @@ export async function editarPedido(orderId: string, cambios: EdicionPedido) {
     method: 'PATCH',
     body: JSON.stringify(cambios),
   });
+}
+
+// ── Fotos de un pedido ──
+// Solo el CLIENTE dueño, con el pedido ABIERTO y sin propuestas PENDIENTE (la
+// misma regla que editar). Una por request y en serie. 409 code FOTOS_LIMITE,
+// PEDIDO_CON_PROPUESTAS o PEDIDO_NO_ABIERTO; 413 si pasa los 5 MB.
+
+export const LIMITE_FOTOS_PEDIDO = 5;
+
+export async function subirFotoPedido(pedidoId: string, archivo: Blob, nombre: string) {
+  const form = new FormData();
+  form.append('archivo', archivo, nombre);
+  return apiFetch<FotoPedido>(`/orders/${pedidoId}/fotos`, { method: 'POST', body: form });
+}
+
+// 503 si Cloudinary falla: la foto queda.
+export async function borrarFotoPedido(pedidoId: string, fotoId: string) {
+  return apiFetch<{ id: string; eliminada: boolean }>(`/orders/${pedidoId}/fotos/${fotoId}`, { method: 'DELETE' });
+}
+
+export const LIMITE_MOTIVO_FOTO = 500;
+
+// Solo ADMIN, en cualquier estado del pedido. Borra el archivo y le avisa al
+// cliente con el motivo (FOTO_QUITADA). 409 code FOTO_YA_QUITADA.
+export async function quitarFotoAdmin(fotoId: string, motivo: string) {
+  return apiFetch<{ id: string; pedidoId: string; estado: string; motivoModeracion: string; moderadaEn: string }>(
+    `/admin/fotos/${fotoId}`,
+    { method: 'PATCH', body: JSON.stringify({ motivo: motivo.trim() }) },
+  );
 }
 
 export interface ReportUser {

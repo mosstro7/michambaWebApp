@@ -21,6 +21,7 @@ import { FormModal } from '@/components/ui/Modal';
 import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
 import { useCupo } from '@/hooks/useCupo';
 import { PedirPremium } from '@/components/ui/PedirPremium';
+import { GaleriaFotos } from '@/components/pedido/FotosPedido';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useAuthStore } from '@/store/authStore';
 import {
@@ -411,6 +412,28 @@ export function OrderDetail() {
             <Wallet size={14} className="text-gray-400" aria-hidden="true" />
             Costo aproximado: <span className="font-semibold text-gray-900">{formatCurrency(order.costoAproximado)}</span>
           </p>
+        )}
+        {id && (
+          <div className="mt-4">
+            <GaleriaFotos
+              pedidoId={id}
+              fotos={order.fotos ?? []}
+              // Misma regla que editar el pedido: dueño, ABIERTO y sin propuestas pendientes.
+              editable={isOwner && order.estado === OrderStatus.ABIERTO && pendientes === 0}
+              motivoNoEditable={
+                isOwner && order.estado === OrderStatus.ABIERTO && pendientes > 0
+                  ? 'Con propuestas pendientes no se pueden cambiar las fotos.'
+                  : null
+              }
+              esAdmin={user?.rol === Role.ADMIN}
+              onFotosChange={(fotos) => setOrder((prev) => (prev ? { ...prev, fotos } : prev))}
+              onConflicto={(mensaje) => {
+                setAvisoOk(false);
+                setAvisoPedido(mensaje);
+                recargarPedido();
+              }}
+            />
+          </div>
         )}
         {/* Calificación del cliente: nunca para el rol CLIENTE (el backend tampoco la manda). */}
         {isEspecialista && <ClienteReputacion cliente={order.cliente} className="mt-3" />}

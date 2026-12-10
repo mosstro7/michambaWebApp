@@ -12,6 +12,7 @@ import {
   FileCheck,
   FileText,
   Flag,
+  Image as ImageIcon,
   Inbox,
   LogIn,
   ShieldAlert,
@@ -70,6 +71,9 @@ const ICONO_ACCION: Partial<Record<string, LucideIcon>> = {
   PEDIDO_EDITADO: Pencil,
   PEDIDO_DADO_DE_BAJA: Ban,
   AVISO_ENVIADO: Megaphone,
+  FOTO_SUBIDA: ImageIcon,
+  FOTO_BORRADA: ImageIcon,
+  FOTO_MODERADA: ShieldAlert,
   RESENA_OCULTADA: EyeOff,
   RESENA_MOSTRADA: Eye,
 };

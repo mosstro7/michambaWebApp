@@ -29,7 +29,7 @@ function esLarga(n: Notificacion) {
 
 // Rutas de App.tsx: /chats/:id, /order/:id, /profile y /admin.
 // AVISO_ADMIN no tiene destino: se lee completo en el panel (se despliega).
-// PEDIDO_DADO_DE_BAJA trae pedidoId y va al pedido. Un tipo desconocido sin
+// PEDIDO_DADO_DE_BAJA, FOTO_QUITADA y RESENA_OCULTADA traen pedidoId y van al pedido. Un tipo desconocido sin
 // pedido ni chat queda sin destino, igual que el aviso.
 // Las solicitudes de cambio de rubro traen pedidoId y van al pedido; las de
 // oficios y las de pasar a Premium no traen nada: la nueva lleva al admin a su

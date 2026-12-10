@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, MapPin, Search, ShieldAlert, X } from 'lucide-react';
+import { Ban, Image as ImageIcon, MapPin, Search, ShieldAlert, X } from 'lucide-react';
 import {
   darDeBajaPedido,
   getAdminPedidos,
@@ -308,6 +308,12 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
             <span className="text-amber-700 font-semibold">
               {' · '}
               {p.propuestas.pendientes === 1 ? '1 pendiente' : `${p.propuestas.pendientes} pendientes`}
+            </span>
+          )}
+          {!!p.cantidadFotos && (
+            <span className="inline-flex items-center gap-0.5 ml-2 align-middle" data-testid="cantidad-fotos">
+              <ImageIcon size={12} aria-hidden="true" />
+              {p.cantidadFotos === 1 ? '1 foto' : `${p.cantidadFotos} fotos`}
             </span>
           )}
         </p>

@@ -296,6 +296,8 @@ function EspecialistaDashboard() {
                 yaPropuse={pedido.yaPropuse}
                 linkState={{ puedeProponer: pedido.puedeProponer }}
                 cliente={pedido.cliente}
+                fotoPortada={pedido.fotoPortada}
+                cantidadFotos={pedido.cantidadFotos}
               />
             ))
           ) : (
@@ -427,6 +429,8 @@ function OrderCard({
   yaPropuse = false,
   linkState,
   cliente,
+  fotoPortada,
+  cantidadFotos = 0,
 }: {
   order: Order;
   categoryName?: string;
@@ -434,6 +438,9 @@ function OrderCard({
   linkState?: { puedeProponer: boolean };
   // Solo el feed del especialista: trae cliente.calificacion.
   cliente?: ClienteResumen;
+  // Solo el feed: miniatura de la primera foto y cuántas tiene.
+  fotoPortada?: string | null;
+  cantidadFotos?: number;
 }) {
   const Icon = getCategoryIcon(categoryName);
   const statusColors = {
@@ -476,7 +483,30 @@ function OrderCard({
           </div>
         </div>
 
-        <p className="text-sm text-gray-600 line-clamp-2 mb-4 h-10">{order.descripcion}</p>
+        {fotoPortada ? (
+          <div className="flex gap-3 mb-4">
+            <p className="text-sm text-gray-600 line-clamp-3 flex-1 min-w-0">{order.descripcion}</p>
+            <div className="relative w-16 h-16 flex-shrink-0">
+              <img
+                src={fotoPortada}
+                alt=""
+                loading="lazy"
+                className="w-16 h-16 rounded-xl object-cover bg-gray-100 border border-gray-100"
+                data-testid="foto-portada"
+              />
+              {cantidadFotos > 1 && (
+                <span
+                  className="absolute bottom-1 right-1 px-1.5 rounded-full bg-black/60 text-white text-[10px] font-semibold leading-4"
+                  aria-label={`${cantidadFotos} fotos`}
+                >
+                  {cantidadFotos}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-600 line-clamp-2 mb-4 h-10">{order.descripcion}</p>
+        )}
 
         <ClienteReputacion cliente={cliente} className="-mt-2 mb-3" />
 
