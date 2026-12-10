@@ -97,6 +97,12 @@ const DOC_LABEL: Record<string, string> = {
 
 const PLAN_LABEL: Record<string, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Premium' };
 
+const TIPO_SOLICITUD_TEXTO: Record<string, string> = {
+  CAMBIO_OFICIOS: ' de cambio de oficios',
+  CAMBIO_RUBRO_PEDIDO: ' de cambio de rubro',
+  CAMBIO_PLAN: ' para pasar a Premium',
+};
+
 const DESENLACE_LABEL: Record<string, string> = {
   FINALIZADO: 'trabajo finalizado',
   CANCELADO_POR_CLIENTE: 'trabajo cancelado por el cliente',
@@ -326,6 +332,10 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       ];
     }
     case 'SOLICITUD_CREADA': {
+      if (str(m.tipo) === 'CAMBIO_PLAN') {
+        const a = str(deA(m.plan)?.a) ?? 'PREMIUM';
+        return [actor, ' pidió pasar al plan ', { tipo: 'destacado', texto: PLAN_LABEL[a] ?? a }];
+      }
       if (str(m.tipo) === 'CAMBIO_OFICIOS') {
         return [actor, ' pidió cambiar sus oficios a ', { tipo: 'destacado', texto: cats(strs(m.propuestas)) || '—' }];
       }
@@ -344,13 +354,16 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       return [
         m.automatica === true ? 'Se canceló automáticamente la solicitud de ' : '',
         ...(m.automatica === true ? [actor] : [actor, ' canceló su solicitud']),
-        str(m.tipo) === 'CAMBIO_OFICIOS' ? ' de cambio de oficios' : ' de cambio de rubro',
+        TIPO_SOLICITUD_TEXTO[str(m.tipo) ?? ''] ?? ' de cambio de rubro',
         item.pedido ? ' de ' : '',
         item.pedido ? pedido : '',
       ];
     case 'SOLICITUD_APROBADA':
     case 'SOLICITUD_RECHAZADA': {
       const verbo = item.accion === 'SOLICITUD_APROBADA' ? ' aprobó' : ' rechazó';
+      if (str(m.tipo) === 'CAMBIO_PLAN') {
+        return [actor, verbo, ' la solicitud de ', persona(u.solicitanteId, 'un especialista'), ' para pasar al plan ', { tipo: 'destacado', texto: 'Premium' }];
+      }
       const oficios = str(m.tipo) === 'CAMBIO_OFICIOS';
       const aplicado = strs(m.aplicado);
       return [
@@ -396,7 +409,15 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       ];
     case 'PLAN_CAMBIADO': {
       const a = str(m.a);
-      return [actor, ' pasó a ', afectado, ' al plan ', { tipo: 'destacado', texto: PLAN_LABEL[a ?? ''] ?? a ?? '—' }];
+      return [
+        actor,
+        ' pasó a ',
+        afectado,
+        ' al plan ',
+        { tipo: 'destacado', texto: PLAN_LABEL[a ?? ''] ?? a ?? '—' },
+        str(m.solicitudId) ? ' · aprobando su solicitud' : '',
+        str(m.solicitudPlanCancelada) ? ' · se canceló su solicitud pendiente' : '',
+      ];
     }
     case 'USUARIO_DESACTIVADO':
       return [actor, ' desactivó a ', afectado, m.cuentaDePrueba === true ? ' · cuenta de prueba' : ''];

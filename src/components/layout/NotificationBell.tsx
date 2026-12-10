@@ -32,8 +32,9 @@ function esLarga(n: Notificacion) {
 // PEDIDO_DADO_DE_BAJA trae pedidoId y va al pedido. Un tipo desconocido sin
 // pedido ni chat queda sin destino, igual que el aviso.
 // Las solicitudes de cambio de rubro traen pedidoId y van al pedido; las de
-// oficios no traen nada: la nueva lleva al admin a su panel y el resultado
-// (aprobada o rechazada) lleva al especialista a su Perfil.
+// oficios y las de pasar a Premium no traen nada: la nueva lleva al admin a su
+// panel y el resultado (aprobada o rechazada) lleva al especialista a su Perfil
+// (oficios y sección Plan).
 // CALIFICACION_RECIBIDA (solo al especialista) va a su perfil público, donde
 // están las reseñas, aunque traiga pedidoId. PEDIDO_FINALIZADO y
 // PEDIDO_CANCELADO invitan a reseñar "desde el chat": van al chat o al pedido.

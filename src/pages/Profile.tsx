@@ -8,6 +8,8 @@ import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/VerificacionSection';
+import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
+import { PedirPremium } from '@/components/ui/PedirPremium';
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -544,6 +546,17 @@ export function Profile() {
       .catch((err) => console.error('[Profile] getMe:', err));
   };
 
+  // Plan, cupo y solicitud de Premium al día (después de un 409 al pedirla o cancelarla).
+  const recargarPlan = () => {
+    getMe()
+      .then((me) =>
+        setProfile((prev) =>
+          prev ? { ...prev, plan: me.plan, cupo: me.cupo, solicitudPlan: me.solicitudPlan ?? null } : me,
+        ),
+      )
+      .catch((err) => console.error('[Profile] getMe:', err));
+  };
+
   if (!user) return null;
 
   const handleLogout = () => { logout(); navigate('/login'); };
@@ -649,6 +662,20 @@ export function Profile() {
                 onSave={(v) => save('descripcion', v)}
                 textarea
                 placeholder="Contá brevemente tu perfil profesional..."
+              />
+            </section>
+          )}
+
+          {/* Plan (solo ESPECIALISTA) */}
+          {isEspecialista && profile.plan && (
+            <section className="space-y-2">
+              <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">Plan</h3>
+              <CupoPropuestas plan={profile.plan} cupo={profile.cupo} />
+              <PedirPremium
+                plan={profile.plan}
+                solicitud={profile.solicitudPlan ?? null}
+                onSolicitudChange={(s) => setProfile((prev) => (prev ? { ...prev, solicitudPlan: s } : prev))}
+                onRecargar={recargarPlan}
               />
             </section>
           )}

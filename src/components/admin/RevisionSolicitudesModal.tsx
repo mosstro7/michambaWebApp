@@ -15,13 +15,15 @@ import { formatDate } from '@/utils';
 const TIPO_LABEL: Record<Solicitud['tipo'], string> = {
   CAMBIO_RUBRO_PEDIDO: 'Cambio de rubro de un pedido',
   CAMBIO_OFICIOS: 'Cambio de oficios',
+  CAMBIO_PLAN: 'Pasar a Premium',
 };
 
 interface Props {
   pendientes: Solicitud[];
   isLoading: boolean;
   loadError: string;
-  onResuelta: (id: string) => void;
+  // resultado: la solicitud revisada (no viene si salió de la lista por un 409).
+  onResuelta: (id: string, resultado?: Solicitud) => void;
   onClose: () => void;
 }
 
@@ -42,11 +44,11 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
     setError('');
     setBusyId(s.id);
     try {
-      if (accion === 'aprobar') await aprobarSolicitud(s.id);
-      else await rechazarSolicitud(s.id, motivoLimpio);
+      const resultado =
+        accion === 'aprobar' ? await aprobarSolicitud(s.id) : await rechazarSolicitud(s.id, motivoLimpio);
       setRechazandoId(null);
       setMotivo('');
-      onResuelta(s.id);
+      onResuelta(s.id, resultado);
     } catch (err) {
       const msg = (err as Error).message || 'No se pudo guardar la revisión';
       // PEDIDO_NO_ABIERTO: sigue pendiente (se puede rechazar). Otro 409: ya no
@@ -110,7 +112,13 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                 )}
               </div>
 
-              {esRubro ? (
+              {s.tipo === 'CAMBIO_PLAN' ? (
+                <p className="flex flex-wrap items-center gap-1.5 text-sm">
+                  <span className="text-gray-600">Gratuito</span>
+                  <ArrowRight size={14} className="text-gray-400" aria-label="a" />
+                  <span className="font-semibold text-gray-900">Premium</span>
+                </p>
+              ) : esRubro ? (
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">
                   <span className="text-gray-600">{s.actuales[0]?.nombre ?? '—'}</span>
                   <ArrowRight size={14} className="text-gray-400" aria-label="a" />

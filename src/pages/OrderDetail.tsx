@@ -20,6 +20,7 @@ import { FinalizarModal } from '@/components/ui/FinalizarModal';
 import { FormModal } from '@/components/ui/Modal';
 import { CupoPropuestas, cupoAgotado } from '@/components/ui/CupoPropuestas';
 import { useCupo } from '@/hooks/useCupo';
+import { PedirPremium } from '@/components/ui/PedirPremium';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useAuthStore } from '@/store/authStore';
 import {
@@ -973,7 +974,7 @@ function ProposalModal({
   const [fueraDeOficio, setFueraDeOficio] = useState(false);
   const [clienteInactivo, setClienteInactivo] = useState(false);
   // El modal solo se abre para ESPECIALISTA.
-  const { plan, cupo, refresh: refreshCupo } = useCupo(true);
+  const { plan, cupo, solicitudPlan, setSolicitudPlan, refresh: refreshCupo } = useCupo(true);
   const sinCupo = cupoAgotado(plan, cupo);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1034,6 +1035,13 @@ function ProposalModal({
               </div>
             )}
             <CupoPropuestas plan={plan} cupo={cupo} compact />
+            <PedirPremium
+              plan={plan}
+              solicitud={solicitudPlan}
+              onSolicitudChange={setSolicitudPlan}
+              onRecargar={refreshCupo}
+              compact
+            />
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Precio ofrecido (ARS)

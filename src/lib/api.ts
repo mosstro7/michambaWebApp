@@ -474,7 +474,8 @@ export async function getAuditoriaPedido(pedidoId: string, f: FiltrosAuditoria =
 }
 
 export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
-  return apiFetch<{ id: string; plan: PlanEspecialista }>(`/admin/usuarios/${id}/plan`, {
+  // solicitudPlanCancelada: id de la solicitud de Premium pendiente que se canceló sola, o null.
+  return apiFetch<{ id: string; plan: PlanEspecialista; solicitudPlanCancelada?: string | null }>(`/admin/usuarios/${id}/plan`, {
     method: 'PATCH',
     body: JSON.stringify({ plan }),
   });
@@ -657,6 +658,8 @@ export interface Me {
   docVerificado?: boolean;
   // Solo ESPECIALISTA: su pedido de cambio de oficios en revisión, o null.
   solicitudOficios?: Solicitud | null;
+  // Solo ESPECIALISTA: su pedido de pasar a Premium en revisión, o null.
+  solicitudPlan?: Solicitud | null;
 }
 
 export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
@@ -877,7 +880,7 @@ export async function getUrlVerificacionAdmin(id: string) {
 
 // ── Solicitudes de cambio (rubro de un pedido y oficios del especialista) ──
 
-export type TipoSolicitud = 'CAMBIO_RUBRO_PEDIDO' | 'CAMBIO_OFICIOS';
+export type TipoSolicitud = 'CAMBIO_RUBRO_PEDIDO' | 'CAMBIO_OFICIOS' | 'CAMBIO_PLAN';
 export type EstadoSolicitud = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA';
 
 export interface Solicitud {
@@ -896,13 +899,20 @@ export interface Solicitud {
   // Solo CAMBIO_OFICIOS: diferencia entre la lista actual y la propuesta.
   agrega?: Category[];
   quita?: Category[];
+  // Solo CAMBIO_PLAN ('PREMIUM'); null en los otros tipos.
+  planPropuesto?: PlanEspecialista | null;
+  solicitanteId?: string;
   // Solo en las listas del admin.
   solicitante?: { id: string; nombre: string; apellido: string };
 }
 
 export type NuevaSolicitud =
   | { tipo: 'CAMBIO_RUBRO_PEDIDO'; pedidoId: string; categoriaId: string; motivo?: string }
-  | { tipo: 'CAMBIO_OFICIOS'; categoriaIds: string[]; motivo?: string };
+  | { tipo: 'CAMBIO_OFICIOS'; categoriaIds: string[]; motivo?: string }
+  // Solo ESPECIALISTA. 409 code PLAN_YA_ACTIVO si ya es PREMIUM.
+  | { tipo: 'CAMBIO_PLAN'; plan: 'PREMIUM'; motivo?: string };
+
+export const LIMITE_MOTIVO_SOLICITUD = 500;
 
 // 409 code SOLICITUD_PENDIENTE si ya hay una en revisión; 400 con message
 // (lista vacía o igual a la actual, primera carga desde el perfil, pedido no ABIERTO).

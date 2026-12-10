@@ -132,6 +132,9 @@ export function Admin() {
       const res = await updatePlanUsuario(id, plan);
       setUsuarios((prev) => prev.map((u) => (u.id === res.id ? { ...u, plan: res.plan } : u)));
       setConfirmPlanId(null);
+      // Si tenía un pedido de Premium pendiente, el backend lo canceló: sale de la cola.
+      const cancelada = res.solicitudPlanCancelada;
+      if (cancelada) setSolicitudes((prev) => prev.filter((s) => s.id !== cancelada));
     } catch (err: any) {
       setActionError(err.message || 'Error al cambiar el plan');
     } finally {
@@ -181,7 +184,14 @@ export function Admin() {
           pendientes={solicitudes}
           isLoading={solicitudesLoading}
           loadError={solicitudesError}
-          onResuelta={(id) => setSolicitudes((prev) => prev.filter((s) => s.id !== id))}
+          onResuelta={(id, resultado) => {
+            setSolicitudes((prev) => prev.filter((s) => s.id !== id));
+            // Pase a Premium aprobado: la columna Plan queda al día sin recargar.
+            if (resultado?.tipo === 'CAMBIO_PLAN' && resultado.estado === 'APROBADA' && resultado.solicitanteId) {
+              const sid = resultado.solicitanteId;
+              setUsuarios((prev) => prev.map((u) => (u.id === sid ? { ...u, plan: 'PREMIUM' } : u)));
+            }
+          }}
           onClose={() => setSolicitudesOpen(false)}
         />
       )}
