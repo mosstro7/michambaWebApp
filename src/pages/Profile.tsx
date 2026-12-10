@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
-import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError } from '@/lib/api';
+import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError, LIMITES_NOMBRE } from '@/lib/api';
 import type { Me, Calificacion, Solicitud } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/VerificacionSection';
+import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
+import { PedirPremium } from '@/components/ui/PedirPremium';
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
 import { CategoryMultiSelect, OficioChips, CambioChips } from '@/components/ui/CategoryMultiSelect';
 import {
   Phone, MapPin, ShieldCheck, LogOut, Settings, ChevronRight,
-  Star, Briefcase, Wrench, FileText, Clock,
+  Star, Briefcase, Wrench, FileText, Clock, User as UserIcon,
 } from 'lucide-react';
 
 function StarDisplay({ value }: { value: number }) {
@@ -108,6 +110,124 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
           {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={cancel} disabled={saving}>
+              Cancelar
+            </Button>
+            <Button size="sm" isLoading={saving} onClick={handleSave}>
+              Guardar
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// Nombre y apellido se editan juntos: con trim, obligatorios y de 1 a 60.
+// Sirve para las cuentas viejas que quedaron con el apellido vacío.
+function NombreCard({
+  nombre,
+  apellido,
+  onSave,
+}: {
+  nombre: string;
+  apellido: string;
+  onSave: (nombre: string, apellido: string) => Promise<void>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draftNombre, setDraftNombre] = useState(nombre);
+  const [draftApellido, setDraftApellido] = useState(apellido);
+  const [saving, setSaving] = useState(false);
+  const [intentado, setIntentado] = useState(false);
+  const [errores, setErrores] = useState<string[]>([]);
+
+  const start = () => {
+    setDraftNombre(nombre);
+    setDraftApellido(apellido);
+    setIntentado(false);
+    setErrores([]);
+    setEditing(true);
+  };
+
+  const nombreOk = draftNombre.trim().length > 0;
+  const apellidoOk = draftApellido.trim().length > 0;
+
+  const handleSave = async () => {
+    setIntentado(true);
+    setErrores([]);
+    if (!nombreOk || !apellidoOk) return;
+    const n = draftNombre.trim();
+    const a = draftApellido.trim();
+    if (n === nombre && a === apellido) { setEditing(false); return; }
+    setSaving(true);
+    try {
+      await onSave(n, a);
+      setEditing(false);
+    } catch (e) {
+      setErrores(isApiError(e) && e.messages?.length ? e.messages : [(e as Error).message || 'Error al guardar']);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const inputClass =
+    'w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent';
+
+  return (
+    <Card className="p-4 space-y-2">
+      <div className="flex items-start justify-between">
+        <div className="flex items-center space-x-3 min-w-0">
+          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0"><UserIcon size={20} /></div>
+          <div className="min-w-0">
+            <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Nombre y apellido</p>
+            {!editing && (
+              <p className="font-medium mt-0.5 break-words">
+                {nombre} {apellido || <span className="text-amber-700 italic text-sm font-normal">(falta el apellido)</span>}
+              </p>
+            )}
+          </div>
+        </div>
+        {!editing && (
+          <Button variant="ghost" size="sm" className="flex-shrink-0 ml-2" onClick={start}>
+            Editar
+          </Button>
+        )}
+      </div>
+      {editing && (
+        <div className="space-y-2 pl-[52px]">
+          <div>
+            <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
+            <input
+              id="perfil-nombre"
+              autoFocus
+              type="text"
+              autoComplete="given-name"
+              maxLength={LIMITES_NOMBRE.max}
+              value={draftNombre}
+              onChange={(e) => setDraftNombre(e.target.value)}
+              aria-invalid={intentado && !nombreOk}
+              className={inputClass}
+            />
+            {intentado && !nombreOk && <p className="mt-1 text-xs text-red-600">Ingresá tu nombre</p>}
+          </div>
+          <div>
+            <label htmlFor="perfil-apellido" className="block text-xs font-medium text-gray-600 mb-1">Apellido</label>
+            <input
+              id="perfil-apellido"
+              type="text"
+              autoComplete="family-name"
+              maxLength={LIMITES_NOMBRE.max}
+              value={draftApellido}
+              onChange={(e) => setDraftApellido(e.target.value)}
+              aria-invalid={intentado && !apellidoOk}
+              className={inputClass}
+            />
+            {intentado && !apellidoOk && <p className="mt-1 text-xs text-red-600">Ingresá tu apellido</p>}
+          </div>
+          {errores.map((m) => (
+            <p key={m} className="text-xs text-red-600">{m}</p>
+          ))}
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setEditing(false)} disabled={saving}>
               Cancelar
             </Button>
             <Button size="sm" isLoading={saving} onClick={handleSave}>
@@ -402,6 +522,13 @@ export function Profile() {
     setProfile((prev) => prev ? { ...prev, [field]: value } : prev);
   };
 
+  // El Navbar y el encabezado leen nombre y apellido del authStore.
+  const saveNombre = async (nombre: string, apellido: string) => {
+    const res = await updateMe({ nombre, apellido });
+    setProfile((prev) => (prev ? { ...prev, nombre: res.nombre, apellido: res.apellido } : prev));
+    updateUser({ nombre: res.nombre, apellido: res.apellido });
+  };
+
   // categoriaIds reemplaza la lista entera; la respuesta trae los oficios ordenados.
   const saveOficios = async (categoriaIds: string[]) => {
     const res = await updateMe({ categoriaIds });
@@ -414,6 +541,17 @@ export function Profile() {
       .then((me) =>
         setProfile((prev) =>
           prev ? { ...prev, oficios: me.oficios ?? [], solicitudOficios: me.solicitudOficios ?? null } : me,
+        ),
+      )
+      .catch((err) => console.error('[Profile] getMe:', err));
+  };
+
+  // Plan, cupo y solicitud de Premium al día (después de un 409 al pedirla o cancelarla).
+  const recargarPlan = () => {
+    getMe()
+      .then((me) =>
+        setProfile((prev) =>
+          prev ? { ...prev, plan: me.plan, cupo: me.cupo, solicitudPlan: me.solicitudPlan ?? null } : me,
         ),
       )
       .catch((err) => console.error('[Profile] getMe:', err));
@@ -480,6 +618,7 @@ export function Profile() {
             <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
               Datos personales
             </h3>
+            <NombreCard nombre={profile.nombre ?? ''} apellido={profile.apellido ?? ''} onSave={saveNombre} />
             <FieldCard
               icon={<Phone size={20} />}
               label="Teléfono"
@@ -523,6 +662,20 @@ export function Profile() {
                 onSave={(v) => save('descripcion', v)}
                 textarea
                 placeholder="Contá brevemente tu perfil profesional..."
+              />
+            </section>
+          )}
+
+          {/* Plan (solo ESPECIALISTA) */}
+          {isEspecialista && profile.plan && (
+            <section className="space-y-2">
+              <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">Plan</h3>
+              <CupoPropuestas plan={profile.plan} cupo={profile.cupo} />
+              <PedirPremium
+                plan={profile.plan}
+                solicitud={profile.solicitudPlan ?? null}
+                onSolicitudChange={(s) => setProfile((prev) => (prev ? { ...prev, solicitudPlan: s } : prev))}
+                onRecargar={recargarPlan}
               />
             </section>
           )}

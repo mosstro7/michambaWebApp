@@ -1,8 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createOrder } from '@/lib/api';
+import { createOrder, LIMITE_FOTOS_PEDIDO } from '@/lib/api';
+import {
+  BotonElegirFotos,
+  GrillaFotosLocales,
+  liberarPreviews,
+  prepararFotos,
+  subirEnSerie,
+  type FotoLocal,
+} from '@/components/pedido/FotosPedido';
 import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
+import { tiposDeTrabajo, type TipoTrabajo } from '@/data/tiposTrabajo';
 import { Button } from '@/components/ui/Button';
 import { ChevronLeft, Check } from 'lucide-react';
 
@@ -18,6 +27,14 @@ export function NewOrder() {
   const [barrio, setBarrio] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Fotos elegidas: se suben recién después de crear el pedido, una por una.
+  const [fotos, setFotos] = useState<FotoLocal[]>([]);
+  const [fotosError, setFotosError] = useState('');
+  // Pedido ya creado con alguna foto que no se subió: se ofrece ir al detalle.
+  const [creado, setCreado] = useState<{ id: string; fallidas: number; conflicto: string | null } | null>(null);
+  const fotosRef = useRef(fotos);
+  fotosRef.current = fotos;
+  useEffect(() => () => liberarPreviews(fotosRef.current), []);
 
   const navigate = useNavigate();
 
@@ -25,19 +42,80 @@ export function NewOrder() {
     if (catsError) setError(catsError);
   }, [catsError]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setIsSubmitting(true);
-    try {
-      await createOrder(titulo, descripcion, categoriaId, barrio);
-      navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Error al publicar el pedido');
-    } finally {
-      setIsSubmitting(false);
+  // Trabajos comunes del rubro: el chip completa el título y deja una guía en
+  // la descripción. La guía solo reemplaza una descripción vacía o otra guía.
+  const categoriaNombre = categories.find((c) => c.id === categoriaId)?.nombre;
+  const tipos = tiposDeTrabajo(categoriaNombre);
+  const [tipoElegido, setTipoElegido] = useState<string | null>(null);
+  const [guiaAplicada, setGuiaAplicada] = useState('');
+
+  const elegirTipo = (t: TipoTrabajo) => {
+    setTitulo(t.titulo);
+    setTipoElegido(t.titulo);
+    if (!descripcion.trim() || descripcion === guiaAplicada) {
+      setDescripcion(t.guia);
+      setGuiaAplicada(t.guia);
     }
   };
+
+  // Al cambiar de rubro se borra lo que puso un chip y el cliente no tocó.
+  const elegirCategoria = (id: string) => {
+    if (id !== categoriaId) {
+      if (tipoElegido && titulo === tipoElegido) setTitulo('');
+      if (guiaAplicada && descripcion === guiaAplicada) setDescripcion('');
+      setTipoElegido(null);
+      setGuiaAplicada('');
+    }
+    setCategoriaId(id);
+    setStep(2);
+  };
+
+  const elegirFotos = async (archivos: File[]) => {
+    setFotosError('');
+    const { fotos: nuevas, errores } = await prepararFotos(archivos, LIMITE_FOTOS_PEDIDO - fotos.length);
+    if (errores.length) setFotosError(errores.join(' '));
+    if (nuevas.length) setFotos((prev) => [...prev, ...nuevas]);
+  };
+
+  const quitarFoto = (id: string) => {
+    setFotos((prev) => {
+      const quitada = prev.find((f) => f.id === id);
+      if (quitada) URL.revokeObjectURL(quitada.preview);
+      return prev.filter((f) => f.id !== id);
+    });
+  };
+
+  const cambiarFoto = (id: string, cambio: Partial<FotoLocal>) =>
+    setFotos((prev) => prev.map((f) => (f.id === id ? { ...f, ...cambio } : f)));
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (creado) return;
+    setError('');
+    setIsSubmitting(true);
+    let pedidoId: string;
+    try {
+      pedidoId = (await createOrder(titulo, descripcion, categoriaId, barrio)).id;
+    } catch (err: any) {
+      setError(err.message || 'Error al publicar el pedido');
+      setIsSubmitting(false);
+      return;
+    }
+    if (fotos.length) {
+      // Si una falla, el pedido igual queda publicado y se reintenta desde el detalle.
+      const { fallidas, conflicto } = await subirEnSerie(pedidoId, fotos, cambiarFoto);
+      if (fallidas) {
+        setCreado({ id: pedidoId, fallidas, conflicto });
+        setIsSubmitting(false);
+        return;
+      }
+    }
+    setIsSubmitting(false);
+    navigate('/');
+  };
+
+  const subidas = fotos.filter((f) => f.estado === 'ok').length;
+  const subiendoFotos = isSubmitting && fotos.some((f) => f.estado === 'subiendo');
 
   return (
     <div className="max-w-xl mx-auto pt-4 pb-12">
@@ -111,10 +189,7 @@ export function NewOrder() {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => {
-                      setCategoriaId(cat.id);
-                      setStep(2);
-                    }}
+                    onClick={() => elegirCategoria(cat.id)}
                     className={`flex items-center justify-center p-4 rounded-2xl border-2 transition-all ${
                       categoriaId === cat.id
                         ? 'border-teal-700 bg-teal-50 text-teal-700'
@@ -140,6 +215,37 @@ export function NewOrder() {
             )}
 
             <div className="space-y-4 text-left">
+              {tipos.length > 0 && (
+                <div className="space-y-2" data-testid="tipos-trabajo">
+                  <p className="text-sm font-medium text-gray-700">
+                    Trabajos comunes en {categoriaNombre}
+                    <span className="font-normal text-gray-400"> (opcional)</span>
+                  </p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={`Trabajos comunes en ${categoriaNombre}`}>
+                    {tipos.map((t) => {
+                      const activo = tipoElegido === t.titulo && titulo === t.titulo;
+                      return (
+                        <button
+                          key={t.titulo}
+                          type="button"
+                          aria-pressed={activo}
+                          onClick={() => elegirTipo(t)}
+                          disabled={isSubmitting || !!creado}
+                          className={`px-3 py-1.5 rounded-full border text-sm transition-colors text-left ${
+                            activo
+                              ? 'bg-teal-700 border-teal-700 text-white'
+                              : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700'
+                          }`}
+                        >
+                          {t.titulo}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-gray-500">Completa el título y te deja preguntas guía en la descripción. Podés cambiar todo.</p>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Título del pedido
@@ -184,16 +290,52 @@ export function NewOrder() {
                   ))}
                 </select>
               </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="block text-sm font-medium text-gray-700">
+                    Fotos <span className="font-normal text-gray-400">(opcional, hasta {LIMITE_FOTOS_PEDIDO})</span>
+                  </span>
+                  {fotos.length < LIMITE_FOTOS_PEDIDO && !isSubmitting && !creado && (
+                    <BotonElegirFotos onElegidas={elegirFotos} label={fotos.length ? 'Agregar más' : 'Agregar fotos'} />
+                  )}
+                </div>
+                <GrillaFotosLocales fotos={fotos} onQuitar={isSubmitting || creado ? undefined : quitarFoto} />
+                {fotosError && <p className="text-xs text-red-600">{fotosError}</p>}
+                {subiendoFotos && (
+                  <p className="text-xs text-gray-600" aria-live="polite">
+                    Subiendo fotos: {subidas} de {fotos.length}
+                  </p>
+                )}
+              </div>
             </div>
 
-            <Button
-              type="submit"
-              className="w-full"
-              isLoading={isSubmitting}
-              disabled={!titulo || !descripcion || !barrio}
-            >
-              Publicar Pedido
-            </Button>
+            {creado ? (
+              <div role="alert" className="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-3">
+                <p className="text-sm text-amber-900">
+                  <span className="font-semibold">Tu pedido quedó publicado</span>, pero{' '}
+                  {creado.fallidas === 1 ? 'una foto no se pudo subir' : `${creado.fallidas} fotos no se pudieron subir`}.
+                  {creado.conflicto ? ` ${creado.conflicto}` : ' Podés volver a intentarlo desde el detalle del pedido.'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" onClick={() => navigate(`/order/${creado.id}`)}>
+                    Ir al pedido
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => navigate('/')}>
+                    Ir a mis pedidos
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                type="submit"
+                className="w-full"
+                isLoading={isSubmitting}
+                disabled={!titulo || !descripcion || !barrio}
+              >
+                Publicar Pedido
+              </Button>
+            )}
           </div>
         )}
       </form>

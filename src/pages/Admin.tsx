@@ -15,7 +15,7 @@ import {
   type Solicitud,
 } from '@/lib/api';
 import { formatDate } from '@/utils';
-import { FileCheck, Inbox, Activity, UserX, UserCheck, MessageSquare, Mail } from 'lucide-react';
+import { FileCheck, Inbox, Activity, UserX, UserCheck, MessageSquare, Mail, Star } from 'lucide-react';
 import { ConfirmModal, FormModal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Contador } from '@/components/ui/Contador';
@@ -132,6 +132,9 @@ export function Admin() {
       const res = await updatePlanUsuario(id, plan);
       setUsuarios((prev) => prev.map((u) => (u.id === res.id ? { ...u, plan: res.plan } : u)));
       setConfirmPlanId(null);
+      // Si tenía un pedido de Premium pendiente, el backend lo canceló: sale de la cola.
+      const cancelada = res.solicitudPlanCancelada;
+      if (cancelada) setSolicitudes((prev) => prev.filter((s) => s.id !== cancelada));
     } catch (err: any) {
       setActionError(err.message || 'Error al cambiar el plan');
     } finally {
@@ -173,6 +176,14 @@ export function Admin() {
               </span>
             )}
           </button>
+          {/* Página aparte y no pestaña: la TabBar del admin ya tiene 5 en 375 px. */}
+          <Link
+            to="/admin/resenas"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <Star size={16} className="text-teal-700" aria-hidden="true" />
+            Moderar reseñas
+          </Link>
         </div>
       </div>
 
@@ -181,7 +192,14 @@ export function Admin() {
           pendientes={solicitudes}
           isLoading={solicitudesLoading}
           loadError={solicitudesError}
-          onResuelta={(id) => setSolicitudes((prev) => prev.filter((s) => s.id !== id))}
+          onResuelta={(id, resultado) => {
+            setSolicitudes((prev) => prev.filter((s) => s.id !== id));
+            // Pase a Premium aprobado: la columna Plan queda al día sin recargar.
+            if (resultado?.tipo === 'CAMBIO_PLAN' && resultado.estado === 'APROBADA' && resultado.solicitanteId) {
+              const sid = resultado.solicitanteId;
+              setUsuarios((prev) => prev.map((u) => (u.id === sid ? { ...u, plan: 'PREMIUM' } : u)));
+            }
+          }}
           onClose={() => setSolicitudesOpen(false)}
         />
       )}

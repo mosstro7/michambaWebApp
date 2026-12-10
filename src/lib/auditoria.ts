@@ -16,7 +16,16 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
   {
     id: 'pedidos',
     label: 'Pedidos',
-    acciones: ['PEDIDO_CREADO', 'PEDIDO_EDITADO', 'PEDIDO_CANCELADO', 'PEDIDO_DADO_DE_BAJA', 'PEDIDO_FINALIZADO'],
+    acciones: [
+      'PEDIDO_CREADO',
+      'PEDIDO_EDITADO',
+      'PEDIDO_CANCELADO',
+      'PEDIDO_DADO_DE_BAJA',
+      'PEDIDO_FINALIZADO',
+      'FOTO_SUBIDA',
+      'FOTO_BORRADA',
+      'FOTO_MODERADA',
+    ],
   },
   {
     id: 'propuestas',
@@ -31,7 +40,7 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
       'TRABAJO_ABANDONADO',
     ],
   },
-  { id: 'resenas', label: 'Reseñas', acciones: ['RESENA_CREADA'] },
+  { id: 'resenas', label: 'Reseñas', acciones: ['RESENA_CREADA', 'RESENA_OCULTADA', 'RESENA_MOSTRADA'] },
   {
     id: 'solicitudes',
     label: 'Solicitudes',
@@ -70,6 +79,7 @@ export const ACCIONES_ALERTA = new Set<string>([
   'REPORTE_CREADO',
   'TRABAJO_ABANDONADO',
   'PEDIDO_DADO_DE_BAJA',
+  'FOTO_MODERADA',
 ]);
 
 // ── Frase ──
@@ -96,6 +106,12 @@ const DOC_LABEL: Record<string, string> = {
 };
 
 const PLAN_LABEL: Record<string, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Premium' };
+
+const TIPO_SOLICITUD_TEXTO: Record<string, string> = {
+  CAMBIO_OFICIOS: ' de cambio de oficios',
+  CAMBIO_RUBRO_PEDIDO: ' de cambio de rubro',
+  CAMBIO_PLAN: ' para pasar a Premium',
+};
 
 const DESENLACE_LABEL: Record<string, string> = {
   FINALIZADO: 'trabajo finalizado',
@@ -244,6 +260,22 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         pedido,
         ...(u.especialistaId ? [' con ', persona(u.especialistaId)] : []),
       ];
+    case 'FOTO_SUBIDA':
+    case 'FOTO_BORRADA': {
+      const formato = str(m.formato);
+      const bytes = num(m.bytes);
+      const detalle = [formato?.toUpperCase(), bytes !== null ? `${Math.max(1, Math.round(bytes / 1024))} KB` : null]
+        .filter(Boolean)
+        .join(', ');
+      return [
+        actor,
+        item.accion === 'FOTO_SUBIDA' ? ' subió una foto a ' : ' borró una foto de ',
+        pedido,
+        detalle ? ` (${detalle})` : '',
+      ];
+    }
+    case 'FOTO_MODERADA':
+      return [actor, ' quitó una foto de ', pedido, ...(u.clienteId ? [' de ', persona(u.clienteId)] : [])];
     case 'TRABAJO_ABANDONADO': {
       const reabierto = str(deA(m.pedido)?.a) === 'ABIERTO';
       return [
@@ -325,7 +357,26 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         m.conComentario === true ? ' · con comentario' : '',
       ];
     }
+    case 'RESENA_OCULTADA':
+    case 'RESENA_MOSTRADA': {
+      const aEspecialista = str(m.direccion) === 'CLIENTE_A_ESPECIALISTA';
+      const autor = aEspecialista ? u.clienteId : u.especialistaId;
+      const calificado = aEspecialista ? u.especialistaId : u.clienteId;
+      return [
+        actor,
+        item.accion === 'RESENA_OCULTADA' ? ' ocultó la reseña de ' : ' volvió a mostrar la reseña de ',
+        persona(autor, aEspecialista ? 'un cliente' : 'un especialista'),
+        ' sobre ',
+        persona(calificado, aEspecialista ? 'el especialista' : 'el cliente'),
+        ' en ',
+        pedido,
+      ];
+    }
     case 'SOLICITUD_CREADA': {
+      if (str(m.tipo) === 'CAMBIO_PLAN') {
+        const a = str(deA(m.plan)?.a) ?? 'PREMIUM';
+        return [actor, ' pidió pasar al plan ', { tipo: 'destacado', texto: PLAN_LABEL[a] ?? a }];
+      }
       if (str(m.tipo) === 'CAMBIO_OFICIOS') {
         return [actor, ' pidió cambiar sus oficios a ', { tipo: 'destacado', texto: cats(strs(m.propuestas)) || '—' }];
       }
@@ -344,13 +395,16 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       return [
         m.automatica === true ? 'Se canceló automáticamente la solicitud de ' : '',
         ...(m.automatica === true ? [actor] : [actor, ' canceló su solicitud']),
-        str(m.tipo) === 'CAMBIO_OFICIOS' ? ' de cambio de oficios' : ' de cambio de rubro',
+        TIPO_SOLICITUD_TEXTO[str(m.tipo) ?? ''] ?? ' de cambio de rubro',
         item.pedido ? ' de ' : '',
         item.pedido ? pedido : '',
       ];
     case 'SOLICITUD_APROBADA':
     case 'SOLICITUD_RECHAZADA': {
       const verbo = item.accion === 'SOLICITUD_APROBADA' ? ' aprobó' : ' rechazó';
+      if (str(m.tipo) === 'CAMBIO_PLAN') {
+        return [actor, verbo, ' la solicitud de ', persona(u.solicitanteId, 'un especialista'), ' para pasar al plan ', { tipo: 'destacado', texto: 'Premium' }];
+      }
       const oficios = str(m.tipo) === 'CAMBIO_OFICIOS';
       const aplicado = strs(m.aplicado);
       return [
@@ -396,7 +450,15 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       ];
     case 'PLAN_CAMBIADO': {
       const a = str(m.a);
-      return [actor, ' pasó a ', afectado, ' al plan ', { tipo: 'destacado', texto: PLAN_LABEL[a ?? ''] ?? a ?? '—' }];
+      return [
+        actor,
+        ' pasó a ',
+        afectado,
+        ' al plan ',
+        { tipo: 'destacado', texto: PLAN_LABEL[a ?? ''] ?? a ?? '—' },
+        str(m.solicitudId) ? ' · aprobando su solicitud' : '',
+        str(m.solicitudPlanCancelada) ? ' · se canceló su solicitud pendiente' : '',
+      ];
     }
     case 'USUARIO_DESACTIVADO':
       return [actor, ' desactivó a ', afectado, m.cuentaDePrueba === true ? ' · cuenta de prueba' : ''];

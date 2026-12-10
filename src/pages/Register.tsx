@@ -1,30 +1,47 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { register, login } from '@/lib/api';
+import { register, login, reglasPassword, LIMITES_NOMBRE, LIMITES_PASSWORD, isApiError } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Role } from '@/types';
-import { Mail, Lock, User as UserIcon, Briefcase } from 'lucide-react';
+import { Mail, Lock, User as UserIcon, Briefcase, Check, X } from 'lucide-react';
+
+const inputClass =
+  'appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm';
 
 export function Register() {
   const [nombre, setNombre] = useState('');
+  const [apellido, setApellido] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [repetir, setRepetir] = useState('');
   const [rol, setRol] = useState<Role>(Role.CLIENTE);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [errores, setErrores] = useState<string[]>([]);
+  // Los errores de cada campo se muestran recién después del primer intento.
+  const [intentado, setIntentado] = useState(false);
   const navigate = useNavigate();
+
+  const reglas = reglasPassword(password);
+  const passwordOk = reglas.every((r) => r.ok);
+  const coinciden = repetir === password;
+  const nombreOk = nombre.trim().length > 0;
+  const apellidoOk = apellido.trim().length > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setIntentado(true);
+    setErrores([]);
+    // Repetir contraseña se valida solo acá: no viaja al backend.
+    if (!nombreOk || !apellidoOk || !passwordOk || !coinciden) return;
     setIsLoading(true);
     try {
-      await register(nombre, email, password, rol);
-      await login(email, password);
+      await register({ nombre, apellido, email, password, rol });
+      await login(email.trim(), password);
       navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Error al crear la cuenta');
+    } catch (err: unknown) {
+      if (isApiError(err) && err.messages?.length) setErrores(err.messages);
+      else setErrores([err instanceof Error && err.message ? err.message : 'Error al crear la cuenta']);
     } finally {
       setIsLoading(false);
     }
@@ -49,30 +66,68 @@ export function Register() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <Card className="px-4 py-8 sm:px-10">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
-                {error}
+          <form className="space-y-6" onSubmit={handleSubmit} noValidate>
+            {errores.length > 0 && (
+              <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+                {errores.length === 1 ? (
+                  errores[0]
+                ) : (
+                  <ul className="list-disc pl-4 space-y-0.5">
+                    {errores.map((m) => (
+                      <li key={m}>{m}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 
-            <div>
-              <label htmlFor="nombre" className="block text-sm font-medium text-gray-700">
-                Nombre
-              </label>
-              <div className="mt-1 relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <UserIcon className="h-5 w-5 text-gray-400" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="nombre" className="block text-sm font-medium text-gray-700">
+                  Nombre
+                </label>
+                <div className="mt-1 relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <UserIcon className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <input
+                    id="nombre"
+                    type="text"
+                    autoComplete="given-name"
+                    required
+                    maxLength={LIMITES_NOMBRE.max}
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    aria-invalid={intentado && !nombreOk}
+                    className={inputClass}
+                    placeholder="Tu nombre"
+                  />
                 </div>
-                <input
-                  id="nombre"
-                  type="text"
-                  required
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                  placeholder="Tu nombre"
-                />
+                {intentado && !nombreOk && <p className="mt-1 text-xs text-red-600">Ingresá tu nombre</p>}
+              </div>
+
+              <div>
+                <label htmlFor="apellido" className="block text-sm font-medium text-gray-700">
+                  Apellido
+                </label>
+                <div className="mt-1 relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <UserIcon className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <input
+                    id="apellido"
+                    type="text"
+                    autoComplete="family-name"
+                    required
+                    maxLength={LIMITES_NOMBRE.max}
+                    value={apellido}
+                    onChange={(e) => setApellido(e.target.value)}
+                    aria-invalid={intentado && !apellidoOk}
+                    className={inputClass}
+                    placeholder="Tu apellido"
+                  />
+                </div>
+                {intentado && !apellidoOk && <p className="mt-1 text-xs text-red-600">Ingresá tu apellido</p>}
               </div>
             </div>
 
@@ -91,7 +146,7 @@ export function Register() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  className={inputClass}
                   placeholder="tu@email.com"
                 />
               </div>
@@ -110,13 +165,59 @@ export function Register() {
                   type="password"
                   autoComplete="new-password"
                   required
-                  minLength={6}
+                  maxLength={LIMITES_PASSWORD.max}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                  placeholder="Mínimo 6 caracteres"
+                  aria-describedby="reglas-password"
+                  aria-invalid={intentado && !passwordOk}
+                  className={inputClass}
+                  placeholder="Mínimo 8, con letras y números"
                 />
               </div>
+              <ul id="reglas-password" className="mt-2 space-y-0.5 text-xs">
+                {reglas.map((r) => {
+                  const mal = !r.ok && (intentado || password.length > 0);
+                  return (
+                    <li
+                      key={r.id}
+                      className={`flex items-center gap-1.5 ${r.ok ? 'text-teal-700' : mal ? 'text-red-600' : 'text-gray-500'}`}
+                    >
+                      {r.ok ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
+                      <span>{r.texto}</span>
+                      <span className="sr-only">{r.ok ? '(cumplida)' : '(falta)'}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div>
+              <label htmlFor="repetir" className="block text-sm font-medium text-gray-700">
+                Repetir contraseña
+              </label>
+              <div className="mt-1 relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Lock className="h-5 w-5 text-gray-400" />
+                </div>
+                <input
+                  id="repetir"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  maxLength={LIMITES_PASSWORD.max}
+                  value={repetir}
+                  onChange={(e) => setRepetir(e.target.value)}
+                  aria-invalid={(intentado || repetir.length > 0) && !coinciden}
+                  className={inputClass}
+                  placeholder="Escribila de nuevo"
+                />
+              </div>
+              {(intentado || repetir.length >= password.length) && repetir.length > 0 && !coinciden && (
+                <p className="mt-1 text-xs text-red-600">Las contraseñas no coinciden</p>
+              )}
+              {intentado && repetir.length === 0 && (
+                <p className="mt-1 text-xs text-red-600">Repetí la contraseña</p>
+              )}
             </div>
 
             <div>

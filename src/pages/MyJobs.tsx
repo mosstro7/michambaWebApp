@@ -8,6 +8,7 @@ import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancela
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
+import { PedirPremium } from '@/components/ui/PedirPremium';
 import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatCurrency, cn } from '@/utils';
 import { MapPin, User, ArrowRight, Briefcase, FileText } from 'lucide-react';
@@ -24,7 +25,7 @@ export function MyJobs() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const isEspecialista = useAuthStore((s) => s.user?.rol === Role.ESPECIALISTA);
-  const { plan, cupo } = useCupo(isEspecialista);
+  const { plan, cupo, solicitudPlan, setSolicitudPlan, refresh: refreshCupo } = useCupo(isEspecialista);
 
   useEffect(() => {
     Promise.all([getChats(), getMyProposals()])
@@ -63,6 +64,15 @@ export function MyJobs() {
         <h1 className="text-2xl font-bold">Mis Trabajos</h1>
         <p className="text-gray-500 text-sm">Seguimiento de tus propuestas y trabajos activos</p>
         {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
+        {isEspecialista && (
+          <PedirPremium
+            plan={plan}
+            solicitud={solicitudPlan}
+            onSolicitudChange={setSolicitudPlan}
+            onRecargar={refreshCupo}
+            className="mt-2"
+          />
+        )}
       </div>
 
       <ResenasPendientes className="mb-5" />

@@ -15,6 +15,7 @@ import type {
   CanceladoPor,
   Notificacion,
   OrderStatus,
+  FotoPedido,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -35,6 +36,9 @@ export type ApiError = Error & {
   status: number;
   code?: string;
   data?: Record<string, unknown>;
+  // 400 de validación: los textos sin repetir (class-validator puede mandar
+  // el mismo dos veces). message los trae unidos con saltos de línea.
+  messages?: string[];
 };
 
 export function isApiError(err: unknown, code?: string): err is ApiError {
@@ -44,8 +48,14 @@ export function isApiError(err: unknown, code?: string): err is ApiError {
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: res.statusText }));
-    const error = new Error(body.message || `Error ${res.status}`) as ApiError;
+    const messages = Array.isArray(body?.message)
+      ? [...new Set((body.message as unknown[]).filter((m): m is string => typeof m === 'string'))]
+      : undefined;
+    const error = new Error(
+      (messages ? messages.join('\n') : body?.message) || `Error ${res.status}`,
+    ) as ApiError;
     error.status = res.status;
+    if (messages) error.messages = messages;
     if (body && typeof body === 'object') {
       error.data = body;
       if (typeof body.code === 'string') error.code = body.code;
@@ -160,10 +170,29 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts: { auth?: 
   return handleResponse<T>(retry);
 }
 
-export async function register(nombre: string, email: string, password: string, rol: string) {
-  return apiFetch<{ accessToken: string; refreshToken: string; user: User }>(
+// Reglas del backend para nombre, apellido y contraseña (registro y Perfil).
+export const LIMITES_NOMBRE = { max: 60 } as const;
+export const LIMITES_PASSWORD = { min: 8, max: 72 } as const;
+
+// Reglas de la contraseña en el orden en que se muestran. Letra: cualquier
+// letra Unicode (tildes y ñ incluidas), como valida el backend.
+export function reglasPassword(password: string) {
+  return [
+    { id: 'largo', texto: `Entre ${LIMITES_PASSWORD.min} y ${LIMITES_PASSWORD.max} caracteres`, ok: password.length >= LIMITES_PASSWORD.min && password.length <= LIMITES_PASSWORD.max },
+    { id: 'letra', texto: 'Al menos una letra', ok: /\p{L}/u.test(password) },
+    { id: 'numero', texto: 'Al menos un número', ok: /\d/.test(password) },
+  ];
+}
+
+// Sin repetirPassword ni campos extra: el backend responde 400 con cualquier otro campo.
+export async function register(datos: { nombre: string; apellido: string; email: string; password: string; rol: string }) {
+  const { nombre, apellido, email, password, rol } = datos;
+  return apiFetch<{ id: string; nombre: string; email: string; rol: string }>(
     '/auth/register',
-    { method: 'POST', body: JSON.stringify({ nombre, email, password, rol }) },
+    {
+      method: 'POST',
+      body: JSON.stringify({ nombre: nombre.trim(), apellido: apellido.trim(), email: email.trim(), password, rol }),
+    },
     { auth: false },
   );
 }
@@ -204,6 +233,9 @@ export interface PedidoFeed extends Order {
   // Queda en true aunque todas sus propuestas en el pedido hayan terminado
   // (p. ej. se retiró después de aceptado): no sirve para bloquear una nueva.
   yaPropuse: boolean;
+  // Miniatura de la primera foto, o null. Opcional por tolerancia.
+  fotoPortada?: string | null;
+  cantidadFotos?: number;
 }
 
 export interface FeedResponse {
@@ -291,6 +323,8 @@ export interface PedidoAdmin {
   categoria: Category;
   cliente: { id: string; nombre: string; apellido: string; email: string; activo: boolean };
   propuestas: { total: number; pendientes: number };
+  // Fotos visibles. Opcional por tolerancia.
+  cantidadFotos?: number;
 }
 
 export interface FiltrosPedidosAdmin {
@@ -345,6 +379,9 @@ export const ACCIONES_AUDITORIA = [
   'PEDIDO_CANCELADO',
   'PEDIDO_DADO_DE_BAJA',
   'PEDIDO_FINALIZADO',
+  'FOTO_SUBIDA',
+  'FOTO_BORRADA',
+  'FOTO_MODERADA',
   'TRABAJO_ABANDONADO',
   'PROPUESTA_ENVIADA',
   'PROPUESTA_EDITADA',
@@ -353,6 +390,8 @@ export const ACCIONES_AUDITORIA = [
   'PROPUESTA_REACTIVADA',
   'PROPUESTA_ACEPTADA',
   'RESENA_CREADA',
+  'RESENA_OCULTADA',
+  'RESENA_MOSTRADA',
   'SOLICITUD_CREADA',
   'SOLICITUD_CANCELADA',
   'SOLICITUD_APROBADA',
@@ -371,7 +410,7 @@ export const ACCIONES_AUDITORIA = [
 
 export type AccionAuditoria = (typeof ACCIONES_AUDITORIA)[number];
 
-export type EntidadAuditoria = 'USUARIO' | 'PEDIDO' | 'PROPUESTA' | 'CALIFICACION' | 'SOLICITUD' | 'ADJUNTO' | 'REPORTE';
+export type EntidadAuditoria = 'USUARIO' | 'PEDIDO' | 'PROPUESTA' | 'CALIFICACION' | 'SOLICITUD' | 'ADJUNTO' | 'REPORTE' | 'FOTO';
 
 // Usuario inexistente: nombre, apellido, rol y activo en null y eliminado true
 // (en actor, el rol sale del snapshot del momento de la acción).
@@ -446,7 +485,8 @@ export async function getAuditoriaPedido(pedidoId: string, f: FiltrosAuditoria =
 }
 
 export async function updatePlanUsuario(id: string, plan: PlanEspecialista) {
-  return apiFetch<{ id: string; plan: PlanEspecialista }>(`/admin/usuarios/${id}/plan`, {
+  // solicitudPlanCancelada: id de la solicitud de Premium pendiente que se canceló sola, o null.
+  return apiFetch<{ id: string; plan: PlanEspecialista; solicitudPlanCancelada?: string | null }>(`/admin/usuarios/${id}/plan`, {
     method: 'PATCH',
     body: JSON.stringify({ plan }),
   });
@@ -571,6 +611,35 @@ export async function editarPedido(orderId: string, cambios: EdicionPedido) {
   });
 }
 
+// ── Fotos de un pedido ──
+// Solo el CLIENTE dueño, con el pedido ABIERTO y sin propuestas PENDIENTE (la
+// misma regla que editar). Una por request y en serie. 409 code FOTOS_LIMITE,
+// PEDIDO_CON_PROPUESTAS o PEDIDO_NO_ABIERTO; 413 si pasa los 5 MB.
+
+export const LIMITE_FOTOS_PEDIDO = 5;
+
+export async function subirFotoPedido(pedidoId: string, archivo: Blob, nombre: string) {
+  const form = new FormData();
+  form.append('archivo', archivo, nombre);
+  return apiFetch<FotoPedido>(`/orders/${pedidoId}/fotos`, { method: 'POST', body: form });
+}
+
+// 503 si Cloudinary falla: la foto queda.
+export async function borrarFotoPedido(pedidoId: string, fotoId: string) {
+  return apiFetch<{ id: string; eliminada: boolean }>(`/orders/${pedidoId}/fotos/${fotoId}`, { method: 'DELETE' });
+}
+
+export const LIMITE_MOTIVO_FOTO = 500;
+
+// Solo ADMIN, en cualquier estado del pedido. Borra el archivo y le avisa al
+// cliente con el motivo (FOTO_QUITADA). 409 code FOTO_YA_QUITADA.
+export async function quitarFotoAdmin(fotoId: string, motivo: string) {
+  return apiFetch<{ id: string; pedidoId: string; estado: string; motivoModeracion: string; moderadaEn: string }>(
+    `/admin/fotos/${fotoId}`,
+    { method: 'PATCH', body: JSON.stringify({ motivo: motivo.trim() }) },
+  );
+}
+
 export interface ReportUser {
   id: string;
   nombre: string;
@@ -629,6 +698,8 @@ export interface Me {
   docVerificado?: boolean;
   // Solo ESPECIALISTA: su pedido de cambio de oficios en revisión, o null.
   solicitudOficios?: Solicitud | null;
+  // Solo ESPECIALISTA: su pedido de pasar a Premium en revisión, o null.
+  solicitudPlan?: Solicitud | null;
 }
 
 export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
@@ -732,6 +803,61 @@ export async function getCalificacionesCliente(clienteId: string) {
   return apiFetch<CalificacionesCliente>(`/clientes/${clienteId}/calificaciones`);
 }
 
+// ── Moderación de reseñas (solo ADMIN) ──
+// Una reseña oculta sale del perfil público y de todos los promedios, pero
+// sigue existiendo: su autor no puede escribir otra para el mismo trabajo.
+
+export type DireccionResena = 'CLIENTE_A_ESPECIALISTA' | 'ESPECIALISTA_A_CLIENTE';
+
+export interface ResenaAdmin {
+  id: string;
+  pedidoId: string;
+  propuestaId: string;
+  direccion: DireccionResena;
+  desenlace: DesenlaceTrabajo;
+  puntuacion: number;
+  comentario: string | null;
+  creadoEn: string;
+  oculta: boolean;
+  ocultaEn: string | null;
+  ocultaPorId: string | null;
+  motivoOcultamiento: string | null;
+  pedido: { id: string; titulo: string };
+  cliente: { id: string; nombre: string; apellido: string; activo: boolean };
+  especialista: { id: string; nombre: string; apellido: string; activo: boolean };
+}
+
+export interface FiltrosResenasAdmin {
+  direccion?: DireccionResena;
+  oculta?: boolean;
+  cursor?: string;
+  limit?: number;
+}
+
+export const LIMITE_MOTIVO_OCULTAR = 500;
+
+export async function getResenasAdmin(f: FiltrosResenasAdmin = {}) {
+  const params = new URLSearchParams({ limit: String(f.limit ?? 20) });
+  if (f.direccion) params.set('direccion', f.direccion);
+  if (f.oculta !== undefined) params.set('oculta', String(f.oculta));
+  if (f.cursor) params.set('cursor', f.cursor);
+  return apiFetch<{ items: ResenaAdmin[]; nextCursor: string | null }>(`/admin/calificaciones?${params}`);
+}
+
+// Motivo obligatorio (1 a 500): lo recibe el autor en la notificación RESENA_OCULTADA.
+// 409 code RESENA_YA_OCULTA.
+export async function ocultarResena(id: string, motivo: string) {
+  return apiFetch<ResenaAdmin>(`/admin/calificaciones/${id}/ocultar`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo: motivo.trim() }),
+  });
+}
+
+// Sin notificación. 409 code RESENA_NO_OCULTA.
+export async function mostrarResena(id: string) {
+  return apiFetch<ResenaAdmin>(`/admin/calificaciones/${id}/mostrar`, { method: 'PATCH' });
+}
+
 // Notificaciones: ordenadas de la más nueva a la más vieja. Para la página
 // siguiente se pasa el nextCursor de la anterior (null cuando no hay más).
 export async function getNotifications(cursor?: string, limit = 20) {
@@ -761,6 +887,9 @@ export async function getMe() {
 // lista responde 200; una lista distinta con oficios ya cargados responde 409
 // code OFICIOS_REQUIEREN_APROBACION y no guarda nada (va por crearSolicitud).
 export async function updateMe(body: {
+  // Con trim, 1 a 60; en blanco da 400.
+  nombre?: string;
+  apellido?: string;
   telefono?: string;
   barrio?: string;
   descripcion?: string;
@@ -846,7 +975,7 @@ export async function getUrlVerificacionAdmin(id: string) {
 
 // ── Solicitudes de cambio (rubro de un pedido y oficios del especialista) ──
 
-export type TipoSolicitud = 'CAMBIO_RUBRO_PEDIDO' | 'CAMBIO_OFICIOS';
+export type TipoSolicitud = 'CAMBIO_RUBRO_PEDIDO' | 'CAMBIO_OFICIOS' | 'CAMBIO_PLAN';
 export type EstadoSolicitud = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA';
 
 export interface Solicitud {
@@ -865,13 +994,20 @@ export interface Solicitud {
   // Solo CAMBIO_OFICIOS: diferencia entre la lista actual y la propuesta.
   agrega?: Category[];
   quita?: Category[];
+  // Solo CAMBIO_PLAN ('PREMIUM'); null en los otros tipos.
+  planPropuesto?: PlanEspecialista | null;
+  solicitanteId?: string;
   // Solo en las listas del admin.
   solicitante?: { id: string; nombre: string; apellido: string };
 }
 
 export type NuevaSolicitud =
   | { tipo: 'CAMBIO_RUBRO_PEDIDO'; pedidoId: string; categoriaId: string; motivo?: string }
-  | { tipo: 'CAMBIO_OFICIOS'; categoriaIds: string[]; motivo?: string };
+  | { tipo: 'CAMBIO_OFICIOS'; categoriaIds: string[]; motivo?: string }
+  // Solo ESPECIALISTA. 409 code PLAN_YA_ACTIVO si ya es PREMIUM.
+  | { tipo: 'CAMBIO_PLAN'; plan: 'PREMIUM'; motivo?: string };
+
+export const LIMITE_MOTIVO_SOLICITUD = 500;
 
 // 409 code SOLICITUD_PENDIENTE si ya hay una en revisión; 400 con message
 // (lista vacía o igual a la actual, primera carga desde el perfil, pedido no ABIERTO).

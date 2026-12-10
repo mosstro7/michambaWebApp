@@ -8,7 +8,8 @@ import {
 } from '@/lib/api';
 import { FormModal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { TIPO_LABEL, formatBytes, abrirUrlFirmada } from '@/components/ui/VerificacionSection';
+import { TIPO_LABEL, formatBytes } from '@/components/ui/VerificacionSection';
+import { VisorDocumento } from '@/components/ui/VisorDocumento';
 import { formatDate } from '@/utils';
 
 interface Props {
@@ -27,14 +28,8 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  const handleVer = async (id: string) => {
-    setError('');
-    try {
-      await abrirUrlFirmada(() => getUrlVerificacionAdmin(id));
-    } catch (err) {
-      setError((err as Error).message || 'No se pudo abrir el archivo');
-    }
-  };
+  // Documento abierto en el visor, encima de la cola (la URL firmada se pide adentro).
+  const [viendo, setViendo] = useState<VerificacionAdmin | null>(null);
 
   const revisar = async (id: string, estado: 'APROBADO' | 'RECHAZADO') => {
     const motivoLimpio = motivo.trim();
@@ -114,7 +109,7 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" leftIcon={<Eye size={14} />} onClick={() => handleVer(v.id)}>
+                  <Button size="sm" variant="outline" leftIcon={<Eye size={14} />} onClick={() => { setError(''); setViendo(v); }}>
                     Ver
                   </Button>
                   <Button
@@ -140,6 +135,14 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
           );
         })}
       </ul>
+      {viendo && (
+        <VisorDocumento
+          titulo={`${TIPO_LABEL[viendo.tipo] ?? viendo.tipo} de ${viendo.nombre} ${viendo.apellido}`.trim()}
+          formato={viendo.formato}
+          pedirUrl={() => getUrlVerificacionAdmin(viendo.id)}
+          onClose={() => setViendo(null)}
+        />
+      )}
     </FormModal>
   );
 }

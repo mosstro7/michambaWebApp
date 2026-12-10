@@ -88,6 +88,19 @@ export interface ClienteResumen extends PersonaResumen {
 // Quién canceló un pedido CANCELADO. null: no está cancelado o es de antes de la Tanda P.
 export type CanceladoPor = 'CLIENTE' | 'ADMIN';
 
+// Foto de un pedido. url: la grande (hasta 1600 px); miniaturaUrl: 400 de
+// ancho, para las grillas. ancho y alto sirven para reservar el espacio.
+export interface FotoPedido {
+  id: string;
+  url: string;
+  miniaturaUrl: string;
+  ancho: number;
+  alto: number;
+  formato: string;
+  bytes: number;
+  createdAt: string;
+}
+
 export interface Order {
   id: string;
   clienteId: string;
@@ -103,6 +116,8 @@ export interface Order {
   canceladoEn?: string | null;
   // El ESPECIALISTA no lo recibe (la clave no viene). null: sin motivo.
   motivoCancelacion?: string | null;
+  // Solo GET /orders/:id: las visibles, en orden de subida.
+  fotos?: FotoPedido[];
 }
 
 export interface ProposalVersionEntry {

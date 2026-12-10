@@ -2,33 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { subirFoto, borrarFoto, isApiError, type Me } from '@/lib/api';
+import {
+  achicarImagen,
+  extensionImagen as extension,
+  ACCEPT_IMAGEN,
+  MAX_BYTES_IMAGEN as MAX_BYTES,
+  TIPOS_IMAGEN as TIPOS,
+} from '@/lib/imagen';
 
-const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_LADO = 1024;
-
-// Achica la imagen a MAX_LADO px en el lado mayor (sin recortar). Si ya es chica
-// o el navegador no puede decodificarla, devuelve el archivo original.
-async function achicar(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const escala = Math.min(1, MAX_LADO / Math.max(bitmap.width, bitmap.height));
-    if (escala === 1) { bitmap.close(); return file; }
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * escala);
-    canvas.height = Math.round(bitmap.height * escala);
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, file.type, 0.85));
-    return blob && blob.size < file.size ? blob : file;
-  } catch {
-    return file;
-  }
-}
-
-function extension(type: string): string {
-  return type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-}
+const achicar = (file: File) => achicarImagen(file, MAX_LADO);
 
 interface AvatarUploadProps {
   nombre: string;
@@ -115,7 +98,7 @@ export function AvatarUpload({ nombre, apellido, fotoUrl, onChange }: AvatarUplo
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={ACCEPT_IMAGEN}
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
