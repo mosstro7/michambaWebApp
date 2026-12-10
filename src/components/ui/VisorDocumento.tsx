@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, FileText, RefreshCw, X } from 'lucide-react';
 import type { UrlFirmada } from '@/lib/api';
@@ -36,17 +36,24 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
   const pdf = esPdf(formato);
   const [desktop] = useState(esDesktop);
 
+  // Solo vale la respuesta del último pedido de URL (dos clics seguidos en
+  // "Volver a cargar", o el doble montaje de StrictMode en desarrollo).
+  const pedidoActual = useRef(0);
+
   const cargar = useCallback(async () => {
+    const n = ++pedidoActual.current;
     setCargando(true);
     setError('');
     setVencida(false);
     try {
-      setFirmada(await pedirUrl());
+      const nueva = await pedirUrl();
+      if (n === pedidoActual.current) setFirmada(nueva);
     } catch (err) {
+      if (n !== pedidoActual.current) return;
       setFirmada(null);
       setError((err as Error).message || 'No se pudo cargar el documento');
     } finally {
-      setCargando(false);
+      if (n === pedidoActual.current) setCargando(false);
     }
   }, [pedirUrl]);
 
