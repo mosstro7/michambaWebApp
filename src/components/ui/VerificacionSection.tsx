@@ -9,9 +9,9 @@ import {
   type Verificacion,
   type TipoVerificacion,
   type EstadoVerificacion,
-  type UrlFirmada,
 } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { VisorDocumento } from '@/components/ui/VisorDocumento';
 import { Card } from '@/components/ui/Card';
 import { formatDate, cn } from '@/utils';
 
@@ -40,24 +40,6 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-// La URL firmada se pide recién al hacer click y vence en 10 min. La pestaña se
-// abre antes del await para que el navegador no la bloquee como popup.
-export async function abrirUrlFirmada(pedirUrl: () => Promise<UrlFirmada>): Promise<void> {
-  const tab = window.open('', '_blank');
-  try {
-    const { url } = await pedirUrl();
-    if (tab) {
-      tab.opener = null;
-      tab.location.href = url;
-    } else {
-      window.open(url, '_blank', 'noopener');
-    }
-  } catch (err) {
-    tab?.close();
-    throw err;
-  }
 }
 
 // Badge de docVerificado, para el perfil propio y el público.
@@ -122,14 +104,8 @@ export function VerificacionSection() {
     }
   };
 
-  const handleVer = async (id: string) => {
-    setError('');
-    try {
-      await abrirUrlFirmada(() => getUrlVerificacion(id));
-    } catch (err) {
-      setError((err as Error).message || 'No se pudo abrir el archivo');
-    }
-  };
+  // Documento abierto en el visor (la URL firmada se pide adentro).
+  const [viendo, setViendo] = useState<Verificacion | null>(null);
 
   const handleBorrar = async (id: string) => {
     setError('');
@@ -186,7 +162,7 @@ export function VerificacionSection() {
                   <div className="flex flex-wrap items-center gap-3 pl-[30px]">
                     <button
                       type="button"
-                      onClick={() => handleVer(v.id)}
+                      onClick={() => setViendo(v)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900"
                     >
                       <Eye size={14} /> Ver
@@ -257,6 +233,14 @@ export function VerificacionSection() {
           </Button>
         </div>
       </Card>
+      {viendo && (
+        <VisorDocumento
+          titulo={`${TIPO_LABEL[viendo.tipo] ?? viendo.tipo} · ${viendo.nombreOriginal}`}
+          formato={viendo.formato}
+          pedirUrl={() => getUrlVerificacion(viendo.id)}
+          onClose={() => setViendo(null)}
+        />
+      )}
     </section>
   );
 }
