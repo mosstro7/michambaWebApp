@@ -789,6 +789,9 @@ export async function getMe() {
 // lista responde 200; una lista distinta con oficios ya cargados responde 409
 // code OFICIOS_REQUIEREN_APROBACION y no guarda nada (va por crearSolicitud).
 export async function updateMe(body: {
+  // Con trim, 1 a 60; en blanco da 400.
+  nombre?: string;
+  apellido?: string;
   telefono?: string;
   barrio?: string;
   descripcion?: string;
