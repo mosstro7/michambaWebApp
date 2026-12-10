@@ -31,7 +31,7 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
       'TRABAJO_ABANDONADO',
     ],
   },
-  { id: 'resenas', label: 'Reseñas', acciones: ['RESENA_CREADA'] },
+  { id: 'resenas', label: 'Reseñas', acciones: ['RESENA_CREADA', 'RESENA_OCULTADA', 'RESENA_MOSTRADA'] },
   {
     id: 'solicitudes',
     label: 'Solicitudes',
@@ -329,6 +329,21 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         pedido,
         desenlace && DESENLACE_LABEL[desenlace] ? ` · ${DESENLACE_LABEL[desenlace]}` : '',
         m.conComentario === true ? ' · con comentario' : '',
+      ];
+    }
+    case 'RESENA_OCULTADA':
+    case 'RESENA_MOSTRADA': {
+      const aEspecialista = str(m.direccion) === 'CLIENTE_A_ESPECIALISTA';
+      const autor = aEspecialista ? u.clienteId : u.especialistaId;
+      const calificado = aEspecialista ? u.especialistaId : u.clienteId;
+      return [
+        actor,
+        item.accion === 'RESENA_OCULTADA' ? ' ocultó la reseña de ' : ' volvió a mostrar la reseña de ',
+        persona(autor, aEspecialista ? 'un cliente' : 'un especialista'),
+        ' sobre ',
+        persona(calificado, aEspecialista ? 'el especialista' : 'el cliente'),
+        ' en ',
+        pedido,
       ];
     }
     case 'SOLICITUD_CREADA': {

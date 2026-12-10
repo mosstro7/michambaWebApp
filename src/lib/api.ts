@@ -381,6 +381,8 @@ export const ACCIONES_AUDITORIA = [
   'PROPUESTA_REACTIVADA',
   'PROPUESTA_ACEPTADA',
   'RESENA_CREADA',
+  'RESENA_OCULTADA',
+  'RESENA_MOSTRADA',
   'SOLICITUD_CREADA',
   'SOLICITUD_CANCELADA',
   'SOLICITUD_APROBADA',
@@ -761,6 +763,61 @@ export interface CalificacionesCliente {
 
 export async function getCalificacionesCliente(clienteId: string) {
   return apiFetch<CalificacionesCliente>(`/clientes/${clienteId}/calificaciones`);
+}
+
+// ── Moderación de reseñas (solo ADMIN) ──
+// Una reseña oculta sale del perfil público y de todos los promedios, pero
+// sigue existiendo: su autor no puede escribir otra para el mismo trabajo.
+
+export type DireccionResena = 'CLIENTE_A_ESPECIALISTA' | 'ESPECIALISTA_A_CLIENTE';
+
+export interface ResenaAdmin {
+  id: string;
+  pedidoId: string;
+  propuestaId: string;
+  direccion: DireccionResena;
+  desenlace: DesenlaceTrabajo;
+  puntuacion: number;
+  comentario: string | null;
+  creadoEn: string;
+  oculta: boolean;
+  ocultaEn: string | null;
+  ocultaPorId: string | null;
+  motivoOcultamiento: string | null;
+  pedido: { id: string; titulo: string };
+  cliente: { id: string; nombre: string; apellido: string; activo: boolean };
+  especialista: { id: string; nombre: string; apellido: string; activo: boolean };
+}
+
+export interface FiltrosResenasAdmin {
+  direccion?: DireccionResena;
+  oculta?: boolean;
+  cursor?: string;
+  limit?: number;
+}
+
+export const LIMITE_MOTIVO_OCULTAR = 500;
+
+export async function getResenasAdmin(f: FiltrosResenasAdmin = {}) {
+  const params = new URLSearchParams({ limit: String(f.limit ?? 20) });
+  if (f.direccion) params.set('direccion', f.direccion);
+  if (f.oculta !== undefined) params.set('oculta', String(f.oculta));
+  if (f.cursor) params.set('cursor', f.cursor);
+  return apiFetch<{ items: ResenaAdmin[]; nextCursor: string | null }>(`/admin/calificaciones?${params}`);
+}
+
+// Motivo obligatorio (1 a 500): lo recibe el autor en la notificación RESENA_OCULTADA.
+// 409 code RESENA_YA_OCULTA.
+export async function ocultarResena(id: string, motivo: string) {
+  return apiFetch<ResenaAdmin>(`/admin/calificaciones/${id}/ocultar`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo: motivo.trim() }),
+  });
+}
+
+// Sin notificación. 409 code RESENA_NO_OCULTA.
+export async function mostrarResena(id: string) {
+  return apiFetch<ResenaAdmin>(`/admin/calificaciones/${id}/mostrar`, { method: 'PATCH' });
 }
 
 // Notificaciones: ordenadas de la más nueva a la más vieja. Para la página

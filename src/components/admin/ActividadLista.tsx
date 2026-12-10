@@ -6,6 +6,8 @@ import {
   Pencil,
   CheckCircle,
   ClipboardList,
+  Eye,
+  EyeOff,
   Crown,
   FileCheck,
   FileText,
@@ -68,6 +70,8 @@ const ICONO_ACCION: Partial<Record<string, LucideIcon>> = {
   PEDIDO_EDITADO: Pencil,
   PEDIDO_DADO_DE_BAJA: Ban,
   AVISO_ENVIADO: Megaphone,
+  RESENA_OCULTADA: EyeOff,
+  RESENA_MOSTRADA: Eye,
 };
 
 function cargar(fuente: FuenteActividad, f: FiltrosAuditoria): Promise<PaginaAuditoria> {

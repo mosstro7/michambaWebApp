@@ -15,7 +15,7 @@ import {
   type Solicitud,
 } from '@/lib/api';
 import { formatDate } from '@/utils';
-import { FileCheck, Inbox, Activity, UserX, UserCheck, MessageSquare, Mail } from 'lucide-react';
+import { FileCheck, Inbox, Activity, UserX, UserCheck, MessageSquare, Mail, Star } from 'lucide-react';
 import { ConfirmModal, FormModal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Contador } from '@/components/ui/Contador';
@@ -176,6 +176,14 @@ export function Admin() {
               </span>
             )}
           </button>
+          {/* Página aparte y no pestaña: la TabBar del admin ya tiene 5 en 375 px. */}
+          <Link
+            to="/admin/resenas"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            <Star size={16} className="text-teal-700" aria-hidden="true" />
+            Moderar reseñas
+          </Link>
         </div>
       </div>
 
