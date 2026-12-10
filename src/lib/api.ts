@@ -35,6 +35,9 @@ export type ApiError = Error & {
   status: number;
   code?: string;
   data?: Record<string, unknown>;
+  // 400 de validación: los textos sin repetir (class-validator puede mandar
+  // el mismo dos veces). message los trae unidos con saltos de línea.
+  messages?: string[];
 };
 
 export function isApiError(err: unknown, code?: string): err is ApiError {
@@ -44,8 +47,14 @@ export function isApiError(err: unknown, code?: string): err is ApiError {
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({ message: res.statusText }));
-    const error = new Error(body.message || `Error ${res.status}`) as ApiError;
+    const messages = Array.isArray(body?.message)
+      ? [...new Set((body.message as unknown[]).filter((m): m is string => typeof m === 'string'))]
+      : undefined;
+    const error = new Error(
+      (messages ? messages.join('\n') : body?.message) || `Error ${res.status}`,
+    ) as ApiError;
     error.status = res.status;
+    if (messages) error.messages = messages;
     if (body && typeof body === 'object') {
       error.data = body;
       if (typeof body.code === 'string') error.code = body.code;
@@ -160,10 +169,29 @@ async function apiFetch<T>(path: string, init: RequestInit = {}, opts: { auth?: 
   return handleResponse<T>(retry);
 }
 
-export async function register(nombre: string, email: string, password: string, rol: string) {
-  return apiFetch<{ accessToken: string; refreshToken: string; user: User }>(
+// Reglas del backend para nombre, apellido y contraseña (registro y Perfil).
+export const LIMITES_NOMBRE = { max: 60 } as const;
+export const LIMITES_PASSWORD = { min: 8, max: 72 } as const;
+
+// Reglas de la contraseña en el orden en que se muestran. Letra: cualquier
+// letra Unicode (tildes y ñ incluidas), como valida el backend.
+export function reglasPassword(password: string) {
+  return [
+    { id: 'largo', texto: `Entre ${LIMITES_PASSWORD.min} y ${LIMITES_PASSWORD.max} caracteres`, ok: password.length >= LIMITES_PASSWORD.min && password.length <= LIMITES_PASSWORD.max },
+    { id: 'letra', texto: 'Al menos una letra', ok: /\p{L}/u.test(password) },
+    { id: 'numero', texto: 'Al menos un número', ok: /\d/.test(password) },
+  ];
+}
+
+// Sin repetirPassword ni campos extra: el backend responde 400 con cualquier otro campo.
+export async function register(datos: { nombre: string; apellido: string; email: string; password: string; rol: string }) {
+  const { nombre, apellido, email, password, rol } = datos;
+  return apiFetch<{ id: string; nombre: string; email: string; rol: string }>(
     '/auth/register',
-    { method: 'POST', body: JSON.stringify({ nombre, email, password, rol }) },
+    {
+      method: 'POST',
+      body: JSON.stringify({ nombre: nombre.trim(), apellido: apellido.trim(), email: email.trim(), password, rol }),
+    },
     { auth: false },
   );
 }
