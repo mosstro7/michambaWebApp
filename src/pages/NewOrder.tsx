@@ -13,6 +13,7 @@ import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
 import { tiposDeTrabajo, type TipoTrabajo } from '@/data/tiposTrabajo';
 import { Button } from '@/components/ui/Button';
+import { EstimacionRango, useEstimacion } from '@/components/pedido/EstimacionPrecio';
 import { ChevronLeft, Check } from 'lucide-react';
 
 const STEP_LABELS = ['Categoría', 'Detalles'];
@@ -44,12 +45,20 @@ export function NewOrder() {
 
   // Trabajos comunes del rubro: el chip completa el título y deja una guía en
   // la descripción. La guía solo reemplaza una descripción vacía o otra guía.
+  // El chip elegido viaja como tipoTrabajo aunque después se edite el título;
+  // se quita tocándolo de nuevo.
   const categoriaNombre = categories.find((c) => c.id === categoriaId)?.nombre;
   const tipos = tiposDeTrabajo(categoriaNombre);
   const [tipoElegido, setTipoElegido] = useState<string | null>(null);
   const [guiaAplicada, setGuiaAplicada] = useState('');
+  // Rango de ofertas de pedidos parecidos: reemplaza al costo que antes escribía el cliente.
+  const { estimacion, cargando: cargandoEstimacion } = useEstimacion(categoriaId || null, tipoElegido);
 
   const elegirTipo = (t: TipoTrabajo) => {
+    if (tipoElegido === t.titulo) {
+      setTipoElegido(null);
+      return;
+    }
     setTitulo(t.titulo);
     setTipoElegido(t.titulo);
     if (!descripcion.trim() || descripcion === guiaAplicada) {
@@ -95,7 +104,7 @@ export function NewOrder() {
     setIsSubmitting(true);
     let pedidoId: string;
     try {
-      pedidoId = (await createOrder(titulo, descripcion, categoriaId, barrio)).id;
+      pedidoId = (await createOrder(titulo, descripcion, categoriaId, barrio, tipoElegido)).id;
     } catch (err: any) {
       setError(err.message || 'Error al publicar el pedido');
       setIsSubmitting(false);
@@ -223,7 +232,7 @@ export function NewOrder() {
                   </p>
                   <div className="flex flex-wrap gap-2" role="group" aria-label={`Trabajos comunes en ${categoriaNombre}`}>
                     {tipos.map((t) => {
-                      const activo = tipoElegido === t.titulo && titulo === t.titulo;
+                      const activo = tipoElegido === t.titulo;
                       return (
                         <button
                           key={t.titulo}
@@ -242,9 +251,13 @@ export function NewOrder() {
                       );
                     })}
                   </div>
-                  <p className="text-xs text-gray-500">Completa el título y te deja preguntas guía en la descripción. Podés cambiar todo.</p>
+                  <p className="text-xs text-gray-500">
+                    Completa el título y te deja preguntas guía en la descripción. Podés cambiar todo; para quitarlo, tocalo de nuevo.
+                  </p>
                 </div>
               )}
+
+              <EstimacionRango estimacion={estimacion} rubro={categoriaNombre} cargando={cargandoEstimacion && !estimacion} />
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">

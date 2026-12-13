@@ -7,20 +7,26 @@ import { useEstadosChatsEspecialista, separarPorEstado, type InfoChat } from '@/
 import { EstadoTrabajoBadges, TituloTerminados } from '@/components/ui/EstadoTrabajoBadge';
 import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
-import { esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
-import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
+import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { AvisoAlerta, AvisoCierrePorCancelacion, AvisoTrabajoCancelado } from '@/components/ui/AvisoCierrePorCancelacion';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
 import { PedirPremium } from '@/components/ui/PedirPremium';
 import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatCurrency, cn } from '@/utils';
-import { MapPin, User, ArrowRight, Briefcase, FileText } from 'lucide-react';
+import { MapPin, User, ArrowRight, MessageCircle, FileText } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 
 type Tab = 'trabajos' | 'propuestas';
+
+// Qué hay en cada pestaña: una línea debajo de las pestañas.
+const EXPLICACION: Record<Tab, string> = {
+  trabajos: 'Tus chats con clientes, por trabajo: arriba los que siguen en curso.',
+  propuestas: 'Todo lo que enviaste y en qué quedó cada propuesta.',
+};
 
 export function MyJobs() {
   const [activeTab, setActiveTab] = useState<Tab>('trabajos');
@@ -92,11 +98,11 @@ export function MyJobs() {
       <ResenasPendientes className="mb-5" />
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 mb-5">
+      <div className="flex border-b border-gray-200" role="tablist">
         <TabButton
           active={activeTab === 'trabajos'}
-          icon={<Briefcase size={15} />}
-          label="Mis Trabajos"
+          icon={<MessageCircle size={15} />}
+          label="Conversaciones"
           count={activos.length}
           countLabel={`${activos.length} activo${activos.length !== 1 ? 's' : ''}`}
           onClick={() => setActiveTab('trabajos')}
@@ -109,17 +115,20 @@ export function MyJobs() {
           onClick={() => setActiveTab('propuestas')}
         />
       </div>
+      <p className="text-xs text-gray-500 mt-2 mb-4" data-testid="tab-explicacion">
+        {EXPLICACION[activeTab]}
+      </p>
 
       {activeTab === 'trabajos' ? (
         chats.length === 0 ? (
           <EmptyState
-            message="No tenés trabajos activos"
-            detail="Aquí verás tus chats cuando un cliente te elija o te escriba."
+            message="Todavía no tenés conversaciones"
+            detail="Acá vas a ver tus chats cuando un cliente te elija o te escriba."
           />
         ) : (
           <div className="space-y-3">
             {activos.length === 0 && (
-              <p className="text-sm text-gray-400 text-center py-4">No tenés trabajos activos.</p>
+              <p className="text-sm text-gray-400 text-center py-4">No tenés conversaciones en curso.</p>
             )}
             {activos.map((chat) => (
               <ChatJobCard key={chat.id} chat={chat} info={infoChats.get(chat.id)} />
@@ -168,9 +177,12 @@ function TabButton({
 }) {
   return (
     <button
+      role="tab"
+      aria-selected={active}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 transition-colors',
+        // whitespace-nowrap: con "Conversaciones" las dos pestañas apenas entran en 375 px.
+        'flex items-center gap-1.5 px-3 sm:px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors',
         active
           ? 'border-teal-600 text-teal-700'
           : 'border-transparent text-gray-500 hover:text-gray-700',
@@ -287,23 +299,19 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
   const navigate = useNavigate();
   const isPedidoCancelado = esCanceladaPorCliente(proposal, pedido?.estado);
   const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
+  const abandonada = esAbandonada(proposal);
   const estado = estadoVisible(proposal, 'especialista', pedido?.estado, pedido?.canceladoPor);
 
   return (
     <Card
       className={cn(
         'transition-colors',
-        isPedidoCancelado ? 'border-red-200' : cerradaPorCancelacion ? 'border-gray-200 bg-gray-50/60' : 'hover:border-gray-300',
+        isPedidoCancelado || cerradaPorCancelacion || abandonada ? 'border-red-200' : 'hover:border-gray-300',
       )}
     >
-      {isPedidoCancelado && (
-        <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
-          <p className="text-white font-bold uppercase tracking-wide text-xs">
-            Trabajo cancelado por el cliente
-          </p>
-        </div>
-      )}
+      {isPedidoCancelado && <AvisoTrabajoCancelado canceladoPor={pedido?.canceladoPor} className="mb-4" />}
       {cerradaPorCancelacion && <AvisoCierrePorCancelacion canceladoPor={pedido?.canceladoPor} className="mb-4" />}
+      {abandonada && <AvisoAlerta titulo="Te retiraste del trabajo" detalle="Fue después de que te aceptaran." className="mb-4" />}
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

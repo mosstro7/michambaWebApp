@@ -16,6 +16,7 @@ import type {
   Notificacion,
   OrderStatus,
   FotoPedido,
+  EstimacionPrecio,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -255,16 +256,25 @@ export async function getFeed(params: { alcance?: AlcanceFeed; categoriaIds?: st
   return apiFetch<FeedResponse>(`/orders/feed${qs ? `?${qs}` : ''}`);
 }
 
+// tipoTrabajo: el chip elegido. Sin chip se omite (el backend rechaza "").
 export async function createOrder(
   titulo: string,
   descripcion: string,
   categoriaId: string,
   barrio: string,
+  tipoTrabajo?: string | null,
 ) {
   return apiFetch<Order>('/orders', {
     method: 'POST',
-    body: JSON.stringify({ titulo, descripcion, categoriaId, barrio }),
+    body: JSON.stringify({ titulo, descripcion, categoriaId, barrio, ...(tipoTrabajo ? { tipoTrabajo } : {}) }),
   });
+}
+
+// Solo CLIENTE y ADMIN (403 para el especialista). 400 sin categoría o si no existe.
+export async function getEstimacion(categoriaId: string, tipoTrabajo?: string | null) {
+  const q = new URLSearchParams({ categoriaId });
+  if (tipoTrabajo) q.set('tipoTrabajo', tipoTrabajo);
+  return apiFetch<EstimacionPrecio>(`/orders/estimacion?${q}`);
 }
 
 export interface UsuarioAdmin {
@@ -279,6 +289,91 @@ export interface UsuarioAdmin {
   plan?: PlanEspecialista | null;
   // false: desactivado (sigue en la lista). Ausente se toma como activo.
   activo?: boolean;
+  // ESPECIALISTA: sus rubros; el resto, []. Opcional por tolerancia.
+  oficios?: { id: string; nombre: string }[];
+  // Igual a createdAt: sin actividad registrada (la auditoría arrancó el 06/12).
+  ultimaActividad?: string;
+}
+
+// ── Ficha de un usuario (GET /admin/usuarios/:id, solo ADMIN) ──
+// La forma cambia según el rol: CLIENTE trae pedidos y reseñas recibidas;
+// ESPECIALISTA, perfil, documentos, cupo, reputación, reseñas y propuestas;
+// ADMIN, solo los datos base. 404 "Usuario no encontrado".
+
+export interface ResenaFicha {
+  id: string;
+  puntuacion: number;
+  comentario: string | null;
+  desenlace: DesenlaceTrabajo | null;
+  creadoEn: string;
+  pedido: { id: string; titulo: string };
+  // Quién la escribió: el especialista (ficha de un cliente) o el cliente (ficha de un especialista).
+  especialista?: { id: string; nombre: string; apellido: string };
+  cliente?: { id: string; nombre: string; apellido: string };
+  // Las ocultas no cuentan en el promedio.
+  oculta: boolean;
+  ocultaEn: string | null;
+  motivoOcultamiento: string | null;
+}
+
+export interface PedidoFicha {
+  id: string;
+  titulo: string;
+  tipoTrabajo: string | null;
+  estado: OrderStatus;
+  canceladoPor: CanceladoPor | null;
+  createdAt: string;
+  categoria: { id: string; nombre: string };
+  cantidadPropuestas: number;
+}
+
+export interface DocumentoFicha {
+  id: string;
+  tipo: TipoVerificacion;
+  estado: EstadoVerificacion;
+  motivoRechazo: string | null;
+  createdAt: string;
+  revisadoEn: string | null;
+}
+
+export interface FichaUsuario {
+  id: string;
+  nombre: string;
+  apellido: string;
+  email: string;
+  telefono: string | null;
+  barrio: string | null;
+  rol: string;
+  activo: boolean;
+  fotoUrl: string | null;
+  createdAt: string;
+  plan: PlanEspecialista | null;
+  ultimaActividad: string;
+  // CLIENTE
+  pedidos?: PedidoFicha[];
+  // CLIENTE y ESPECIALISTA
+  reputacion?: { promedio: number | null; cantidad: number };
+  resenasRecibidas?: ResenaFicha[];
+  // ESPECIALISTA
+  oficios?: { id: string; nombre: string }[];
+  especialidad?: string | null;
+  experiencia?: string | null;
+  descripcion?: string | null;
+  docVerificado?: boolean;
+  documentos?: DocumentoFicha[];
+  cupo?: CupoPropuestas;
+  propuestasPorEstado?: Partial<Record<'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'RETIRADA' | 'CANCELADA', number>>;
+  trabajosFinalizados?: number;
+}
+
+export async function getFichaUsuario(id: string) {
+  return apiFetch<FichaUsuario>(`/admin/usuarios/${encodeURIComponent(id)}`);
+}
+
+// "hace 2 horas", o null si no hay actividad registrada (igual a createdAt).
+export function actividadDe(u: { createdAt: string; ultimaActividad?: string }): string | null {
+  if (!u.ultimaActividad) return null;
+  return new Date(u.ultimaActividad).getTime() === new Date(u.createdAt).getTime() ? null : u.ultimaActividad;
 }
 
 export async function getUsuarios() {
@@ -597,8 +692,8 @@ export interface EdicionPedido {
   titulo?: string;
   descripcion?: string;
   barrio?: string;
-  // null: lo borra.
-  costoAproximado?: number | null;
+  // Chip de "Trabajos comunes". null: lo borra. Nunca "" (400).
+  tipoTrabajo?: string | null;
 }
 
 // Solo el CLIENTE dueño, con el pedido ABIERTO y sin propuestas PENDIENTE.

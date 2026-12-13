@@ -3,22 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, Megaphone, MessageCircle } from 'lucide-react';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { Notificacion } from '@/types';
-import { cn } from '@/utils';
+import { cn, tiempoRelativo as timeAgo } from '@/utils';
 
 const MAX_VISIBLE = 20;
-
-const rtf = new Intl.RelativeTimeFormat('es-AR', { numeric: 'auto' });
-
-function timeAgo(date: string): string {
-  const seconds = Math.round((new Date(date).getTime() - Date.now()) / 1000);
-  const abs = Math.abs(seconds);
-  if (abs < 60) return 'recién';
-  if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
-  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
-  if (abs < 86400 * 30) return rtf.format(Math.round(seconds / 86400), 'day');
-  if (abs < 86400 * 365) return rtf.format(Math.round(seconds / (86400 * 30)), 'month');
-  return rtf.format(Math.round(seconds / (86400 * 365)), 'year');
-}
 
 // Más de ~3 líneas en el panel: se muestra recortada hasta que se despliega.
 const LARGO_RECORTE = 160;

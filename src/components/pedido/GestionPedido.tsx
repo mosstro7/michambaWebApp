@@ -9,6 +9,7 @@ import {
   type OrderDetalle,
 } from '@/lib/api';
 import { BARRIOS } from '@/data/mockData';
+import { tiposDeTrabajo } from '@/data/tiposTrabajo';
 import { FormModal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Contador } from '@/components/ui/Contador';
@@ -131,11 +132,14 @@ export function CancelarPedidoModal({
 
 export function EditarPedidoModal({
   pedido,
+  rubro,
   onClose,
   onGuardado,
   onConflicto,
 }: {
   pedido: OrderDetalle;
+  // Nombre del rubro, para ofrecer sus trabajos comunes.
+  rubro?: string | null;
   onClose: () => void;
   onGuardado: (actualizado: Order) => void;
   // 409 PEDIDO_CON_PROPUESTAS o PEDIDO_NO_ABIERTO: la página relee el pedido.
@@ -144,7 +148,9 @@ export function EditarPedidoModal({
   const [titulo, setTitulo] = useState(pedido.titulo);
   const [descripcion, setDescripcion] = useState(pedido.descripcion);
   const [barrio, setBarrio] = useState(pedido.barrio);
-  const [costo, setCosto] = useState(pedido.costoAproximado != null ? String(pedido.costoAproximado) : '');
+  // El chip se mantiene aunque se edite el título; solo se quita a mano.
+  const [tipo, setTipo] = useState<string | null>(pedido.tipoTrabajo ?? null);
+  const tipos = tiposDeTrabajo(rubro);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -153,21 +159,14 @@ export function EditarPedidoModal({
 
   const t = titulo.trim();
   const d = descripcion.trim();
-  const costoNumero = costo.trim() === '' ? null : Number(costo);
-  const costoValido = costoNumero === null || (Number.isFinite(costoNumero) && costoNumero >= 0);
   const invalido =
-    !t ||
-    !d ||
-    !barrio ||
-    t.length > LIMITES_PEDIDO.titulo ||
-    d.length > LIMITES_PEDIDO.descripcion ||
-    !costoValido;
+    !t || !d || !barrio || t.length > LIMITES_PEDIDO.titulo || d.length > LIMITES_PEDIDO.descripcion;
 
   const cambios: EdicionPedido = {};
   if (t !== pedido.titulo) cambios.titulo = t;
   if (d !== pedido.descripcion) cambios.descripcion = d;
   if (barrio !== pedido.barrio) cambios.barrio = barrio;
-  if (costoValido && costoNumero !== (pedido.costoAproximado ?? null)) cambios.costoAproximado = costoNumero;
+  if (tipo !== (pedido.tipoTrabajo ?? null)) cambios.tipoTrabajo = tipo;
   const sinCambios = Object.keys(cambios).length === 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -238,31 +237,37 @@ export function EditarPedidoModal({
             ))}
           </select>
         </div>
-        <div>
-          <label htmlFor="editar-costo" className="block text-sm font-medium text-gray-700 mb-1">
-            Costo aproximado (ARS) <span className="font-normal text-gray-400">(opcional)</span>
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="editar-costo"
-              type="number"
-              min="0"
-              inputMode="numeric"
-              value={costo}
-              onChange={(e) => setCosto(e.target.value)}
-              onKeyDown={(e) => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
-              placeholder="Sin costo aproximado"
-              disabled={isSubmitting}
-              className={cn(inputClass, 'flex-1 min-w-0')}
-            />
-            {costo !== '' && (
-              <Button type="button" variant="outline" onClick={() => setCosto('')} disabled={isSubmitting}>
-                Borrar
-              </Button>
-            )}
+        {(tipos.length > 0 || tipo) && (
+          <div className="space-y-2" data-testid="editar-tipo-trabajo">
+            <p className="text-sm font-medium text-gray-700">
+              Tipo de trabajo <span className="font-normal text-gray-400">(opcional)</span>
+            </p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de trabajo">
+              {/* Un chip que ya no está en el catálogo se muestra igual para poder quitarlo. */}
+              {[...(tipo && !tipos.some((x) => x.titulo === tipo) ? [tipo] : []), ...tipos.map((x) => x.titulo)].map((titulo) => {
+                const activo = tipo === titulo;
+                return (
+                  <button
+                    key={titulo}
+                    type="button"
+                    aria-pressed={activo}
+                    onClick={() => setTipo(activo ? null : titulo)}
+                    disabled={isSubmitting}
+                    className={cn(
+                      'px-3 py-1.5 rounded-full border text-sm transition-colors text-left',
+                      activo
+                        ? 'bg-teal-700 border-teal-700 text-white'
+                        : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+                    )}
+                  >
+                    {titulo}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-gray-500">Sirve para estimar el rango de ofertas. Tocalo de nuevo para quitarlo.</p>
           </div>
-          {!costoValido && <p className="text-xs text-red-600 mt-1">Ingresá un número mayor o igual a 0.</p>}
-        </div>
+        )}
         {sinCambios && !invalido && <p className="text-xs text-gray-500">Todavía no cambiaste nada.</p>}
         <div className="flex gap-3">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
