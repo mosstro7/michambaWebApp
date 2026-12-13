@@ -441,7 +441,7 @@ function SeccionResenas({ ficha, autor }: { ficha: FichaUsuario; autor: 'cliente
   const ocultas = resenas.filter((r) => r.oculta).length;
   return (
     <Seccion titulo="Reseñas recibidas" cantidad={resenas.length} testId="ficha-resenas">
-      <p className="flex items-center gap-1.5 text-sm mb-3" data-testid="ficha-reputacion">
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm mb-3" data-testid="ficha-reputacion">
         <Star size={15} className="text-amber-400 fill-amber-400" aria-hidden="true" />
         {rep && rep.promedio != null && rep.cantidad > 0 ? (
           <>
