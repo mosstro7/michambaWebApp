@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, Megaphone } from 'lucide-react';
+import { Bell, ChevronDown, Megaphone, MessageCircle } from 'lucide-react';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { Notificacion } from '@/types';
 import { cn } from '@/utils';
@@ -35,6 +35,7 @@ function esLarga(n: Notificacion) {
 // oficios y las de pasar a Premium no traen nada: la nueva lleva al admin a su
 // panel y el resultado (aprobada o rechazada) lleva al especialista a su Perfil
 // (oficios y sección Plan).
+// MENSAJE_NUEVO trae chatId y va al chat (abrirlo la marca leída en el backend).
 // CALIFICACION_RECIBIDA (solo al especialista) va a su perfil público, donde
 // están las reseñas, aunque traiga pedidoId. PEDIDO_FINALIZADO y
 // PEDIDO_CANCELADO invitan a reseñar "desde el chat": van al chat o al pedido.
@@ -169,13 +170,22 @@ export function NotificationBell() {
                       n.leido ? 'bg-white hover:bg-gray-50' : 'bg-teal-50 hover:bg-teal-100',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'mt-1.5 w-2 h-2 rounded-full flex-shrink-0',
-                        n.leido ? 'bg-transparent' : 'bg-teal-600',
-                      )}
-                      aria-hidden="true"
-                    />
+                    {n.tipo === 'MENSAJE_NUEVO' ? (
+                      // Mensaje de chat: ícono en lugar del punto (relleno si no está leída).
+                      <MessageCircle
+                        size={16}
+                        className={cn('mt-0.5 flex-shrink-0', n.leido ? 'text-gray-400' : 'text-teal-600 fill-teal-100')}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span
+                        className={cn(
+                          'mt-1.5 w-2 h-2 rounded-full flex-shrink-0',
+                          n.leido ? 'bg-transparent' : 'bg-teal-600',
+                        )}
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="flex-1 min-w-0">
                       {esAviso && (
                         <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 mb-0.5">
