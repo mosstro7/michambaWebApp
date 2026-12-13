@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getMyProposals, getChats } from '@/lib/api';
+import { getMyProposals } from '@/lib/api';
+import { useChatStore } from '@/store/chatStore';
+import { NoLeidosBadge, horaMensaje } from '@/components/ui/NoLeidos';
 import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
@@ -20,7 +22,9 @@ type Tab = 'trabajos' | 'propuestas';
 
 export function MyJobs() {
   const [activeTab, setActiveTab] = useState<Tab>('trabajos');
-  const [chats, setChats] = useState<Chat[]>([]);
+  // Los chats viven en el store: el socket de notificaciones los actualiza en
+  // vivo (chat:actualizado) sin recargar la pantalla.
+  const chats = useChatStore((s) => s.chats) ?? [];
   const [allProposals, setAllProposals] = useState<ProposalWithOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,9 +32,8 @@ export function MyJobs() {
   const { plan, cupo, solicitudPlan, setSolicitudPlan, refresh: refreshCupo } = useCupo(isEspecialista);
 
   useEffect(() => {
-    Promise.all([getChats(), getMyProposals()])
-      .then(([chatsData, proposalsData]) => {
-        setChats(chatsData);
+    Promise.all([useChatStore.getState().load(), getMyProposals()])
+      .then(([, proposalsData]) => {
         setAllProposals(proposalsData);
       })
       .catch((err) => setError(err.message || 'Error al cargar'))
@@ -177,10 +180,13 @@ function ChatJobCard({ chat }: { chat: Chat }) {
   const cliente = pedido?.cliente;
   const nombreCliente = cliente ? `${cliente.nombre} ${cliente.apellido}`.trim() : null;
   const ultimoMensaje = chat.ultimoMensaje?.contenido || chat.ultimoMensaje?.content;
+  const noLeidos = chat.mensajesNoLeidos ?? 0;
+  const miId = useAuthStore((s) => s.user?.id);
+  const esMio = !!miId && chat.ultimoMensaje?.remitenteId === miId;
 
   return (
-    <Link to={`/chats/${chat.id}`}>
-      <Card className="hover:border-teal-500 transition-colors">
+    <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
+      <Card className={cn('hover:border-teal-500 transition-colors', noLeidos > 0 && 'border-teal-500 bg-teal-50/40')}>
         <div className="flex items-start gap-3">
           {cliente ? (
             <Avatar
@@ -196,7 +202,17 @@ function ChatJobCard({ chat }: { chat: Chat }) {
           )}
 
           <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-gray-900 truncate">{pedido?.titulo || 'Pedido'}</h3>
+            <div className="flex items-baseline gap-2">
+              <h3 className="flex-1 min-w-0 font-bold text-gray-900 truncate">{pedido?.titulo || 'Pedido'}</h3>
+              {chat.ultimoMensaje?.createdAt && (
+                <span
+                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-teal-700 font-semibold' : 'text-gray-400')}
+                  data-testid="chat-hora"
+                >
+                  {horaMensaje(chat.ultimoMensaje.createdAt)}
+                </span>
+              )}
+            </div>
             {nombreCliente ? (
               <p className="text-sm text-teal-700 font-medium">
                 {nombreCliente}
@@ -205,7 +221,15 @@ function ChatJobCard({ chat }: { chat: Chat }) {
             ) : (
               <p className="text-sm text-gray-400 italic">Cliente</p>
             )}
-            <p className="text-sm text-gray-400 truncate mt-1">{ultimoMensaje || 'Sin mensajes aún'}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <p
+                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-gray-900 font-semibold' : 'text-gray-400')}
+                data-testid="chat-ultimo"
+              >
+                {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
+              </p>
+              <NoLeidosBadge count={noLeidos} className="flex-shrink-0" />
+            </div>
           </div>
         </div>
 

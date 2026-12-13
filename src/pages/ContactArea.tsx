@@ -1,41 +1,54 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { getMyOrders, getChatByOrder } from '@/lib/api';
-import { Chat, Order, estaInactivo } from '@/types';
+import { Chat, estaInactivo } from '@/types';
+import { useChatStore } from '@/store/chatStore';
+import { useAuthStore } from '@/store/authStore';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
+import { NoLeidosBadge, horaMensaje } from '@/components/ui/NoLeidos';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { cn } from '@/utils';
 
-interface OrderChats {
-  order: Order;
+interface PedidoChats {
+  pedidoId: string;
+  titulo: string;
   chats: Chat[];
 }
 
+// Agrupa los chats de GET /chats por pedido. El orden de los grupos sigue al
+// de la lista (el chat con el último mensaje más nuevo arriba).
+function agruparPorPedido(chats: Chat[]): PedidoChats[] {
+  const grupos = new Map<string, PedidoChats>();
+  for (const chat of chats) {
+    const pedidoId = chat.pedido?.id ?? chat.pedidoId ?? chat.id;
+    let g = grupos.get(pedidoId);
+    if (!g) {
+      g = { pedidoId, titulo: chat.pedido?.titulo || 'Pedido', chats: [] };
+      grupos.set(pedidoId, g);
+    }
+    g.chats.push(chat);
+  }
+  return [...grupos.values()];
+}
+
 export function ContactArea() {
-  const [orderChats, setOrderChats] = useState<OrderChats[]>([]);
+  // Los chats viven en el store: el socket de notificaciones los actualiza en
+  // vivo (chat:actualizado) sin recargar la pantalla.
+  const chats = useChatStore((s) => s.chats);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getMyOrders()
-      .then(async (orders) => {
-        const results = await Promise.all(
-          orders.map(async (order) => {
-            try {
-              const chats = await getChatByOrder(order.id);
-              return { order, chats };
-            } catch {
-              return { order, chats: [] as Chat[] };
-            }
-          }),
-        );
-        setOrderChats(results.filter((r) => r.chats.length > 0));
-      })
+    useChatStore
+      .getState()
+      .load()
       .catch((err) => setError(err.message || 'Error al cargar'))
       .finally(() => setIsLoading(false));
   }, []);
+
+  const grupos = useMemo(() => agruparPorPedido(chats ?? []), [chats]);
 
   if (isLoading) {
     return (
@@ -63,7 +76,7 @@ export function ContactArea() {
         <p className="text-gray-500 text-sm">Tus chats con especialistas, por pedido</p>
       </div>
 
-      {orderChats.length === 0 ? (
+      {grupos.length === 0 ? (
         <div className="py-16 text-center space-y-2">
           <p className="text-gray-500 font-medium">No tenés chats activos</p>
           <p className="text-sm text-gray-400">
@@ -72,8 +85,8 @@ export function ContactArea() {
         </div>
       ) : (
         <div className="space-y-6">
-          {orderChats.map(({ order, chats }) => (
-            <OrderContactGroup key={order.id} order={order} chats={chats} />
+          {grupos.map((g) => (
+            <OrderContactGroup key={g.pedidoId} titulo={g.titulo} chats={g.chats} />
           ))}
         </div>
       )}
@@ -81,10 +94,10 @@ export function ContactArea() {
   );
 }
 
-function OrderContactGroup({ order, chats }: { order: Order; chats: Chat[] }) {
+function OrderContactGroup({ titulo, chats }: { titulo: string; chats: Chat[] }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-bold text-gray-900 px-1">{order.titulo}</h3>
+      <h3 className="font-bold text-gray-900 px-1">{titulo}</h3>
       <div className="space-y-2">
         {chats.map((chat) => (
           <SpecialistChatRow key={chat.id} chat={chat} />
@@ -100,10 +113,13 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
     ? `${especialista.nombre} ${especialista.apellido}`.trim()
     : 'Especialista';
   const ultimoMensaje = chat.ultimoMensaje?.contenido || chat.ultimoMensaje?.content;
+  const noLeidos = chat.mensajesNoLeidos ?? 0;
+  const miId = useAuthStore((s) => s.user?.id);
+  const esMio = !!miId && chat.ultimoMensaje?.remitenteId === miId;
 
   return (
-    <Link to={`/chats/${chat.id}`}>
-      <Card className="hover:border-teal-500 transition-colors">
+    <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
+      <Card className={cn('hover:border-teal-500 transition-colors', noLeidos > 0 && 'border-teal-500 bg-teal-50/40')}>
         <div className="flex items-center gap-3">
           <Avatar
             nombre={especialista?.nombre || 'E'}
@@ -112,14 +128,29 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
             size="md"
           />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900 truncate">{nombreEspecialista}</p>
+            <div className="flex items-baseline gap-2">
+              <p className="flex-1 min-w-0 font-semibold text-gray-900 truncate">{nombreEspecialista}</p>
+              {chat.ultimoMensaje?.createdAt && (
+                <span
+                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-teal-700 font-semibold' : 'text-gray-400')}
+                  data-testid="chat-hora"
+                >
+                  {horaMensaje(chat.ultimoMensaje.createdAt)}
+                </span>
+              )}
+            </div>
             {estaInactivo(especialista) && <CuentaDesactivadaBadge className="mb-0.5" />}
-            <p className="text-sm text-gray-400 truncate">{ultimoMensaje || 'Sin mensajes aún'}</p>
+            <div className="flex items-center gap-2">
+              <p
+                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-gray-900 font-semibold' : 'text-gray-400')}
+                data-testid="chat-ultimo"
+              >
+                {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
+              </p>
+              <NoLeidosBadge count={noLeidos} className="flex-shrink-0" />
+            </div>
           </div>
-          <div className="flex items-center gap-1 text-sm text-teal-600 font-medium flex-shrink-0">
-            Abrir chat
-            <ArrowRight size={16} />
-          </div>
+          <ArrowRight size={16} className="text-teal-600 flex-shrink-0" />
         </div>
       </Card>
     </Link>
