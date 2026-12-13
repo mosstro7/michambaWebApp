@@ -10,6 +10,9 @@ import {
 interface NotificationState {
   items: Notificacion[];
   unreadCount: number;
+  // La última que llegó por socket (no las de load). Las pantallas que tienen
+  // que releer datos al llegar una (ver useAlLlegarNotificacion) la miran.
+  ultima: Notificacion | null;
   // Trae la primera página y el contador del servidor (reemplaza lo local).
   load: () => Promise<void>;
   // Suma una que llegó por socket; si ya está (mismo id) no hace nada.
@@ -31,6 +34,7 @@ let generation = 0;
 export const useNotificationStore = create<NotificationState>()((set, get) => ({
   items: [],
   unreadCount: 0,
+  ultima: null,
 
   load: async () => {
     const gen = ++generation;
@@ -58,6 +62,7 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
     set((state) => ({
       items: [n, ...state.items],
       unreadCount: n.leido ? state.unreadCount : state.unreadCount + 1,
+      ultima: n,
     }));
   },
 
@@ -106,6 +111,6 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
 
   reset: () => {
     generation++;
-    set({ items: [], unreadCount: 0 });
+    set({ items: [], unreadCount: 0, ultima: null });
   },
 }));

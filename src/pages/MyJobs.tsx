@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getMyProposals } from '@/lib/api';
 import { useChatStore } from '@/store/chatStore';
 import { NoLeidosBadge, horaMensaje } from '@/components/ui/NoLeidos';
+import { useEstadosChatsEspecialista, separarPorEstado, type InfoChat } from '@/hooks/useEstadosChats';
+import { EstadoTrabajoBadges, TituloTerminados } from '@/components/ui/EstadoTrabajoBadge';
 import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
@@ -24,7 +26,8 @@ export function MyJobs() {
   const [activeTab, setActiveTab] = useState<Tab>('trabajos');
   // Los chats viven en el store: el socket de notificaciones los actualiza en
   // vivo (chat:actualizado) sin recargar la pantalla.
-  const chats = useChatStore((s) => s.chats) ?? [];
+  const chatsStore = useChatStore((s) => s.chats);
+  const chats = useMemo(() => chatsStore ?? [], [chatsStore]);
   const [allProposals, setAllProposals] = useState<ProposalWithOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,6 +42,14 @@ export function MyJobs() {
       .catch((err) => setError(err.message || 'Error al cargar'))
       .finally(() => setIsLoading(false));
   }, []);
+
+  // Estado del trabajo de cada chat (de sus propias propuestas) y separación:
+  // primero los activos, después los terminados.
+  const infoChats = useEstadosChatsEspecialista(chats, isLoading ? null : allProposals);
+  const { activos, terminados } = useMemo(
+    () => separarPorEstado(chats, (c) => infoChats.get(c.id)),
+    [chats, infoChats],
+  );
 
   if (isLoading) {
     return (
@@ -86,7 +97,8 @@ export function MyJobs() {
           active={activeTab === 'trabajos'}
           icon={<Briefcase size={15} />}
           label="Mis Trabajos"
-          count={chats.length}
+          count={activos.length}
+          countLabel={`${activos.length} activo${activos.length !== 1 ? 's' : ''}`}
           onClick={() => setActiveTab('trabajos')}
         />
         <TabButton
@@ -106,9 +118,20 @@ export function MyJobs() {
           />
         ) : (
           <div className="space-y-3">
-            {chats.map((chat) => (
-              <ChatJobCard key={chat.id} chat={chat} />
+            {activos.length === 0 && (
+              <p className="text-sm text-gray-400 text-center py-4">No tenés trabajos activos.</p>
+            )}
+            {activos.map((chat) => (
+              <ChatJobCard key={chat.id} chat={chat} info={infoChats.get(chat.id)} />
             ))}
+            {terminados.length > 0 && (
+              <>
+                <TituloTerminados cantidad={terminados.length} />
+                {terminados.map((chat) => (
+                  <ChatJobCard key={chat.id} chat={chat} info={infoChats.get(chat.id)} />
+                ))}
+              </>
+            )}
           </div>
         )
       ) : propuestas.length === 0 ? (
@@ -132,12 +155,15 @@ function TabButton({
   icon,
   label,
   count,
+  countLabel,
   onClick,
 }: {
   active: boolean;
   icon: React.ReactNode;
   label: string;
   count: number;
+  // Aclaración del número (title y lector de pantalla), p. ej. "2 activos".
+  countLabel?: string;
   onClick: () => void;
 }) {
   return (
@@ -153,6 +179,8 @@ function TabButton({
       {icon}
       {label}
       <span
+        title={countLabel}
+        aria-label={countLabel}
         className={cn(
           'text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-0.5',
           active ? 'bg-teal-100 text-teal-700' : 'bg-gray-100 text-gray-500',
@@ -175,7 +203,8 @@ function EmptyState({ message, detail }: { message: string; detail: string }) {
 
 // ─── Tarjeta de chat activo ──────────────────────────────────────────────────
 
-function ChatJobCard({ chat }: { chat: Chat }) {
+function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
+  const terminado = info?.estado ? !info.estado.activo : false;
   const pedido = chat.pedido;
   const cliente = pedido?.cliente;
   const nombreCliente = cliente ? `${cliente.nombre} ${cliente.apellido}`.trim() : null;
@@ -186,7 +215,13 @@ function ChatJobCard({ chat }: { chat: Chat }) {
 
   return (
     <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
-      <Card className={cn('hover:border-teal-500 transition-colors', noLeidos > 0 && 'border-teal-500 bg-teal-50/40')}>
+      <Card
+        className={cn(
+          'hover:border-teal-500 transition-colors',
+          terminado && 'bg-gray-50/80',
+          noLeidos > 0 && 'border-teal-500 bg-teal-50/40',
+        )}
+      >
         <div className="flex items-start gap-3">
           {cliente ? (
             <Avatar
@@ -233,9 +268,12 @@ function ChatJobCard({ chat }: { chat: Chat }) {
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between text-sm text-gray-500">
-          <span>Abrir chat</span>
-          <ArrowRight size={16} className="text-teal-600" />
+        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-sm text-gray-500">
+          <EstadoTrabajoBadges info={info} className="min-w-0" />
+          <span className="flex items-center gap-1 flex-shrink-0 ml-auto">
+            Abrir chat
+            <ArrowRight size={16} className="text-teal-600" />
+          </span>
         </div>
       </Card>
     </Link>

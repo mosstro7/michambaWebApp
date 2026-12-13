@@ -5,6 +5,7 @@ import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { useAuthStore } from '@/store/authStore';
 import { getMyOrders, getFeed, type AlcanceFeed, type FeedResponse } from '@/lib/api';
 import { useCategorias } from '@/hooks/useCategorias';
+import { useAlLlegarNotificacion } from '@/hooks/useAlLlegarNotificacion';
 import { Role, OrderStatus, Order, type ClienteResumen } from '@/types';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
@@ -120,6 +121,10 @@ function EspecialistaDashboard() {
   // resultado ya filtrado, el selector quedaría con un solo barrio.
   const [barrios, setBarrios] = useState<string[]>([]);
   const requestId = useRef(0);
+  // Se incrementa cuando el admin aprueba un cambio de oficios: el feed se
+  // vuelve a pedir y aparecen los pedidos del oficio nuevo sin recargar.
+  const [recarga, setRecarga] = useState(0);
+  useAlLlegarNotificacion(['SOLICITUD_APROBADA'], () => setRecarga((r) => r + 1));
 
   useEffect(() => {
     const current = ++requestId.current;
@@ -141,7 +146,7 @@ function EspecialistaDashboard() {
       .finally(() => {
         if (current === requestId.current) setIsFetching(false);
       });
-  }, [alcance, selected, barrioFilter]);
+  }, [alcance, selected, barrioFilter, recarga]);
 
   const oficios = feed?.oficios ?? [];
   // En 'otros' los chips son los rubros que no son suyos.
