@@ -95,7 +95,8 @@ export function useEstadosChatsCliente(chats: Chat[]): Map<string, InfoChat> {
       // nada que un estado inventado).
       const estado =
         listo && ps
-          ? estadoTrabajo(propuestaDelChat(chat, ps, (x) => x.pedidoId), 'cliente', chat.pedido?.estado, canceladoPor[pedidoId])
+          ? // GET /proposals?orderId= no trae pedidoId en cada propuesta: ya son todas de ese pedido.
+            estadoTrabajo(propuestaDelChat(chat, ps, () => pedidoId), 'cliente', chat.pedido?.estado, canceladoPor[pedidoId])
           : undefined;
       m.set(chat.id, { estado, resenaPendiente: pendientes.has(chat.id) });
     }
