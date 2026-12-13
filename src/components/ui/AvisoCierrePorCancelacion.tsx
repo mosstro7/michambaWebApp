@@ -1,7 +1,33 @@
-import { Ban, ShieldAlert } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import type { CanceladoPor } from '@/types';
 import { textoCierrePorCancelacion } from '@/lib/propuestas';
 import { cn } from '@/utils';
+
+// Aviso fuerte de que un trabajo o una propuesta se cortó: rojo, con ícono de
+// alerta y en negrita (antes era gris y pasaba desapercibido).
+export function AvisoAlerta({
+  titulo,
+  detalle,
+  className,
+}: {
+  titulo: string;
+  detalle?: string;
+  className?: string;
+}) {
+  return (
+    <div
+      role="status"
+      data-testid="aviso-rojo"
+      className={cn('flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-300 px-3 py-2.5', className)}
+    >
+      <AlertTriangle size={18} className="flex-shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-red-700">{titulo}</p>
+        {detalle && <p className="text-xs text-red-700/80 mt-0.5">{detalle}</p>}
+      </div>
+    </div>
+  );
+}
 
 // Para el especialista: su propuesta PENDIENTE quedó cerrada porque el pedido se
 // canceló o se dio de baja. No hubo trabajo: no lleva reseña ni consume cupo.
@@ -13,17 +39,28 @@ export function AvisoCierrePorCancelacion({
   canceladoPor?: CanceladoPor | null;
   className?: string;
 }) {
-  const Icono = canceladoPor === 'ADMIN' ? ShieldAlert : Ban;
   return (
-    <div
-      role="status"
-      className={cn('flex items-start gap-2 rounded-xl bg-gray-100 border border-gray-200 px-3 py-2.5 text-sm', className)}
-    >
-      <Icono size={16} className="flex-shrink-0 mt-0.5 text-gray-500" aria-hidden="true" />
-      <div>
-        <p className="font-semibold text-gray-800">{textoCierrePorCancelacion(canceladoPor)}</p>
-        <p className="text-xs text-gray-500">Tu propuesta quedó cerrada y no te consume cupo.</p>
-      </div>
-    </div>
+    <AvisoAlerta
+      titulo={textoCierrePorCancelacion(canceladoPor)}
+      detalle="Tu propuesta quedó cerrada y no te consume cupo."
+      className={className}
+    />
+  );
+}
+
+// Para el especialista: el trabajo que le habían aceptado se canceló.
+export function AvisoTrabajoCancelado({
+  canceladoPor,
+  className,
+}: {
+  canceladoPor?: CanceladoPor | null;
+  className?: string;
+}) {
+  return (
+    <AvisoAlerta
+      titulo={canceladoPor === 'ADMIN' ? 'Pedido dado de baja por moderación' : 'El cliente canceló el trabajo'}
+      detalle="Se canceló después de que aceptaran tu propuesta."
+      className={className}
+    />
   );
 }

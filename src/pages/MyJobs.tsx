@@ -7,8 +7,8 @@ import { useEstadosChatsEspecialista, separarPorEstado, type InfoChat } from '@/
 import { EstadoTrabajoBadges, TituloTerminados } from '@/components/ui/EstadoTrabajoBadge';
 import { Chat, ProposalWithOrder, Role, estaInactivo } from '@/types';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
-import { esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
-import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
+import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { AvisoAlerta, AvisoCierrePorCancelacion, AvisoTrabajoCancelado } from '@/components/ui/AvisoCierrePorCancelacion';
 import { useAuthStore } from '@/store/authStore';
 import { useCupo } from '@/hooks/useCupo';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
@@ -298,23 +298,19 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
   const navigate = useNavigate();
   const isPedidoCancelado = esCanceladaPorCliente(proposal, pedido?.estado);
   const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
+  const abandonada = esAbandonada(proposal);
   const estado = estadoVisible(proposal, 'especialista', pedido?.estado, pedido?.canceladoPor);
 
   return (
     <Card
       className={cn(
         'transition-colors',
-        isPedidoCancelado ? 'border-red-200' : cerradaPorCancelacion ? 'border-gray-200 bg-gray-50/60' : 'hover:border-gray-300',
+        isPedidoCancelado || cerradaPorCancelacion || abandonada ? 'border-red-200' : 'hover:border-gray-300',
       )}
     >
-      {isPedidoCancelado && (
-        <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
-          <p className="text-white font-bold uppercase tracking-wide text-xs">
-            Trabajo cancelado por el cliente
-          </p>
-        </div>
-      )}
+      {isPedidoCancelado && <AvisoTrabajoCancelado canceladoPor={pedido?.canceladoPor} className="mb-4" />}
       {cerradaPorCancelacion && <AvisoCierrePorCancelacion canceladoPor={pedido?.canceladoPor} className="mb-4" />}
+      {abandonada && <AvisoAlerta titulo="Te retiraste del trabajo" detalle="Fue después de que te aceptaran." className="mb-4" />}
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

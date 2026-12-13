@@ -66,7 +66,7 @@ import {
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
-import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
+import { AvisoAlerta, AvisoCierrePorCancelacion, AvisoTrabajoCancelado } from '@/components/ui/AvisoCierrePorCancelacion';
 import { EstimacionRango } from '@/components/pedido/EstimacionPrecio';
 import { RatingStars } from '@/components/ui/Resenas';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
@@ -694,7 +694,7 @@ export function OrderDetail() {
           <Card
             className={cn(
               miCerradaPorCancelacion
-                ? 'border-gray-200 bg-gray-50/60'
+                ? 'border-red-200'
                 : esCanceladaPorCliente(miPropuesta, order.estado)
                 ? 'border-red-200'
                 : miPropuesta.estado === ProposalStatus.ACEPTADA
@@ -702,7 +702,7 @@ export function OrderDetail() {
                 : miPropuesta.estado === ProposalStatus.RECHAZADA
                 ? 'border-red-200 bg-red-50/20'
                 : miAbandonada
-                ? 'border-amber-200 bg-amber-50/30'
+                ? 'border-red-200'
                 : miPropuesta.estado === ProposalStatus.RETIRADA
                 ? 'border-gray-200 bg-gray-50/60'
                 : '',
@@ -712,11 +712,7 @@ export function OrderDetail() {
               <AvisoCierrePorCancelacion canceladoPor={order.canceladoPor} className="mb-4" />
             )}
             {esCanceladaPorCliente(miPropuesta, order.estado) && (
-              <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
-                <p className="text-white font-bold uppercase tracking-wide text-xs">
-                  Trabajo cancelado por el cliente
-                </p>
-              </div>
+              <AvisoTrabajoCancelado canceladoPor={order.canceladoPor} className="mb-4" />
             )}
             {miPropuesta.estado === ProposalStatus.ACEPTADA && !esCanceladaPorCliente(miPropuesta, order.estado) && (
               <div className="flex items-center gap-2 text-teal-700 text-sm font-medium mb-4">
@@ -731,10 +727,11 @@ export function OrderDetail() {
               </div>
             )}
             {miAbandonada ? (
-              <div className="flex items-start gap-2 text-amber-800 text-sm font-medium mb-4">
-                <X size={16} className="flex-shrink-0 mt-0.5" />
-                Te retiraste del trabajo después de que te aceptaran. Esta propuesta ya no se puede reactivar ni editar.
-              </div>
+              <AvisoAlerta
+                titulo="Te retiraste del trabajo"
+                detalle="Fue después de que te aceptaran. Esta propuesta ya no se puede reactivar ni editar."
+                className="mb-4"
+              />
             ) : miPropuesta.estado === ProposalStatus.RETIRADA && (
               <div className="flex items-center gap-2 text-gray-500 text-sm font-medium mb-4">
                 <X size={16} />
@@ -1565,7 +1562,7 @@ function ProposalCard({
           : isRechazada
           ? 'opacity-50'
           : isAbandonada
-          ? 'border-amber-200 bg-amber-50/30'
+          ? 'border-red-200'
           : isRetirada || isCerradaPorCancelacion
           ? 'opacity-60 border-gray-200'
           : 'hover:border-teal-400',
@@ -1643,12 +1640,16 @@ function ProposalCard({
 
       {!isRechazada && (
         <>
-          {isRetirada && (
+          {isAbandonada ? (
+            <AvisoAlerta
+              titulo="El especialista se retiró del trabajo"
+              detalle="Fue después de que aceptaras su propuesta."
+              className="mb-3"
+            />
+          ) : isRetirada && (
             <div className="flex items-center gap-2 text-gray-500 text-sm mb-3 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
               <X size={14} className="flex-shrink-0" />
-              {isAbandonada
-                ? 'El especialista se retiró del trabajo después de ser aceptado'
-                : 'El especialista retiró esta propuesta'}
+              El especialista retiró esta propuesta
             </div>
           )}
 
