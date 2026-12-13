@@ -56,7 +56,6 @@ import {
   Shuffle,
   Pencil,
   Ban,
-  Wallet,
 } from 'lucide-react';
 import {
   CancelarPedidoModal,
@@ -68,6 +67,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
 import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
 import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
+import { EstimacionRango } from '@/components/pedido/EstimacionPrecio';
 import { RatingStars } from '@/components/ui/Resenas';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 import { ActividadLista } from '@/components/admin/ActividadLista';
@@ -417,11 +417,10 @@ export function OrderDetail() {
         <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed whitespace-pre-line break-words">
           {order.descripcion}
         </p>
-        {order.costoAproximado != null && (
-          <p className="mt-3 flex items-center gap-1.5 text-sm text-gray-600">
-            <Wallet size={14} className="text-gray-400" aria-hidden="true" />
-            Costo aproximado: <span className="font-semibold text-gray-900">{formatCurrency(order.costoAproximado)}</span>
-          </p>
+        {/* Solo llega al cliente dueño y al admin; el especialista no recibe la clave.
+            Reemplaza al costo aproximado que antes escribía el cliente. */}
+        {order.estimacion && (isOwner || user?.rol === Role.ADMIN) && (
+          <EstimacionRango estimacion={order.estimacion} rubro={categoryName} className="mt-3" />
         )}
         {id && (
           <div className="mt-4">
@@ -545,11 +544,14 @@ export function OrderDetail() {
       {editarOpen && (
         <EditarPedidoModal
           pedido={order}
+          rubro={categoryName}
           onClose={() => setEditarOpen(false)}
           onGuardado={(actualizado) => {
             setEditarOpen(false);
             // La respuesta no trae propuestas ni solicitud: se conservan.
             setOrder((prev) => (prev ? { ...prev, ...actualizado } : prev));
+            // Otro tipo de trabajo cambia el rango estimado: se relee el pedido.
+            if ((actualizado.tipoTrabajo ?? null) !== (order.tipoTrabajo ?? null)) recargarPedido();
             setAvisoOk(true);
             setAvisoPedido('Guardamos los cambios del pedido.');
           }}

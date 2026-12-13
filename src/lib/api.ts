@@ -607,8 +607,8 @@ export interface EdicionPedido {
   titulo?: string;
   descripcion?: string;
   barrio?: string;
-  // null: lo borra.
-  costoAproximado?: number | null;
+  // Chip de "Trabajos comunes". null: lo borra. Nunca "" (400).
+  tipoTrabajo?: string | null;
 }
 
 // Solo el CLIENTE dueño, con el pedido ABIERTO y sin propuestas PENDIENTE.
