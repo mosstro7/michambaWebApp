@@ -93,6 +93,15 @@ export function OrderDetail() {
   // El backend respondió 403 OFICIO_NO_CORRESPONDE al proponer.
   const [rechazoOficio, setRechazoOficio] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  // Cupo del plan gratuito para el botón de la página (el modal tiene el suyo).
+  const {
+    plan: planPagina,
+    cupo: cupoPagina,
+    solicitudPlan: solicitudPagina,
+    setSolicitudPlan: setSolicitudPagina,
+    refresh: refreshCupoPagina,
+  } = useCupo(isEspecialista);
+  const sinCupoPagina = cupoAgotado(planPagina, cupoPagina);
   const [chats, setChats] = useState<Chat[]>([]);
   const [miPropuesta, setMiPropuesta] = useState<Proposal | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -270,6 +279,7 @@ export function OrderDetail() {
   // ESPECIALISTA: recargar el pedido para que "Mi Propuesta" aparezca sola
   const handleProposalCreated = () => {
     if (!id) return;
+    refreshCupoPagina();
     getOrder(id)
       .then((data) => setOrder(data))
       .catch((err) => console.error('[OrderDetail] getOrder tras crear propuesta:', err));
@@ -895,9 +905,26 @@ export function OrderDetail() {
               El pedido volvió a estar abierto. Podés enviar una propuesta nueva.
             </p>
           )}
-          <Button className="w-full" onClick={() => setModalOpen(true)} disabled={!esDeMisOficios || clienteInactivo}>
+          <Button
+            className="w-full"
+            onClick={() => setModalOpen(true)}
+            disabled={!esDeMisOficios || clienteInactivo || sinCupoPagina}
+          >
             {misPropuestas.length > 0 ? 'Enviar una propuesta nueva' : 'Enviar mi Propuesta'}
           </Button>
+          {/* Sin cupo: el botón queda deshabilitado con la línea del cupo y "Pasar a Premium". */}
+          {sinCupoPagina && esDeMisOficios && !clienteInactivo && (
+            <div className="mt-3 space-y-2" data-testid="sin-cupo-pagina">
+              <CupoPropuestas plan={planPagina} cupo={cupoPagina} compact />
+              <PedirPremium
+                plan={planPagina}
+                solicitud={solicitudPagina}
+                onSolicitudChange={setSolicitudPagina}
+                onRecargar={refreshCupoPagina}
+                compact
+              />
+            </div>
+          )}
           {clienteInactivo ? (
             <p className="text-xs text-gray-500 mt-2 text-center">
               La cuenta del cliente está desactivada.
