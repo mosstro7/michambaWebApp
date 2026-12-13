@@ -190,6 +190,8 @@ export interface Chat {
   especialistaId: string;
   clienteId?: string;
   createdAt: string;
+  // GET /chats: solo id, estado y desenlace. GET /chats/:id: la propuesta entera.
+  // null: el especialista no tiene propuesta en el pedido.
   propuesta?: {
     id: string;
     estado: ProposalStatus;

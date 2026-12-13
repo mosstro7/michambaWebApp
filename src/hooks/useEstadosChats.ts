@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getCalificacionesPendientes, getMyOrders, getProposalsByOrder } from '@/lib/api';
+import { getCalificacionesPendientes } from '@/lib/api';
 import { estadoTrabajo, propuestaDelChat, type EstadoTrabajo } from '@/lib/estadoTrabajo';
-import type { CanceladoPor, Chat, Proposal, ProposalWithOrder } from '@/types';
+import type { Chat, ProposalWithOrder } from '@/types';
 
 export interface InfoChat {
   // undefined mientras no llegaron las propuestas: la tarjeta no muestra badge.
@@ -41,67 +41,20 @@ export function useEstadosChatsEspecialista(
   }, [chats, propuestas, pendientes]);
 }
 
-// CLIENTE: GET /chats no trae la propuesta ni canceladoPor, y GET /chats/:id
-// marca el chat como leído. Se piden las propuestas de cada pedido con chats
-// (GET /proposals?orderId=, solo lectura) y canceladoPor de GET /orders/mine.
+// CLIENTE: GET /chats trae la propuesta del especialista de cada chat
+// (estado y desenlace) y pedido.canceladoPor, así que no hace falta pedir nada más.
 export function useEstadosChatsCliente(chats: Chat[]): Map<string, InfoChat> {
   const pendientes = useResenasPendientes();
-  const [propuestas, setPropuestas] = useState<Record<string, Proposal[]>>({});
-  const [canceladoPor, setCanceladoPor] = useState<Record<string, CanceladoPor | null | undefined>>({});
-  const [listo, setListo] = useState(false);
-
-  // Clave estable: solo se vuelve a pedir si cambian los pedidos (un mensaje
-  // nuevo reordena la lista pero no cambia los pedidos).
-  const pedidoIds = useMemo(
-    () => [...new Set(chats.map((c) => c.pedido?.id ?? c.pedidoId).filter((id): id is string => !!id))].sort(),
-    [chats],
-  );
-  const clave = pedidoIds.join(',');
-
-  useEffect(() => {
-    if (pedidoIds.length === 0) {
-      setListo(true);
-      return;
-    }
-    let vigente = true;
-    Promise.all([
-      Promise.all(
-        pedidoIds.map((id) =>
-          getProposalsByOrder(id)
-            .then((ps) => [id, ps] as const)
-            .catch(() => [id, null] as const),
-        ),
-      ),
-      getMyOrders().catch(() => []),
-    ]).then(([porPedido, pedidos]) => {
-      if (!vigente) return;
-      const props: Record<string, Proposal[]> = {};
-      for (const [id, ps] of porPedido) if (ps) props[id] = ps;
-      setPropuestas(props);
-      setCanceladoPor(Object.fromEntries(pedidos.map((o) => [o.id, o.canceladoPor])));
-      setListo(true);
-    });
-    return () => {
-      vigente = false;
-    };
-  }, [clave]);
-
   return useMemo(() => {
     const m = new Map<string, InfoChat>();
     for (const chat of chats) {
-      const pedidoId = chat.pedido?.id ?? chat.pedidoId ?? '';
-      const ps = propuestas[pedidoId];
-      // Si las propuestas de ese pedido no se pudieron leer, sin badge (mejor
-      // nada que un estado inventado).
-      const estado =
-        listo && ps
-          ? // GET /proposals?orderId= no trae pedidoId en cada propuesta: ya son todas de ese pedido.
-            estadoTrabajo(propuestaDelChat(chat, ps, () => pedidoId), 'cliente', chat.pedido?.estado, canceladoPor[pedidoId])
-          : undefined;
-      m.set(chat.id, { estado, resenaPendiente: pendientes.has(chat.id) });
+      m.set(chat.id, {
+        estado: estadoTrabajo(chat.propuesta ?? null, 'cliente', chat.pedido?.estado, chat.pedido?.canceladoPor),
+        resenaPendiente: pendientes.has(chat.id),
+      });
     }
     return m;
-  }, [chats, propuestas, canceladoPor, listo, pendientes]);
+  }, [chats, pendientes]);
 }
 
 // Activos primero (por actividad, como viene la lista) y después los
