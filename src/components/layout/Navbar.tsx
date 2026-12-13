@@ -3,18 +3,21 @@ import { LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Avatar } from '@/components/ui/Avatar';
 import { NotificationBell } from './NotificationBell';
+import { NoLeidosBadge } from '@/components/ui/NoLeidos';
+import { useChatStore, totalNoLeidos } from '@/store/chatStore';
 import { Role } from '@/types';
 import { cn } from '@/utils';
 
-const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean }[]> = {
+// chats: el link lleva el total de mensajes sin leer.
+const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean; chats?: boolean }[]> = {
   [Role.CLIENTE]: [
     { to: '/', label: 'Mis Pedidos', end: true },
-    { to: '/contact', label: 'Área de contacto' },
+    { to: '/contact', label: 'Área de contacto', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ESPECIALISTA]: [
     { to: '/', label: 'Feed', end: true },
-    { to: '/my-jobs', label: 'Mis Trabajos' },
+    { to: '/my-jobs', label: 'Mis Trabajos', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ADMIN]: [
@@ -29,6 +32,7 @@ const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean }[]> = 
 export function Navbar() {
   const { user, logout, isAuthenticated } = useAuthStore();
   const links = user?.rol ? NAV_LINKS[user.rol] : [];
+  const noLeidos = useChatStore((s) => totalNoLeidos(s.chats));
 
   return (
     <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 h-16 shadow-sm">
@@ -50,7 +54,7 @@ export function Navbar() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  'hidden md:block px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                  'hidden md:flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
                   isActive
                     ? 'font-bold text-teal-700 bg-teal-50'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
@@ -58,6 +62,7 @@ export function Navbar() {
               }
             >
               {link.label}
+              {link.chats && <NoLeidosBadge count={noLeidos} />}
             </NavLink>
           ))}
         </div>
