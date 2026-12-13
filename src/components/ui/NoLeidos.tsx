@@ -27,7 +27,8 @@ export function horaMensaje(iso: string): string {
   const mismoDia = (a: Date, b: Date) =>
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   if (mismoDia(d, hoy)) {
-    return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit' }).format(d);
+    // h23: "14:13" y no "02:13 p. m." (es-AR usa 12 horas por defecto).
+    return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
   }
   const ayer = new Date(hoy);
   ayer.setDate(hoy.getDate() - 1);
