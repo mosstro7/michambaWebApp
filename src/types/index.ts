@@ -101,6 +101,17 @@ export interface FotoPedido {
   createdAt: string;
 }
 
+// Rango de las ofertas de pedidos parecidos (GET /orders/estimacion y el campo
+// estimacion de GET /orders/:id). TIPO: mismo chip; RUBRO: misma categoría;
+// null: menos de 3 ofertas en el rubro (no se muestra rango).
+export interface EstimacionPrecio {
+  nivel: 'TIPO' | 'RUBRO' | null;
+  desde: number | null;
+  hasta: number | null;
+  mediana: number | null;
+  muestras: number;
+}
+
 export interface Order {
   id: string;
   clienteId: string;
@@ -111,7 +122,13 @@ export interface Order {
   estado: OrderStatus;
   createdAt: string;
   updatedAt: string;
+  // Pedidos viejos: el cliente ya no lo escribe (desde la Tanda S2 se muestra
+  // el rango estimado). Se conserva en el tipo porque el backend lo sigue mandando.
   costoAproximado?: number | null;
+  // Chip de "Trabajos comunes" que eligió el cliente. null: ninguno.
+  tipoTrabajo?: string | null;
+  // Solo para el cliente dueño y el admin (el especialista no recibe la clave).
+  estimacion?: EstimacionPrecio;
   canceladoPor?: CanceladoPor | null;
   canceladoEn?: string | null;
   // El ESPECIALISTA no lo recibe (la clave no viene). null: sin motivo.

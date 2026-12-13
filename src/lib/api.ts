@@ -16,6 +16,7 @@ import type {
   Notificacion,
   OrderStatus,
   FotoPedido,
+  EstimacionPrecio,
 } from '@/types';
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
@@ -255,16 +256,25 @@ export async function getFeed(params: { alcance?: AlcanceFeed; categoriaIds?: st
   return apiFetch<FeedResponse>(`/orders/feed${qs ? `?${qs}` : ''}`);
 }
 
+// tipoTrabajo: el chip elegido. Sin chip se omite (el backend rechaza "").
 export async function createOrder(
   titulo: string,
   descripcion: string,
   categoriaId: string,
   barrio: string,
+  tipoTrabajo?: string | null,
 ) {
   return apiFetch<Order>('/orders', {
     method: 'POST',
-    body: JSON.stringify({ titulo, descripcion, categoriaId, barrio }),
+    body: JSON.stringify({ titulo, descripcion, categoriaId, barrio, ...(tipoTrabajo ? { tipoTrabajo } : {}) }),
   });
+}
+
+// Solo CLIENTE y ADMIN (403 para el especialista). 400 sin categoría o si no existe.
+export async function getEstimacion(categoriaId: string, tipoTrabajo?: string | null) {
+  const q = new URLSearchParams({ categoriaId });
+  if (tipoTrabajo) q.set('tipoTrabajo', tipoTrabajo);
+  return apiFetch<EstimacionPrecio>(`/orders/estimacion?${q}`);
 }
 
 export interface UsuarioAdmin {
