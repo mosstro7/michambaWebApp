@@ -1,17 +1,34 @@
 import type { CupoPropuestas as Cupo, PlanEspecialista } from '@/lib/api';
 import { cn } from '@/utils';
 
+// "dd/mm" en hora de Buenos Aires (la liberación es como mucho 30 días adelante).
 const fechaBuenosAires = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires',
   day: '2-digit',
   month: '2-digit',
-  year: 'numeric',
 });
 
 // true solo para GRATUITO con el cupo agotado. Sin datos, no bloquea: el backend
 // sigue siendo el que decide y su 403 se muestra igual.
 export function cupoAgotado(plan?: PlanEspecialista, cupo?: Cupo): boolean {
   return plan === 'GRATUITO' && !!cupo && cupo.limite != null && cupo.usadas >= cupo.limite;
+}
+
+// Se cuenta lo usado y entre paréntesis lo que queda ("te quedan 5 de 5" se
+// leía al revés). Mismo texto en Mis Trabajos, el modal de propuesta, el
+// detalle del pedido y el Perfil.
+export function textoCupo(plan: PlanEspecialista, cupo: Cupo): string {
+  if (plan === 'PREMIUM' || cupo.limite == null) return 'Plan Premium · propuestas ilimitadas';
+  if (cupoAgotado(plan, cupo)) {
+    let texto = `Plan gratuito · usaste tus ${cupo.limite} de ${cupo.limite} propuestas nuevas.`;
+    if (cupo.proximaLiberacion) {
+      texto += ` Podés volver a enviar el ${fechaBuenosAires.format(new Date(cupo.proximaLiberacion))}.`;
+    }
+    return texto;
+  }
+  const usadas = Math.max(0, cupo.usadas);
+  const quedan = Math.max(0, cupo.limite - usadas);
+  return `Plan gratuito · usaste ${usadas} de ${cupo.limite} propuestas nuevas (te quedan ${quedan})`;
 }
 
 export function CupoPropuestas({
@@ -26,22 +43,8 @@ export function CupoPropuestas({
   className?: string;
 }) {
   if (!plan || !cupo) return null;
-
-  let texto: string;
-  let agotado = false;
-
-  if (plan === 'PREMIUM' || cupo.limite == null) {
-    texto = 'Plan Premium · propuestas ilimitadas';
-  } else if (cupoAgotado(plan, cupo)) {
-    agotado = true;
-    texto = `Plan gratuito · usaste tus ${cupo.limite} propuestas nuevas de los últimos 30 días.`;
-    if (cupo.proximaLiberacion) {
-      texto += ` Podés volver a enviar el ${fechaBuenosAires.format(new Date(cupo.proximaLiberacion))}.`;
-    }
-  } else {
-    const quedan = Math.max(0, cupo.limite - cupo.usadas);
-    texto = `Plan gratuito · te quedan ${quedan} de ${cupo.limite} propuestas nuevas`;
-  }
+  const texto = textoCupo(plan, cupo);
+  const agotado = cupoAgotado(plan, cupo);
 
   return (
     <p
@@ -53,6 +56,7 @@ export function CupoPropuestas({
           : 'bg-teal-50 border-teal-100 text-teal-800',
         className,
       )}
+      data-testid="cupo-propuestas"
     >
       {texto}
     </p>
