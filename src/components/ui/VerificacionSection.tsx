@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAlLlegarNotificacion } from '@/hooks/useAlLlegarNotificacion';
 import { FileText, Image as ImageIcon, Eye, Trash2, Upload, ShieldCheck } from 'lucide-react';
 import {
   getMisVerificaciones,
@@ -69,6 +70,13 @@ export function VerificacionSection() {
       .catch((err: Error) => setLoadError(err.message || 'No se pudo cargar la documentación'))
       .finally(() => setIsLoading(false));
   }, []);
+
+  // El admin revisó un documento: se relee la lista para ver el estado nuevo.
+  useAlLlegarNotificacion(['VERIFICACION_REVISADA'], () => {
+    getMisVerificaciones()
+      .then(setItems)
+      .catch((err) => console.error('[Verificacion] recargar:', err));
+  });
 
   const elegirArchivo = (file: File | undefined) => {
     setError('');

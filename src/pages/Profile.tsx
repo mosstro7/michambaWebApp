@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAlLlegarNotificacion, NOTIS_PERFIL } from '@/hooks/useAlLlegarNotificacion';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError, LIMITES_NOMBRE } from '@/lib/api';
@@ -505,6 +506,15 @@ export function Profile() {
       .catch((err: Error) => setLoadError(err.message || 'Error al cargar el perfil'))
       .finally(() => setIsLoading(false));
   }, []);
+
+  // El admin aprobó o rechazó oficios o el plan, o revisó los documentos: se
+  // relee el perfil (oficios, solicitud pendiente, plan y cupo, docVerificado)
+  // sin recargar la página.
+  useAlLlegarNotificacion(NOTIS_PERFIL, () => {
+    getMe()
+      .then((me) => setProfile(me))
+      .catch((err) => console.error('[Profile] getMe:', err));
+  });
 
   useEffect(() => {
     if (!isEspecialista || !user?.id) return;

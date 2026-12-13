@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getMe, type CupoPropuestas, type PlanEspecialista, type Solicitud } from '@/lib/api';
+import { useAlLlegarNotificacion } from './useAlLlegarNotificacion';
 
 // Plan, cupo de propuestas y solicitud de Premium pendiente del especialista,
 // leídos de GET /usuarios/me. Con enabled=false (CLIENTE, ADMIN) no hace la
@@ -25,6 +26,11 @@ export function useCupo(enabled: boolean) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // El admin aprobó o rechazó el pase a Premium: plan, cupo y solicitud cambian.
+  useAlLlegarNotificacion(['SOLICITUD_APROBADA', 'SOLICITUD_RECHAZADA'], () => {
+    refresh();
+  });
 
   return { plan, cupo, solicitudPlan, setSolicitudPlan, refresh };
 }
