@@ -5,6 +5,8 @@ import { useChatStore } from '@/store/chatStore';
 import { useAuthStore } from '@/store/authStore';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { NoLeidosBadge, horaMensaje } from '@/components/ui/NoLeidos';
+import { useEstadosChatsCliente, type InfoChat } from '@/hooks/useEstadosChats';
+import { EstadoTrabajoBadges, TituloTerminados } from '@/components/ui/EstadoTrabajoBadge';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
@@ -36,7 +38,8 @@ function agruparPorPedido(chats: Chat[]): PedidoChats[] {
 export function ContactArea() {
   // Los chats viven en el store: el socket de notificaciones los actualiza en
   // vivo (chat:actualizado) sin recargar la pantalla.
-  const chats = useChatStore((s) => s.chats);
+  const chatsStore = useChatStore((s) => s.chats);
+  const chats = useMemo(() => chatsStore ?? [], [chatsStore]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,7 +51,23 @@ export function ContactArea() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const grupos = useMemo(() => agruparPorPedido(chats ?? []), [chats]);
+  // Estado del trabajo de cada chat. Un pedido va a "Terminados" cuando todos
+  // sus chats terminaron; los que tienen una reseña pendiente van primero.
+  const infoChats = useEstadosChatsCliente(chats);
+  const { activos, terminados } = useMemo(() => {
+    const grupos = agruparPorPedido(chats);
+    const activo = (g: PedidoChats) =>
+      g.chats.some((c) => {
+        const e = infoChats.get(c.id)?.estado;
+        return !e || e.activo;
+      });
+    const conResena = (g: PedidoChats) => g.chats.some((c) => infoChats.get(c.id)?.resenaPendiente);
+    const term = grupos.filter((g) => !activo(g));
+    return {
+      activos: grupos.filter(activo),
+      terminados: [...term.filter(conResena), ...term.filter((g) => !conResena(g))],
+    };
+  }, [chats, infoChats]);
 
   if (isLoading) {
     return (
@@ -76,7 +95,7 @@ export function ContactArea() {
         <p className="text-gray-500 text-sm">Tus chats con especialistas, por pedido</p>
       </div>
 
-      {grupos.length === 0 ? (
+      {activos.length + terminados.length === 0 ? (
         <div className="py-16 text-center space-y-2">
           <p className="text-gray-500 font-medium">No tenés chats activos</p>
           <p className="text-sm text-gray-400">
@@ -85,29 +104,38 @@ export function ContactArea() {
         </div>
       ) : (
         <div className="space-y-6">
-          {grupos.map((g) => (
-            <OrderContactGroup key={g.pedidoId} titulo={g.titulo} chats={g.chats} />
+          {activos.map((g) => (
+            <OrderContactGroup key={g.pedidoId} titulo={g.titulo} chats={g.chats} info={infoChats} />
           ))}
+          {terminados.length > 0 && (
+            <div className="space-y-6">
+              <TituloTerminados cantidad={terminados.length} />
+              {terminados.map((g) => (
+                <OrderContactGroup key={g.pedidoId} titulo={g.titulo} chats={g.chats} info={infoChats} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function OrderContactGroup({ titulo, chats }: { titulo: string; chats: Chat[] }) {
+function OrderContactGroup({ titulo, chats, info }: { titulo: string; chats: Chat[]; info: Map<string, InfoChat> }) {
   return (
     <section className="space-y-2">
       <h3 className="font-bold text-gray-900 px-1">{titulo}</h3>
       <div className="space-y-2">
         {chats.map((chat) => (
-          <SpecialistChatRow key={chat.id} chat={chat} />
+          <SpecialistChatRow key={chat.id} chat={chat} info={info.get(chat.id)} />
         ))}
       </div>
     </section>
   );
 }
 
-function SpecialistChatRow({ chat }: { chat: Chat }) {
+function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
+  const terminado = info?.estado ? !info.estado.activo : false;
   const especialista = chat.especialista;
   const nombreEspecialista = especialista
     ? `${especialista.nombre} ${especialista.apellido}`.trim()
@@ -119,7 +147,13 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
 
   return (
     <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
-      <Card className={cn('hover:border-teal-500 transition-colors', noLeidos > 0 && 'border-teal-500 bg-teal-50/40')}>
+      <Card
+        className={cn(
+          'hover:border-teal-500 transition-colors',
+          terminado && 'bg-gray-50/80',
+          noLeidos > 0 && 'border-teal-500 bg-teal-50/40',
+        )}
+      >
         <div className="flex items-center gap-3">
           <Avatar
             nombre={especialista?.nombre || 'E'}
@@ -149,6 +183,7 @@ function SpecialistChatRow({ chat }: { chat: Chat }) {
               </p>
               <NoLeidosBadge count={noLeidos} className="flex-shrink-0" />
             </div>
+            <EstadoTrabajoBadges info={info} className="mt-1.5" />
           </div>
           <ArrowRight size={16} className="text-teal-600 flex-shrink-0" />
         </div>
