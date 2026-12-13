@@ -17,6 +17,7 @@ import { AdminReports } from './pages/AdminReports';
 import { AdminPedidos } from './pages/AdminPedidos';
 import { AdminResenas } from './pages/AdminResenas';
 import { AdminActividad, AdminActividadUsuario } from './pages/AdminActividad';
+import { AdminUsuario } from './pages/AdminUsuario';
 import { EspecialistaProfile } from './pages/EspecialistaProfile';
 import { ContactArea } from './pages/ContactArea';
 import { MyJobs } from './pages/MyJobs';
@@ -66,6 +67,12 @@ export default function App() {
           <Route path="/admin/actividad" element={
             <ProtectedRoute role={Role.ADMIN}>
               <AdminActividad />
+            </ProtectedRoute>
+          } />
+
+          <Route path="/admin/usuarios/:id" element={
+            <ProtectedRoute role={Role.ADMIN}>
+              <AdminUsuario />
             </ProtectedRoute>
           } />
 

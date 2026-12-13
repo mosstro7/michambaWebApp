@@ -295,6 +295,81 @@ export interface UsuarioAdmin {
   ultimaActividad?: string;
 }
 
+// ── Ficha de un usuario (GET /admin/usuarios/:id, solo ADMIN) ──
+// La forma cambia según el rol: CLIENTE trae pedidos y reseñas recibidas;
+// ESPECIALISTA, perfil, documentos, cupo, reputación, reseñas y propuestas;
+// ADMIN, solo los datos base. 404 "Usuario no encontrado".
+
+export interface ResenaFicha {
+  id: string;
+  puntuacion: number;
+  comentario: string | null;
+  desenlace: DesenlaceTrabajo | null;
+  creadoEn: string;
+  pedido: { id: string; titulo: string };
+  // Quién la escribió: el especialista (ficha de un cliente) o el cliente (ficha de un especialista).
+  especialista?: { id: string; nombre: string; apellido: string };
+  cliente?: { id: string; nombre: string; apellido: string };
+  // Las ocultas no cuentan en el promedio.
+  oculta: boolean;
+  ocultaEn: string | null;
+  motivoOcultamiento: string | null;
+}
+
+export interface PedidoFicha {
+  id: string;
+  titulo: string;
+  tipoTrabajo: string | null;
+  estado: OrderStatus;
+  canceladoPor: CanceladoPor | null;
+  createdAt: string;
+  categoria: { id: string; nombre: string };
+  cantidadPropuestas: number;
+}
+
+export interface DocumentoFicha {
+  id: string;
+  tipo: TipoVerificacion;
+  estado: EstadoVerificacion;
+  motivoRechazo: string | null;
+  createdAt: string;
+  revisadoEn: string | null;
+}
+
+export interface FichaUsuario {
+  id: string;
+  nombre: string;
+  apellido: string;
+  email: string;
+  telefono: string | null;
+  barrio: string | null;
+  rol: string;
+  activo: boolean;
+  fotoUrl: string | null;
+  createdAt: string;
+  plan: PlanEspecialista | null;
+  ultimaActividad: string;
+  // CLIENTE
+  pedidos?: PedidoFicha[];
+  // CLIENTE y ESPECIALISTA
+  reputacion?: { promedio: number | null; cantidad: number };
+  resenasRecibidas?: ResenaFicha[];
+  // ESPECIALISTA
+  oficios?: { id: string; nombre: string }[];
+  especialidad?: string | null;
+  experiencia?: string | null;
+  descripcion?: string | null;
+  docVerificado?: boolean;
+  documentos?: DocumentoFicha[];
+  cupo?: CupoPropuestas;
+  propuestasPorEstado?: Partial<Record<'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'RETIRADA' | 'CANCELADA', number>>;
+  trabajosFinalizados?: number;
+}
+
+export async function getFichaUsuario(id: string) {
+  return apiFetch<FichaUsuario>(`/admin/usuarios/${encodeURIComponent(id)}`);
+}
+
 // "hace 2 horas", o null si no hay actividad registrada (igual a createdAt).
 export function actividadDe(u: { createdAt: string; ultimaActividad?: string }): string | null {
   if (!u.ultimaActividad) return null;
