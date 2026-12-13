@@ -8,7 +8,8 @@ import { formatDate } from '@/utils';
 
 // "Cliente: Nombre ★ 3,0 · 2" para el ESPECIALISTA. Sin cliente.calificacion
 // (el backend no se la manda al rol CLIENTE) no se muestra nada: ni hueco ni
-// "sin calificación". Con reseñas, tocar las estrellas abre la lista.
+// "sin calificación". Tocar el nombre abre la lista de reseñas (los clientes no
+// tienen perfil público); con reseñas, las estrellas también.
 export function ClienteReputacion({ cliente, className }: { cliente?: ClienteResumen | null; className?: string }) {
   const [open, setOpen] = useState(false);
   if (!cliente?.calificacion) return null;
@@ -17,7 +18,21 @@ export function ClienteReputacion({ cliente, className }: { cliente?: ClienteRes
     <div className={className}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
         <span>
-          Cliente: <span className="font-medium text-gray-700">{nombre}</span>
+          Cliente:{' '}
+          <button
+            type="button"
+            onClick={(e) => {
+              // La tarjeta del feed es un link: el toque no tiene que abrir el pedido.
+              e.preventDefault();
+              e.stopPropagation();
+              setOpen(true);
+            }}
+            className="font-medium text-gray-700 underline decoration-dotted underline-offset-2 hover:text-teal-700"
+            aria-label={`Ver reseñas de ${nombre}`}
+            data-testid="cliente-nombre"
+          >
+            {nombre}
+          </button>
         </span>
         <RatingStars calificacion={cliente.calificacion} onClick={() => setOpen(true)} />
       </div>
