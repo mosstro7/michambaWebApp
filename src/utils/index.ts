@@ -23,6 +23,20 @@ export function formatDateTime(date: string | Date) {
   }).format(new Date(date));
 }
 
+const rtf = new Intl.RelativeTimeFormat('es-AR', { numeric: 'auto' });
+
+// "recién", "hace 5 minutos", "hace 2 horas", "ayer", "hace 3 meses".
+export function tiempoRelativo(date: string | Date): string {
+  const seconds = Math.round((new Date(date).getTime() - Date.now()) / 1000);
+  const abs = Math.abs(seconds);
+  if (abs < 60) return 'recién';
+  if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
+  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
+  if (abs < 86400 * 30) return rtf.format(Math.round(seconds / 86400), 'day');
+  if (abs < 86400 * 365) return rtf.format(Math.round(seconds / (86400 * 30)), 'month');
+  return rtf.format(Math.round(seconds / (86400 * 365)), 'year');
+}
+
 export function formatCurrency(amount: number) {
   const n = new Intl.NumberFormat('es-AR', {
     minimumFractionDigits: 0,

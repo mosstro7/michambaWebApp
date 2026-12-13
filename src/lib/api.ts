@@ -289,6 +289,16 @@ export interface UsuarioAdmin {
   plan?: PlanEspecialista | null;
   // false: desactivado (sigue en la lista). Ausente se toma como activo.
   activo?: boolean;
+  // ESPECIALISTA: sus rubros; el resto, []. Opcional por tolerancia.
+  oficios?: { id: string; nombre: string }[];
+  // Igual a createdAt: sin actividad registrada (la auditoría arrancó el 06/12).
+  ultimaActividad?: string;
+}
+
+// "hace 2 horas", o null si no hay actividad registrada (igual a createdAt).
+export function actividadDe(u: { createdAt: string; ultimaActividad?: string }): string | null {
+  if (!u.ultimaActividad) return null;
+  return new Date(u.ultimaActividad).getTime() === new Date(u.createdAt).getTime() ? null : u.ultimaActividad;
 }
 
 export async function getUsuarios() {
