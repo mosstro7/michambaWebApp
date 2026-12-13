@@ -203,6 +203,24 @@ export interface Chat {
     createdAt: string;
     remitenteId?: string;
   };
+  // GET /chats y el evento chat:actualizado: mensajes del otro sin leer.
+  mensajesNoLeidos?: number;
+}
+
+// Evento chat:actualizado del socket (sala user:<id>). Llega con cada mensaje
+// guardado (a los dos participantes) y cuando el usuario lee el chat (solo a
+// él, con mensajesNoLeidos 0). notificacionesLeidas: cuántas MENSAJE_NUEVO
+// marcó leídas el backend al leer (0 o 1).
+export interface ChatActualizado {
+  chatId: string;
+  pedidoId: string;
+  ultimoMensaje: {
+    contenido: string;
+    createdAt: string;
+    remitenteId: string;
+  } | null;
+  mensajesNoLeidos: number;
+  notificacionesLeidas: number;
 }
 
 // disponible: hay una propuesta terminada sin reseñar en la dirección de quien
@@ -216,7 +234,9 @@ export interface ResenaChat {
 
 // AVISO_ADMIN: mensaje de un administrador (hasta 1000 caracteres), sin pedido ni chat.
 // PEDIDO_DADO_DE_BAJA: con pedidoId. tipo sigue siendo string: uno nuevo no rompe la campana.
-export type TipoNotificacion = 'AVISO_ADMIN' | 'PEDIDO_DADO_DE_BAJA' | 'PEDIDO_CANCELADO' | (string & {});
+// MENSAJE_NUEVO: con chatId y pedidoId; una sola no leída por chat, y se marca
+// leída sola cuando el usuario abre el chat.
+export type TipoNotificacion = 'AVISO_ADMIN' | 'PEDIDO_DADO_DE_BAJA' | 'PEDIDO_CANCELADO' | 'MENSAJE_NUEVO' | (string & {});
 
 export interface Notificacion {
   id: string;

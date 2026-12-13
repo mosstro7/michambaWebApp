@@ -77,6 +77,10 @@ export function useChat(chatId: string | undefined, onSocketError?: (message: st
     });
 
     return () => {
+      // Salir de la sala antes de cerrar: si el socket quedara en la sala, el
+      // backend tomaría los mensajes siguientes como leídos y no avisaría.
+      // Si ya está desconectado no hace falta (la desconexión saca de la sala).
+      if (socket.connected) socket.emit('leave_chat', { chatId });
       close();
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };

@@ -16,6 +16,10 @@ interface NotificationState {
   add: (n: Notificacion) => void;
   markRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
+  // El backend marcó leídas las MENSAJE_NUEVO de un chat al abrirlo (evento
+  // chat:actualizado con notificacionesLeidas > 0). Se reflejan ya y después
+  // se vuelve a pedir el estado al servidor, que es el que manda.
+  leidasDeChat: (chatId: string) => void;
   reset: () => void;
 }
 
@@ -84,6 +88,20 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
       console.error('[notifications] markAllRead:', err);
       get().load();
     }
+  },
+
+  leidasDeChat: (chatId) => {
+    const esDelChat = (i: Notificacion) => i.tipo === 'MENSAJE_NUEVO' && i.chatId === chatId && !i.leido;
+    const locales = get().items.filter(esDelChat).length;
+    if (locales > 0) {
+      set((state) => ({
+        items: state.items.map((i) => (esDelChat(i) ? { ...i, leido: true } : i)),
+        unreadCount: Math.max(0, state.unreadCount - locales),
+      }));
+    }
+    // También cubre una que no esté en la primera página o que ya se haya
+    // marcado desde la campana (sin restar dos veces).
+    get().load();
   },
 
   reset: () => {
