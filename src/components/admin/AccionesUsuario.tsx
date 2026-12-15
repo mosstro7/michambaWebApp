@@ -62,19 +62,19 @@ export function AvisoModal({
     <FormModal title={`Enviar aviso a ${nombreCompleto(usuario)}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
             {error}
           </div>
         )}
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-texto-medio">
           Le llega como notificación en Mi Chamba. Para algo más largo o con adjuntos,{' '}
-          <a href={mailtoUsuario(usuario)} className="font-semibold text-teal-700 hover:underline">
+          <a href={mailtoUsuario(usuario)} className="font-semibold text-primario hover:underline">
             escribile por mail
           </a>
           .
         </p>
         <div>
-          <label htmlFor="mensaje-aviso" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="mensaje-aviso" className="block text-sm font-medium text-texto-cuerpo mb-1">
             Mensaje
           </label>
           <textarea
@@ -83,7 +83,7 @@ export function AvisoModal({
             onChange={(e) => setMensaje(e.target.value)}
             placeholder="Por ejemplo: tu pedido tenía un teléfono en la descripción y lo dimos de baja."
             disabled={isSubmitting}
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[140px] text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[140px] text-sm"
           />
           <Contador valor={mensaje} max={LIMITE_AVISO} />
         </div>
@@ -137,7 +137,7 @@ export function AccionesUsuario({
         <Link
           to={`/admin/usuarios/${u.id}`}
           data-testid="ver-ficha"
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave"
         >
           <IdCard size={14} aria-hidden="true" />
           Ver ficha
@@ -146,7 +146,7 @@ export function AccionesUsuario({
       <Link
         to={`/admin/actividad/usuario/${u.id}`}
         state={{ nombre: u.nombre, rol: u.rol }}
-        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave"
       >
         <Activity size={14} aria-hidden="true" />
         Ver actividad
@@ -155,7 +155,7 @@ export function AccionesUsuario({
         <span className="inline-flex cursor-not-allowed" title={motivoSinAviso}>
           <button
             disabled
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-texto-tenue opacity-60 pointer-events-none"
           >
             <MessageSquare size={14} aria-hidden="true" />
             Enviar aviso
@@ -164,7 +164,7 @@ export function AccionesUsuario({
       ) : (
         <button
           onClick={onAviso}
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave"
         >
           <MessageSquare size={14} aria-hidden="true" />
           Enviar aviso
@@ -173,7 +173,7 @@ export function AccionesUsuario({
       {!esPropia && (
         <a
           href={mailtoUsuario(u)}
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave"
         >
           <Mail size={14} aria-hidden="true" />
           Enviar mail
@@ -187,7 +187,7 @@ export function AccionesUsuario({
         >
           <button
             disabled
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-400 opacity-60 pointer-events-none"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-texto-tenue opacity-60 pointer-events-none"
           >
             <UserX size={14} aria-hidden="true" />
             Desactivar
@@ -197,7 +197,7 @@ export function AccionesUsuario({
         <button
           onClick={() => onCambiarActivo(true)}
           disabled={disabled}
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave disabled:opacity-50"
         >
           <UserCheck size={14} aria-hidden="true" />
           Reactivar
@@ -206,7 +206,7 @@ export function AccionesUsuario({
         <button
           onClick={() => onCambiarActivo(false)}
           disabled={disabled}
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-error-texto hover:bg-error-suave disabled:opacity-50"
         >
           <UserX size={14} aria-hidden="true" />
           Desactivar

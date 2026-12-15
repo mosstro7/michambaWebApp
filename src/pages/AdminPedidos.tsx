@@ -19,17 +19,17 @@ import { cn, formatDate } from '@/utils';
 const POR_PAGINA = 20;
 
 const ESTADOS: { id: OrderStatus; label: string; className: string }[] = [
-  { id: OrderStatus.ABIERTO, label: 'Abierto', className: 'bg-green-100 text-green-700' },
-  { id: OrderStatus.EN_PROGRESO, label: 'En progreso', className: 'bg-blue-100 text-blue-700' },
-  { id: OrderStatus.FINALIZADO, label: 'Finalizado', className: 'bg-gray-100 text-gray-700' },
-  { id: OrderStatus.CANCELADO, label: 'Cancelado', className: 'bg-red-100 text-red-700' },
+  { id: OrderStatus.ABIERTO, label: 'Abierto', className: 'bg-estado-abierto-suave text-estado-abierto' },
+  { id: OrderStatus.EN_PROGRESO, label: 'En progreso', className: 'bg-estado-en-curso-suave text-estado-en-curso' },
+  { id: OrderStatus.FINALIZADO, label: 'Finalizado', className: 'bg-superficie-hundida text-texto-cuerpo' },
+  { id: OrderStatus.CANCELADO, label: 'Cancelado', className: 'bg-error-tenue text-error-fuerte' },
 ];
 
 function badgeEstado(p: PedidoAdmin) {
   if (p.estado === OrderStatus.CANCELADO && p.canceladoPor === 'ADMIN') {
-    return { label: 'Dado de baja', className: 'bg-amber-100 text-amber-800' };
+    return { label: 'Dado de baja', className: 'bg-alerta-tenue text-alerta-texto' };
   }
-  return ESTADOS.find((e) => e.id === p.estado) ?? { label: p.estado, className: 'bg-gray-100 text-gray-600' };
+  return ESTADOS.find((e) => e.id === p.estado) ?? { label: p.estado, className: 'bg-superficie-hundida text-texto-medio' };
 }
 
 // Lista de pedidos para moderar: filtros por estado y rubro, búsqueda y
@@ -105,12 +105,12 @@ export function AdminPedidos() {
     <div className="space-y-5 pt-4 pb-20">
       <div>
         <h1 className="text-2xl font-bold">Pedidos</h1>
-        <p className="text-gray-500 text-sm">Todos los pedidos publicados, del más nuevo al más viejo</p>
+        <p className="text-texto-secundario text-sm">Todos los pedidos publicados, del más nuevo al más viejo</p>
       </div>
 
       <div className="space-y-3">
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-icono" aria-hidden="true" />
           <input
             type="search"
             value={busqueda}
@@ -118,7 +118,7 @@ export function AdminPedidos() {
             maxLength={100}
             placeholder="Buscar por título, descripción o cliente"
             aria-label="Buscar pedidos"
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-300 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-borde-fuerte bg-superficie text-sm focus:ring-2 focus:ring-foco focus:border-transparent"
           />
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por estado">
@@ -136,7 +136,7 @@ export function AdminPedidos() {
             value={categoriaId}
             onChange={(e) => setCategoriaId(e.target.value)}
             aria-label="Filtrar por rubro"
-            className="px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+            className="px-3 py-2 rounded-xl border border-borde-fuerte bg-superficie text-sm focus:ring-2 focus:ring-foco focus:border-transparent"
           >
             <option value="">Todos los rubros</option>
             {categorias.map((c) => (
@@ -153,7 +153,7 @@ export function AdminPedidos() {
                 setCategoriaId('');
                 setBusqueda('');
               }}
-              className="text-sm font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+              className="text-sm font-semibold text-primario hover:text-primario-oscuro hover:underline"
             >
               Limpiar filtros
             </button>
@@ -162,7 +162,7 @@ export function AdminPedidos() {
       </div>
 
       {aviso && (
-        <div role="status" className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200 flex items-start justify-between gap-3">
+        <div role="status" className="rounded-lg bg-primario-suave px-4 py-3 text-sm text-primario-fuerte border border-primario-borde flex items-start justify-between gap-3">
           <span>{aviso}</span>
           <button onClick={() => setAviso('')} className="opacity-70 hover:opacity-100" aria-label="Cerrar aviso">
             <X size={16} />
@@ -171,23 +171,23 @@ export function AdminPedidos() {
       )}
 
       {error && (
-        <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {error}
         </div>
       )}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       ) : items.length === 0 ? (
         !error && (
-          <p className="text-center text-sm text-gray-400 py-10 bg-white rounded-2xl border border-gray-100">
+          <p className="text-center text-sm text-texto-tenue py-10 bg-superficie rounded-2xl border border-borde-suave">
             {hayFiltros ? 'No hay pedidos con estos filtros.' : 'Todavía no hay pedidos.'}
           </p>
         )
       ) : (
-        <ul className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-100" data-testid="admin-pedidos">
+        <ul className="bg-superficie rounded-2xl border border-borde-suave divide-y divide-borde-suave" data-testid="admin-pedidos">
           {items.map((p) => (
             <FilaPedido key={p.id} pedido={p} onDarDeBaja={() => { setAviso(''); setBaja(p); }} />
           ))}
@@ -249,8 +249,8 @@ function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => v
       className={cn(
         'px-3 py-1.5 rounded-full border text-sm font-medium transition-colors',
         activo
-          ? 'bg-teal-700 border-teal-700 text-white'
-          : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+          ? 'bg-primario border-primario text-texto-invertido'
+          : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
       )}
     >
       {children}
@@ -265,10 +265,10 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
     <li className="px-4 py-3 space-y-2" data-estado={p.estado}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link to={`/order/${p.id}`} className="font-semibold text-gray-900 hover:text-teal-700 hover:underline break-words">
+          <Link to={`/order/${p.id}`} className="font-semibold text-texto hover:text-primario hover:underline break-words">
             {p.titulo}
           </Link>
-          <p className="text-xs text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+          <p className="text-xs text-texto-secundario flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
             <span>{p.categoria?.nombre}</span>
             <span className="inline-flex items-center gap-0.5">
               <MapPin size={11} aria-hidden="true" />
@@ -286,26 +286,26 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
         <Link
           to={`/admin/actividad/usuario/${p.cliente.id}`}
           state={{ nombre: nombreCliente, rol: 'CLIENTE' }}
-          className="font-medium text-gray-800 hover:text-teal-700 hover:underline"
+          className="font-medium text-texto-oscuro hover:text-primario hover:underline"
         >
           {nombreCliente}
         </Link>
-        <span className="text-xs text-gray-400 break-all">{p.cliente.email}</span>
+        <span className="text-xs text-texto-tenue break-all">{p.cliente.email}</span>
         {p.cliente.activo === false && <CuentaDesactivadaBadge />}
       </div>
 
       {p.estado === OrderStatus.CANCELADO && p.canceladoPor === 'ADMIN' && p.motivoCancelacion && (
-        <p className="text-xs text-amber-900 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5 break-words">
+        <p className="text-xs text-alerta-oscuro bg-alerta-suave border border-alerta-tenue rounded-lg px-2.5 py-1.5 break-words">
           <ShieldAlert size={12} className="inline mr-1 -mt-0.5" aria-hidden="true" />
           {p.motivoCancelacion}
         </p>
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-texto-secundario">
           {p.propuestas.total === 1 ? '1 propuesta' : `${p.propuestas.total} propuestas`}
           {p.propuestas.pendientes > 0 && (
-            <span className="text-amber-700 font-semibold">
+            <span className="text-alerta font-semibold">
               {' · '}
               {p.propuestas.pendientes === 1 ? '1 pendiente' : `${p.propuestas.pendientes} pendientes`}
             </span>
@@ -322,7 +322,7 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
             size="sm"
             variant="outline"
             leftIcon={<Ban size={14} />}
-            className="border-red-200 text-red-600 hover:bg-red-50 flex-shrink-0"
+            className="border-error-borde text-error-texto hover:bg-error-suave flex-shrink-0"
             onClick={onDarDeBaja}
           >
             Dar de baja
@@ -374,12 +374,12 @@ function DarDeBajaModal({
     <FormModal title="Dar de baja el pedido" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
             {error}
           </div>
         )}
-        <p className="text-sm font-semibold text-gray-900 break-words">«{pedido.titulo}»</p>
-        <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+        <p className="text-sm font-semibold text-texto break-words">«{pedido.titulo}»</p>
+        <ul className="text-sm text-texto-medio space-y-1 list-disc pl-5">
           <li>El pedido queda cancelado y no se puede reabrir.</li>
           <li>El cliente recibe un aviso con el motivo.</li>
           {pendientes > 0 ? (
@@ -392,8 +392,8 @@ function DarDeBajaModal({
           )}
         </ul>
         <div>
-          <label htmlFor="motivo-baja" className="block text-sm font-medium text-gray-700 mb-1">
-            Motivo <span className="font-normal text-gray-400">(lo ve el cliente)</span>
+          <label htmlFor="motivo-baja" className="block text-sm font-medium text-texto-cuerpo mb-1">
+            Motivo <span className="font-normal text-texto-tenue">(lo ve el cliente)</span>
           </label>
           <textarea
             id="motivo-baja"
@@ -401,7 +401,7 @@ function DarDeBajaModal({
             onChange={(e) => setMotivo(e.target.value)}
             placeholder="Por ejemplo: la descripción tiene datos de contacto"
             disabled={isSubmitting}
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
           />
           <Contador valor={motivo} min={LIMITES_BAJA.min} max={LIMITES_BAJA.max} />
         </div>
