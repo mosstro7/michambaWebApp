@@ -55,23 +55,31 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-[80vh] flex flex-col justify-center py-12 px-0 sm:px-6 lg:px-8">
+      {/* Madera de fondo (solo landing y login) */}
+      <div className="fixed inset-0 -z-10 bg-madera-veta" aria-hidden="true" />
+      <div className="vidrio rounded-3xl shadow-sm px-4 pt-6 pb-6 sm:px-8 sm:mx-auto sm:w-full sm:max-w-lg">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-texto">
+        <h2 className="mt-2 text-center text-3xl font-semibold text-texto">
           Inicia sesión en Mi Chamba
         </h2>
         <p className="mt-2 text-center text-sm text-texto-medio">
           O{' '}
           <button
             onClick={() => navigate('/register')}
-            className="font-medium text-primario hover:text-primario-medio"
+            className="font-semibold text-primario underline underline-offset-2 hover:text-primario-oscuro"
           >
             crea una cuenta nueva
           </button>
         </p>
+        <div className="flex items-center gap-3 mt-5" aria-hidden="true">
+          <span className="h-px flex-1 bg-primario/25" />
+          <span className="w-1.5 h-1.5 rotate-45 bg-primario/45" />
+          <span className="h-px flex-1 bg-primario/25" />
+        </div>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+      <div className="mt-5 sm:mx-auto sm:w-full sm:max-w-md">
         <Card className="px-4 py-8 sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
             {desactivada && (
@@ -138,6 +146,7 @@ export function Login() {
             </Button>
           </form>
         </Card>
+      </div>
       </div>
     </div>
   );
