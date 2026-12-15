@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Avatar } from '@/components/ui/Avatar';
@@ -7,21 +7,22 @@ import { NoLeidosBadge } from '@/components/ui/NoLeidos';
 import { useChatStore, totalNoLeidos } from '@/store/chatStore';
 import { Role } from '@/types';
 import { cn } from '@/utils';
+import { itemActivo } from '@/lib/navegacion';
 
 // chats: el link lleva el total de mensajes sin leer.
-const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean; chats?: boolean }[]> = {
+const NAV_LINKS: Record<Role, { to: string; label: string; chats?: boolean }[]> = {
   [Role.CLIENTE]: [
-    { to: '/', label: 'Mis Pedidos', end: true },
+    { to: '/', label: 'Mis Pedidos' },
     { to: '/contact', label: 'Área de contacto', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ESPECIALISTA]: [
-    { to: '/', label: 'Feed', end: true },
+    { to: '/', label: 'Feed' },
     { to: '/my-jobs', label: 'Mis Trabajos', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ADMIN]: [
-    { to: '/admin', label: 'Usuarios', end: true },
+    { to: '/admin', label: 'Usuarios' },
     { to: '/admin/pedidos', label: 'Pedidos' },
     { to: '/admin/actividad', label: 'Actividad' },
     { to: '/admin/reports', label: 'Reportes' },
@@ -33,6 +34,7 @@ export function Navbar() {
   const { user, logout, isAuthenticated } = useAuthStore();
   const links = user?.rol ? NAV_LINKS[user.rol] : [];
   const noLeidos = useChatStore((s) => totalNoLeidos(s.chats));
+  const { pathname } = useLocation();
 
   return (
     <nav className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
@@ -47,24 +49,26 @@ export function Navbar() {
             <span className="font-bold text-xl tracking-tight">Mi Chamba</span>
           </Link>
 
-          {isAuthenticated && links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) =>
-                cn(
-                  'hidden md:flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                  isActive
-                    ? 'font-bold text-primario bg-primario-suave'
-                    : 'text-texto-medio hover:text-texto hover:bg-superficie-hover',
-                )
-              }
-            >
-              {link.label}
-              {link.chats && <NoLeidosBadge count={noLeidos} />}
-            </NavLink>
-          ))}
+          {/* Mayúsculas solo acá: 13 px, 600, .16em. Activo: 700 con subrayado de 2 px. */}
+          {isAuthenticated && links.map((link) => {
+            const activo = itemActivo(user?.rol, link.to, pathname);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={activo ? 'page' : undefined}
+                className={cn(
+                  'hidden md:flex items-center gap-1.5 px-2 lg:px-3 h-16 border-b-2 text-[13px] uppercase tracking-[0.16em] transition-colors',
+                  activo
+                    ? 'font-bold text-texto border-primario'
+                    : 'font-semibold text-texto-medio border-transparent hover:text-texto',
+                )}
+              >
+                {link.label}
+                {link.chats && <NoLeidosBadge count={noLeidos} />}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right: user info + logout */}
