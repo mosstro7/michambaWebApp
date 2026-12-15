@@ -79,7 +79,7 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
       <div className={cn('rounded-lg border border-alerta-borde bg-alerta-suave space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
         <p className={cn('flex items-center gap-1.5 font-semibold text-alerta-oscuro', texto)}>
           <Clock size={14} aria-hidden="true" />
-          Solicitud de Premium en revisión
+          Solicitud de Plus en revisión
         </p>
         <p className="text-xs text-alerta-texto">Un administrador la tiene que aprobar. Te avisamos cuando la revise.</p>
         {error && <p className="text-xs text-error-texto">{error}</p>}
@@ -107,7 +107,7 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
           onClick={() => { setAbierto(true); setError(''); }}
           className="border-alerta-borde-fuerte text-alerta-texto hover:bg-alerta-suave"
         >
-          Pasar a Premium
+          Pasar a Plus
         </Button>
         {error && <p className="text-xs text-error-texto">{error}</p>}
       </div>
@@ -116,9 +116,9 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
 
   return (
     <div className={cn('rounded-lg border border-borde bg-superficie space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
-      <p className={cn('font-semibold text-texto', texto)}>Pedir el plan Premium</p>
+      <p className={cn('font-semibold text-texto', texto)}>Pedir el plan Plus</p>
       <p className="text-xs text-texto-secundario">
-        Con Premium enviás propuestas sin límite. Lo revisa un administrador.
+        Con Plus enviás propuestas sin límite. Lo revisa un administrador.
       </p>
       <label htmlFor="motivo-premium" className="sr-only">Motivo (opcional)</label>
       <textarea

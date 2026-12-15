@@ -20,12 +20,13 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
+import { BadgePlus } from '@/components/ui/BadgePlus';
 
 type Usuario = UsuarioAdmin;
 
 const PLAN_LABEL: Record<PlanEspecialista, string> = {
   GRATUITO: 'Gratuito',
-  PREMIUM: 'Premium',
+  PREMIUM: 'Plus',
 };
 
 type Orden = 'registro' | 'alfabetico' | 'actividad';
@@ -481,13 +482,13 @@ export function Admin() {
                           const destino: PlanEspecialista = u.plan === 'PREMIUM' ? 'GRATUITO' : 'PREMIUM';
                           return (
                             <div className="flex items-center gap-2">
-                              <span
-                                className={`text-xs font-bold px-2 py-1 rounded-full ${
-                                  u.plan === 'PREMIUM' ? 'bg-alerta-tenue text-alerta-texto' : 'bg-superficie-hundida text-texto-medio'
-                                }`}
-                              >
-                                {PLAN_LABEL[u.plan]}
-                              </span>
+                              {u.plan === 'PREMIUM' ? (
+                                <BadgePlus />
+                              ) : (
+                                <span className="text-xs font-bold px-2 py-1 rounded-full bg-superficie-hundida text-texto-medio">
+                                  {PLAN_LABEL[u.plan]}
+                                </span>
+                              )}
                               {confirmPlanId === u.id ? (
                                 <>
                                   <span className="text-xs text-texto-secundario">¿Pasar a {PLAN_LABEL[destino]}?</span>

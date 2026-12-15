@@ -15,7 +15,7 @@ import { formatDate } from '@/utils';
 const TIPO_LABEL: Record<Solicitud['tipo'], string> = {
   CAMBIO_RUBRO_PEDIDO: 'Cambio de rubro de un pedido',
   CAMBIO_OFICIOS: 'Cambio de oficios',
-  CAMBIO_PLAN: 'Pasar a Premium',
+  CAMBIO_PLAN: 'Pasar a Plus',
 };
 
 interface Props {
@@ -116,7 +116,7 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">
                   <span className="text-texto-medio">Gratuito</span>
                   <ArrowRight size={14} className="text-icono" aria-label="a" />
-                  <span className="font-semibold text-texto">Premium</span>
+                  <span className="font-semibold text-texto">Plus</span>
                 </p>
               ) : esRubro ? (
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">

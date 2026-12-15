@@ -191,6 +191,11 @@ body {
   touch-action: manipulation;
 }
 
+/* Fondo plateado del badge Plus (BadgePlus). */
+@utility bg-plata {
+  background: linear-gradient(135deg, #F4F5F7 0%, #CDD1D8 48%, #EEF0F3 70%, #A9AFB9 100%);
+}
+
 /* Títulos en Playfair. Playfair se carga hasta 600: sin síntesis, un
    font-bold se dibuja con el 600 en vez de engrosarse artificialmente. */
 @layer base {

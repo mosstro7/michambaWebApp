@@ -15,6 +15,7 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { ConfirmModal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { BadgePlus } from '@/components/ui/BadgePlus';
 import { DesenlaceBadge, StarDisplay, formatPromedio } from '@/components/ui/Resenas';
 import { textoCupo } from '@/components/ui/CupoPropuestas';
 import { ESTADO_CLASES, ESTADO_LABEL, TIPO_LABEL } from '@/components/ui/VerificacionSection';
@@ -29,7 +30,7 @@ const ROL_LABEL: Record<string, { label: string; className: string }> = {
   ADMIN: { label: 'Admin', className: 'bg-rol-admin-suave text-rol-admin' },
 };
 
-const PLAN_LABEL: Record<PlanEspecialista, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Premium' };
+const PLAN_LABEL: Record<PlanEspecialista, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Plus' };
 
 function estadoPedido(p: PedidoFicha) {
   if (p.estado === OrderStatus.CANCELADO) {
@@ -147,13 +148,9 @@ export function AdminUsuario() {
             <h1 className="text-xl font-bold break-words">{nombreCompleto(u)}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', rol.className)}>{rol.label}</span>
-              {u.plan && (
-                <span
-                  className={cn(
-                    'text-[11px] font-bold px-2 py-0.5 rounded-full',
-                    u.plan === 'PREMIUM' ? 'bg-alerta-tenue text-alerta-texto' : 'bg-superficie-hundida text-texto-medio',
-                  )}
-                >
+              {u.plan === 'PREMIUM' && <BadgePlus />}
+              {u.plan === 'GRATUITO' && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-superficie-hundida text-texto-medio">
                   {PLAN_LABEL[u.plan]}
                 </span>
               )}
