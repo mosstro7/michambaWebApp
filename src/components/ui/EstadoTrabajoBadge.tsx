@@ -18,10 +18,10 @@ export function EstadoTrabajoBadges({ info, className }: { info?: InfoChat; clas
       )}
       {info.resenaPendiente && (
         <span
-          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap bg-amber-50 text-amber-800 border border-amber-300"
+          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap bg-alerta-suave text-alerta-texto border border-alerta-borde-fuerte"
           data-testid="resena-pendiente"
         >
-          <Star size={10} className="text-amber-500 fill-amber-400" aria-hidden="true" />
+          <Star size={10} className="text-estrella-borde fill-estrella" aria-hidden="true" />
           Falta tu reseña
         </span>
       )}
@@ -32,9 +32,9 @@ export function EstadoTrabajoBadges({ info, className }: { info?: InfoChat; clas
 // Subtítulo que separa los trabajos terminados de los activos.
 export function TituloTerminados({ cantidad }: { cantidad: number }) {
   return (
-    <h2 className="flex items-center gap-2 pt-4 pb-1 text-sm font-bold uppercase tracking-wide text-gray-500" data-testid="titulo-terminados">
+    <h2 className="flex items-center gap-2 pt-4 pb-1 text-sm font-bold uppercase tracking-wide text-texto-secundario" data-testid="titulo-terminados">
       Terminados
-      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">{cantidad}</span>
+      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-superficie-hundida text-texto-secundario">{cantidad}</span>
     </h2>
   );
 }

@@ -10,11 +10,11 @@ export interface EstadoTrabajo {
   activo: boolean;
 }
 
-const GRIS = 'bg-gray-200 text-gray-700';
-const ROJO = 'bg-red-100 text-red-700';
-const AMBAR = 'bg-amber-100 text-amber-800';
-const TEAL = 'bg-teal-100 text-teal-800';
-const AMARILLO = 'bg-yellow-100 text-yellow-800';
+const GRIS = 'bg-superficie-marcada text-texto-cuerpo';
+const ROJO = 'bg-error-tenue text-error-fuerte';
+const AMBAR = 'bg-alerta-tenue text-alerta-texto';
+const EXITO = 'bg-exito-suave text-exito-texto';
+const AMARILLO = 'bg-pendiente-suave text-pendiente-texto';
 
 // Estado del trabajo de un chat (pedido + propuesta del especialista de ese
 // chat), con el mismo criterio que estadoVisible de las propuestas pero con
@@ -30,7 +30,7 @@ export function estadoTrabajo(
   const dadoDeBaja = { label: 'Dado de baja', className: GRIS, activo: false };
 
   if (!p) {
-    if (pedidoEstado === OrderStatus.FINALIZADO) return { label: 'Finalizado', className: TEAL, activo: false };
+    if (pedidoEstado === OrderStatus.FINALIZADO) return { label: 'Finalizado', className: EXITO, activo: false };
     if (pedidoEstado === OrderStatus.CANCELADO) {
       if (canceladoPor === 'ADMIN') return dadoDeBaja;
       return { label: esp ? 'Pedido cancelado' : 'Cancelaste el pedido', className: GRIS, activo: false };
@@ -55,8 +55,8 @@ export function estadoTrabajo(
   switch (p.estado) {
     case ProposalStatus.ACEPTADA:
       return p.desenlace === 'FINALIZADO' || pedidoEstado === OrderStatus.FINALIZADO
-        ? { label: 'Finalizado', className: TEAL, activo: false }
-        : { label: 'En progreso', className: 'bg-teal-600 text-white', activo: true };
+        ? { label: 'Finalizado', className: EXITO, activo: false }
+        : { label: 'En progreso', className: 'bg-en-progreso text-texto-invertido', activo: true };
     case ProposalStatus.RECHAZADA:
       return { label: esp ? 'Eligieron a otro' : 'Elegiste a otro', className: GRIS, activo: false };
     case ProposalStatus.RETIRADA:

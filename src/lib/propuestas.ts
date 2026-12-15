@@ -47,27 +47,27 @@ export function estadoVisible(
 ): EstadoVisible {
   if (esCerradaPorCancelacion(p)) {
     return canceladoPor === 'ADMIN'
-      ? { label: 'Dado de baja', className: 'bg-gray-200 text-gray-700' }
-      : { label: 'Pedido cancelado', className: 'bg-gray-200 text-gray-700' };
+      ? { label: 'Dado de baja', className: 'bg-superficie-marcada text-texto-cuerpo' }
+      : { label: 'Pedido cancelado', className: 'bg-superficie-marcada text-texto-cuerpo' };
   }
   if (esAbandonada(p)) {
     return vista === 'especialista'
-      ? { label: 'Te retiraste del trabajo', className: 'bg-amber-100 text-amber-800' }
-      : { label: 'Se retiró', className: 'bg-amber-100 text-amber-800' };
+      ? { label: 'Te retiraste del trabajo', className: 'bg-alerta-tenue text-alerta-texto' }
+      : { label: 'Se retiró', className: 'bg-alerta-tenue text-alerta-texto' };
   }
   if (esCanceladaPorCliente(p, pedidoEstado)) {
-    return { label: 'Cancelada', className: 'bg-red-100 text-red-700' };
+    return { label: 'Cancelada', className: 'bg-error-tenue text-error-fuerte' };
   }
   switch (p.estado) {
     case ProposalStatus.ACEPTADA:
       return p.desenlace === 'FINALIZADO' || pedidoEstado === OrderStatus.FINALIZADO
-        ? { label: 'Finalizada', className: 'bg-teal-100 text-teal-800' }
-        : { label: 'Aceptada', className: 'bg-teal-100 text-teal-700' };
+        ? { label: 'Finalizada', className: 'bg-exito-suave text-exito-texto' }
+        : { label: 'Aceptada', className: 'bg-primario-tenue text-primario' };
     case ProposalStatus.RECHAZADA:
-      return { label: 'Rechazada', className: 'bg-red-100 text-red-600' };
+      return { label: 'Rechazada', className: 'bg-error-tenue text-error-texto' };
     case ProposalStatus.RETIRADA:
-      return { label: 'Retirada', className: 'bg-gray-200 text-gray-600' };
+      return { label: 'Retirada', className: 'bg-superficie-marcada text-texto-medio' };
     default:
-      return { label: 'Pendiente', className: 'bg-yellow-100 text-yellow-700' };
+      return { label: 'Pendiente', className: 'bg-pendiente-suave text-pendiente' };
   }
 }

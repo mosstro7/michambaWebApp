@@ -8,7 +8,7 @@ export function NoLeidosBadge({ count, className }: { count: number; className?:
     <span
       className={cn(
         'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full',
-        'bg-red-600 text-white text-[11px] font-bold leading-none tabular-nums',
+        'bg-no-leidos text-texto-invertido text-[11px] font-bold leading-none tabular-nums',
         className,
       )}
       aria-label={`${count} mensaje${count !== 1 ? 's' : ''} sin leer`}

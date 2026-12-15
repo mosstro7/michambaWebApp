@@ -18,12 +18,12 @@ export function AvisoAlerta({
     <div
       role="status"
       data-testid="aviso-rojo"
-      className={cn('flex items-start gap-2.5 rounded-xl bg-red-50 border border-red-300 px-3 py-2.5', className)}
+      className={cn('flex items-start gap-2.5 rounded-xl bg-error-suave border border-error-borde-fuerte px-3 py-2.5', className)}
     >
-      <AlertTriangle size={18} className="flex-shrink-0 mt-0.5 text-red-600" aria-hidden="true" />
+      <AlertTriangle size={18} className="flex-shrink-0 mt-0.5 text-error" aria-hidden="true" />
       <div className="min-w-0">
-        <p className="text-sm font-bold text-red-700">{titulo}</p>
-        {detalle && <p className="text-xs text-red-700/80 mt-0.5">{detalle}</p>}
+        <p className="text-sm font-bold text-error-fuerte">{titulo}</p>
+        {detalle && <p className="text-xs text-error-fuerte/80 mt-0.5">{detalle}</p>}
       </div>
     </div>
   );

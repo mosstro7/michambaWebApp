@@ -35,7 +35,7 @@ export function TabBar() {
   const noLeidos = useChatStore((s) => totalNoLeidos(s.chats));
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 md:hidden flex items-center justify-around h-20 px-2 pb-safe">
+    <div className="fixed bottom-0 left-0 right-0 z-50 bg-superficie border-t border-borde md:hidden flex items-center justify-around h-20 px-2 pb-safe">
       {tabs.map((tab) => (
         <NavLink
           key={tab.to}
@@ -44,7 +44,7 @@ export function TabBar() {
           className={({ isActive }) =>
             cn(
               'flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors',
-              isActive ? 'text-teal-700 font-bold' : 'text-gray-400',
+              isActive ? 'text-primario font-bold' : 'text-texto-tenue',
             )
           }
         >
@@ -52,7 +52,7 @@ export function TabBar() {
             <tab.icon size={22} />
             {tab.chats && noLeidos > 0 && (
               <span
-                className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold leading-[18px] text-center ring-2 ring-white tabular-nums"
+                className="absolute -top-2 -right-3 min-w-[18px] h-[18px] px-1 rounded-full bg-no-leidos text-texto-invertido text-[10px] font-bold leading-[18px] text-center ring-2 ring-borde-superficie tabular-nums"
                 data-testid="tab-no-leidos"
               >
                 {noLeidos > 99 ? '99+' : noLeidos}
