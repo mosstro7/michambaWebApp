@@ -22,7 +22,7 @@ export function useNotificationsSocket() {
   const hasToken = useAuthStore((s) => !!s.token);
 
   useEffect(() => {
-    const { load, add, reset, leidasDeChat } = useNotificationStore.getState();
+    const { load, add, reset, leidasDeChat, marcarResync } = useNotificationStore.getState();
     const chats = useChatStore.getState();
 
     if (!hasToken) {
@@ -34,11 +34,28 @@ export function useNotificationsSocket() {
     const { socket, close } = createAuthedSocket();
 
     // En cada conexión, incluidas las reconexiones, se trae el estado del
-    // servidor para recuperar lo que llegó mientras estaba desconectado.
-    socket.on('connect', () => {
+    // servidor para recuperar lo que llegó mientras estaba desconectado. En
+    // las reconexiones, además, las pantallas en vivo releen sus datos.
+    const releer = () => {
       load();
       if (tieneChats()) chats.load().catch((err) => console.error('[chats] load:', err));
+    };
+    let conecto = false;
+    socket.on('connect', () => {
+      releer();
+      if (conecto) marcarResync();
+      conecto = true;
     });
+
+    // Al volver a la pestaña (celular bloqueado, app en segundo plano) el
+    // socket puede seguir "conectado" sin haber recibido nada: se relee igual.
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return;
+      releer();
+      marcarResync();
+      if (!socket.connected) socket.connect();
+    };
+    document.addEventListener('visibilitychange', alVolver);
 
     socket.on('notification:new', (n: Notificacion) => {
       add(n);
@@ -50,6 +67,7 @@ export function useNotificationsSocket() {
     });
 
     return () => {
+      document.removeEventListener('visibilitychange', alVolver);
       close();
     };
   }, [hasToken]);

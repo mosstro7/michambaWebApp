@@ -51,6 +51,8 @@ export type FuenteActividad =
 
 const POR_PAGINA = 20;
 
+// Colores sueltos a propósito (no van a tokens): como los de los avatares,
+// sirven para distinguir categorías entre sí, no son de la marca.
 const ESTILO_GRUPO: Record<GrupoAuditoria, { icon: LucideIcon; className: string }> = {
   cuentas: { icon: UserRound, className: 'bg-slate-100 text-slate-600' },
   pedidos: { icon: ClipboardList, className: 'bg-blue-100 text-blue-700' },
@@ -193,23 +195,23 @@ export function ActividadLista({
           </div>
           <div className="flex flex-wrap items-end gap-3 text-sm">
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-gray-500">Desde</span>
+              <span className="text-xs font-medium text-texto-secundario">Desde</span>
               <input
                 type="date"
                 value={desde}
                 max={hasta || undefined}
                 onChange={(e) => setDesde(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                className="px-3 py-2 rounded-xl border border-borde-fuerte bg-superficie focus:ring-2 focus:ring-foco focus:border-transparent"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-gray-500">Hasta</span>
+              <span className="text-xs font-medium text-texto-secundario">Hasta</span>
               <input
                 type="date"
                 value={hasta}
                 min={desde || undefined}
                 onChange={(e) => setHasta(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-gray-300 bg-white focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                className="px-3 py-2 rounded-xl border border-borde-fuerte bg-superficie focus:ring-2 focus:ring-foco focus:border-transparent"
               />
             </label>
             {hayFiltros && (
@@ -220,7 +222,7 @@ export function ActividadLista({
                   setDesde('');
                   setHasta('');
                 }}
-                className="px-2 py-2 text-sm font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+                className="px-2 py-2 text-sm font-semibold text-primario hover:text-primario-oscuro hover:underline"
               >
                 Limpiar filtros
               </button>
@@ -230,21 +232,21 @@ export function ActividadLista({
       )}
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">{error}</div>
+        <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">{error}</div>
       )}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       ) : items.length === 0 ? (
         !error && (
-          <p className="text-center text-sm text-gray-400 py-10 bg-white rounded-2xl border border-gray-100">
+          <p className="text-center text-sm text-texto-tenue py-10 bg-superficie rounded-2xl border border-borde-suave">
             {hayFiltros ? 'No hay actividad con estos filtros.' : vacio}
           </p>
         )
       ) : (
-        <ul className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-100" data-testid="actividad-lista">
+        <ul className="bg-superficie rounded-2xl border border-borde-suave divide-y divide-borde-suave" data-testid="actividad-lista">
           {items.map((item) => (
             <FilaActividad key={item.id} item={item} nombreCategoria={nombreCategoria} />
           ))}
@@ -271,8 +273,8 @@ function ChipFiltro({ activo, onClick, children }: { activo: boolean; onClick: (
       className={cn(
         'px-3 py-1.5 rounded-full border text-sm font-medium transition-colors',
         activo
-          ? 'bg-teal-700 border-teal-700 text-white'
-          : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+          ? 'bg-primario border-primario text-texto-invertido'
+          : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
       )}
     >
       {children}
@@ -292,19 +294,19 @@ function FilaActividad({ item, nombreCategoria }: { item: ItemAuditoria; nombreC
       <div
         className={cn(
           'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5',
-          alerta ? 'bg-red-100 text-red-700' : estilo.className,
+          alerta ? 'bg-error-tenue text-error-fuerte' : estilo.className,
         )}
         aria-hidden="true"
       >
         <Icono size={18} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm md:text-base text-gray-800 leading-snug break-words">
+        <p className="text-sm md:text-base text-texto-oscuro leading-snug break-words">
           {partes.map((p, i) => (
             <Parte key={i} parte={p} />
           ))}
         </p>
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-texto-tenue mt-1">
           <time dateTime={item.createdAt} title={formatDateTime(item.createdAt)}>
             {haceCuanto(item.createdAt)}
           </time>
@@ -318,29 +320,29 @@ function FilaActividad({ item, nombreCategoria }: { item: ItemAuditoria; nombreC
 
 function Parte({ parte }: { parte: ParteFrase }) {
   if (typeof parte === 'string') return <>{parte}</>;
-  if (parte.tipo === 'destacado') return <span className="font-semibold text-gray-900">{parte.texto}</span>;
+  if (parte.tipo === 'destacado') return <span className="font-semibold text-texto">{parte.texto}</span>;
   if (parte.tipo === 'pedido') {
-    if (parte.eliminado || !parte.titulo) return <span className="italic text-gray-500">un pedido eliminado</span>;
+    if (parte.eliminado || !parte.titulo) return <span className="italic text-texto-secundario">un pedido eliminado</span>;
     return (
-      <Link to={`/order/${parte.id}`} className="font-semibold text-teal-700 hover:text-teal-900 hover:underline">
+      <Link to={`/order/${parte.id}`} className="font-semibold text-primario hover:text-primario-oscuro hover:underline">
         «{parte.titulo}»
       </Link>
     );
   }
   const u = parte.usuario;
   const nombre = nombreUsuario(u);
-  if (u.eliminado) return <span className="italic text-gray-500">{nombre}</span>;
+  if (u.eliminado) return <span className="italic text-texto-secundario">{nombre}</span>;
   return (
     <>
       <Link
         to={`/admin/actividad/usuario/${u.id}`}
         state={{ nombre, rol: u.rol }}
-        className="font-semibold text-gray-900 hover:text-teal-700 hover:underline"
+        className="font-semibold text-texto hover:text-primario hover:underline"
       >
         {nombre}
       </Link>
       {u.activo === false && (
-        <span className="ml-1 align-middle text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600">
+        <span className="ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-superficie-marcada text-texto-medio">
           desactivado
         </span>
       )}

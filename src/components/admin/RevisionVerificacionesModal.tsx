@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import {
   getUrlVerificacionAdmin,
   revisarVerificacion,
@@ -53,16 +53,16 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
 
   return (
     <FormModal title="Documentación pendiente" onClose={onClose}>
-      {isLoading && <p className="text-sm text-gray-400">Cargando...</p>}
-      {loadError && <p className="text-sm text-red-600">{loadError}</p>}
+      {isLoading && <p className="text-sm text-texto-tenue">Cargando...</p>}
+      {loadError && <p className="text-sm text-error-texto">{loadError}</p>}
       {!isLoading && !loadError && pendientes.length === 0 && (
-        <p className="text-sm text-gray-500 text-center py-6">No hay documentación pendiente de revisión.</p>
+        <p className="text-sm text-texto-secundario text-center py-6">No hay documentación pendiente de revisión.</p>
       )}
       {error && (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">{error}</div>
+        <div className="rounded-lg bg-error-suave px-3 py-2 text-sm text-error-fuerte border border-error-borde">{error}</div>
       )}
 
-      <ul className="divide-y divide-gray-100">
+      <ul className="divide-y divide-borde-suave">
         {pendientes.map((v) => {
           const busy = busyId === v.id;
           return (
@@ -71,14 +71,14 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                 <Link
                   to={`/especialistas/${v.especialistaId}`}
                   onClick={onClose}
-                  className="font-semibold text-sm text-gray-900 hover:text-teal-700 hover:underline"
+                  className="font-semibold text-sm text-texto hover:text-primario hover:underline"
                 >
                   {v.nombre} {v.apellido}
                 </Link>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-texto-secundario">
                   {TIPO_LABEL[v.tipo] ?? v.tipo} · {formatDate(v.createdAt)}
                 </p>
-                <p className="text-xs text-gray-400 truncate">
+                <p className="text-xs text-texto-tenue truncate">
                   {v.nombreOriginal} · {formatBytes(v.bytes)}
                 </p>
               </div>
@@ -90,7 +90,7 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                     value={motivo}
                     onChange={(e) => setMotivo(e.target.value)}
                     placeholder="Motivo del rechazo (lo ve el especialista)"
-                    className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[70px]"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[70px]"
                     disabled={busy}
                   />
                   <div className="flex gap-2">
@@ -114,6 +114,8 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                   </Button>
                   <Button
                     size="sm"
+                    variant="aceptar"
+                    leftIcon={<Check size={14} aria-hidden="true" />}
                     isLoading={busy}
                     disabled={busyId !== null}
                     onClick={() => revisar(v.id, 'APROBADO')}
@@ -123,7 +125,7 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="text-red-600 hover:text-red-700"
+                    className="text-error-texto hover:text-error-fuerte"
                     disabled={busyId !== null}
                     onClick={() => { setRechazandoId(v.id); setMotivo(''); setError(''); }}
                   >

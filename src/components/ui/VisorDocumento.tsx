@@ -85,13 +85,13 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
   if (cargando) {
     contenido = (
       <div className="flex justify-center py-16">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   } else if (error) {
     contenido = (
       <div className="py-10 text-center space-y-3">
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-error-texto">{error}</p>
         <Button size="sm" variant="outline" leftIcon={<RefreshCw size={14} />} onClick={cargar}>
           Reintentar
         </Button>
@@ -100,7 +100,7 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
   } else if (!url) {
     contenido = (
       <div className="py-10 text-center space-y-3">
-        <p className="text-sm text-gray-600">El enlace del documento venció (dura 10 minutos).</p>
+        <p className="text-sm text-texto-medio">El enlace del documento venció (dura 10 minutos).</p>
         <Button size="sm" leftIcon={<RefreshCw size={14} />} onClick={cargar}>
           Volver a cargar
         </Button>
@@ -108,7 +108,7 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
     );
   } else if (!pdf) {
     contenido = (
-      <div className="flex justify-center bg-gray-50 rounded-xl overflow-auto max-h-[75vh]">
+      <div className="flex justify-center bg-superficie-suave rounded-xl overflow-auto max-h-[75vh]">
         <img
           src={url}
           alt={titulo}
@@ -124,20 +124,20 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
       <iframe
         src={url}
         title={titulo}
-        className="w-full h-[70vh] rounded-xl border border-gray-200 bg-gray-50"
+        className="w-full h-[70vh] rounded-xl border border-borde bg-superficie-suave"
         data-testid="documento-pdf"
       />
     );
   } else {
     contenido = (
       <div className="py-8 flex flex-col items-center text-center gap-3">
-        <FileText size={40} className="text-gray-400" aria-hidden="true" />
-        <p className="text-sm text-gray-600">En el celular el PDF se abre en otra pestaña.</p>
+        <FileText size={40} className="text-icono" aria-hidden="true" />
+        <p className="text-sm text-texto-medio">En el celular el PDF se abre en otra pestaña.</p>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
+          className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-boton text-texto-invertido text-sm font-semibold hover:bg-boton-hover"
           data-testid="documento-pdf-link"
         >
           <ExternalLink size={16} aria-hidden="true" />
@@ -151,11 +151,11 @@ export function VisorDocumento({ titulo, formato, pedirUrl, onClose }: Props) {
   // queda abierta debajo.
   return createPortal(
     <div className="fixed inset-0 z-[105] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={titulo}>
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-4 sm:p-6 space-y-4 max-h-[95vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-velo/60" onClick={onClose} />
+      <div className="relative w-full sm:max-w-3xl bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-4 sm:p-6 space-y-4 max-h-[95vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-lg font-bold truncate">{titulo}</h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 flex-shrink-0" aria-label="Cerrar">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte flex-shrink-0" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>

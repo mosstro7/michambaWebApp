@@ -76,7 +76,7 @@ export function Avatar({ nombre, apellido, src, size = 'sm', className = '' }: A
       role="img"
       aria-label={fullName || 'Usuario'}
       style={{ backgroundColor: getAvatarColor(fullName) }}
-      className={`${baseClasses} flex items-center justify-center text-white font-bold select-none`}
+      className={`${baseClasses} flex items-center justify-center text-texto-invertido font-bold select-none`}
     >
       {getInitials(nombre, apellido)}
     </div>

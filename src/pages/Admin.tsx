@@ -20,12 +20,13 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
+import { BadgePlus } from '@/components/ui/BadgePlus';
 
 type Usuario = UsuarioAdmin;
 
 const PLAN_LABEL: Record<PlanEspecialista, string> = {
   GRATUITO: 'Gratuito',
-  PREMIUM: 'Premium',
+  PREMIUM: 'Plus',
 };
 
 type Orden = 'registro' | 'alfabetico' | 'actividad';
@@ -58,12 +59,12 @@ function filtrarUsuarios(
 }
 
 const selectClass =
-  'px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:ring-2 focus:ring-teal-600 focus:border-transparent';
+  'px-3 py-2 rounded-xl border border-borde bg-superficie text-sm text-texto-cuerpo focus:ring-2 focus:ring-foco focus:border-transparent';
 
 const ROL_COLORS: Record<string, string> = {
-  CLIENTE: 'bg-blue-100 text-blue-700',
-  ESPECIALISTA: 'bg-teal-100 text-teal-700',
-  ADMIN: 'bg-purple-100 text-purple-700',
+  CLIENTE: 'bg-rol-cliente-suave text-rol-cliente',
+  ESPECIALISTA: 'bg-rol-especialista-suave text-rol-especialista',
+  ADMIN: 'bg-rol-admin-suave text-rol-admin',
 };
 
 export function Admin() {
@@ -193,18 +194,18 @@ export function Admin() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Panel de Administración</h1>
-          <p className="text-gray-500 text-sm">Gestión de usuarios registrados</p>
+          <p className="text-texto-secundario text-sm">Gestión de usuarios registrados</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={abrirSolicitudes}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-borde bg-superficie text-sm font-medium text-texto-cuerpo hover:bg-superficie-hover"
           >
-            <Inbox size={16} className="text-teal-700" />
+            <Inbox size={16} className="text-primario" />
             Revisar solicitudes
             {!solicitudesLoading && solicitudes.length > 0 && (
-              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
+              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-contador text-texto-invertido text-xs font-bold leading-5 text-center">
                 {solicitudes.length}
               </span>
             )}
@@ -212,12 +213,12 @@ export function Admin() {
           <button
             type="button"
             onClick={abrirRevision}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-borde bg-superficie text-sm font-medium text-texto-cuerpo hover:bg-superficie-hover"
           >
-            <FileCheck size={16} className="text-teal-700" />
+            <FileCheck size={16} className="text-primario" />
             Revisar documentación
             {!pendientesLoading && pendientes.length > 0 && (
-              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold leading-5 text-center">
+              <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-contador text-texto-invertido text-xs font-bold leading-5 text-center">
                 {pendientes.length}
               </span>
             )}
@@ -225,9 +226,9 @@ export function Admin() {
           {/* Página aparte y no pestaña: la TabBar del admin ya tiene 5 en 375 px. */}
           <Link
             to="/admin/resenas"
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-borde bg-superficie text-sm font-medium text-texto-cuerpo hover:bg-superficie-hover"
           >
-            <Star size={16} className="text-teal-700" aria-hidden="true" />
+            <Star size={16} className="text-primario" aria-hidden="true" />
             Moderar reseñas
           </Link>
         </div>
@@ -282,24 +283,24 @@ export function Admin() {
 
       {isLoading && (
         <div className="flex justify-center py-20">
-          <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {error}
         </div>
       )}
 
       {actionError && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {actionError}
         </div>
       )}
 
       {okMessage && (
-        <div role="status" className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200">
+        <div role="status" className="rounded-lg bg-primario-suave px-4 py-3 text-sm text-primario-fuerte border border-primario-borde">
           {okMessage}
         </div>
       )}
@@ -324,19 +325,19 @@ export function Admin() {
       )}
 
       {!isLoading && !error && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 space-y-3" data-testid="usuarios-filtros">
+        <div className="bg-superficie rounded-2xl border border-borde-suave overflow-hidden">
+          <div className="px-4 py-3 border-b border-borde-suave space-y-3" data-testid="usuarios-filtros">
             <div className="flex flex-wrap gap-2">
               <label className="relative flex-1 min-w-[200px]">
                 <span className="sr-only">Buscar por nombre o email</span>
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-icono" aria-hidden="true" />
                 <input
                   type="search"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar por nombre o email"
                   data-testid="usuarios-busqueda"
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-borde text-sm focus:ring-2 focus:ring-foco focus:border-transparent"
                 />
               </label>
               <select
@@ -386,7 +387,7 @@ export function Admin() {
                 ))}
               </select>
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-texto-secundario">
               <span data-testid="usuarios-cantidad">
                 {hayFiltros ? `${visibles.length} de ${usuarios.length} usuarios` : `${usuarios.length} usuarios`}
                 {usuarios.some((u) => u.activo === false) &&
@@ -400,7 +401,7 @@ export function Admin() {
                     setFiltroRol('TODOS');
                     setFiltroOficio('');
                   }}
-                  className="normal-case tracking-normal font-semibold text-teal-700 hover:underline"
+                  className="normal-case tracking-normal font-semibold text-primario hover:underline"
                 >
                   Limpiar filtros
                 </button>
@@ -410,7 +411,7 @@ export function Admin() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+              <thead className="bg-superficie-suave text-xs text-texto-secundario">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">Nombre</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
@@ -420,10 +421,10 @@ export function Admin() {
                   <th className="px-4 py-3 text-left font-semibold">Última actividad</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-borde-tenue">
                 {visibles.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-400">
+                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-texto-tenue">
                       Ningún usuario coincide con la búsqueda o los filtros.
                     </td>
                   </tr>
@@ -446,12 +447,12 @@ export function Admin() {
                     />
                   );
                   return (
-                  <tr key={u.id} className={`hover:bg-gray-50 transition-colors ${inactivo ? 'bg-gray-50/70' : ''}`}>
-                    <td className="px-4 py-3 font-medium text-gray-900">
+                  <tr key={u.id} className={`hover:bg-superficie-hover transition-colors ${inactivo ? 'bg-superficie-suave/70' : ''}`}>
+                    <td className="px-4 py-3 font-medium text-texto">
                       <div className="flex flex-col items-start gap-1">
-                        <span className={inactivo ? 'text-gray-500' : ''}>{nombreCompleto(u)}</span>
+                        <span className={inactivo ? 'text-texto-secundario' : ''}>{nombreCompleto(u)}</span>
                         {inactivo && (
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
                             Desactivado
                           </span>
                         )}
@@ -460,17 +461,17 @@ export function Admin() {
                         <div className="flex flex-wrap gap-x-1 -ml-2 whitespace-nowrap">{acciones}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{u.email}</td>
+                    <td className="px-4 py-3 text-texto-secundario">{u.email}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
-                          ROL_COLORS[u.rol] ?? 'bg-gray-100 text-gray-600'
+                        className={`text-xs font-bold px-2 py-1 rounded-full ${
+                          ROL_COLORS[u.rol] ?? 'bg-superficie-hundida text-texto-medio'
                         }`}
                       >
                         {u.rol}
                       </span>
                       {(u.oficios?.length ?? 0) > 0 && (
-                        <p className="mt-1.5 text-xs text-gray-500 max-w-[180px]" data-testid="usuario-oficios">
+                        <p className="mt-1.5 text-xs text-texto-secundario max-w-[180px]" data-testid="usuario-oficios">
                           {u.oficios!.map((o) => o.nombre).join(', ')}
                         </p>
                       )}
@@ -481,27 +482,27 @@ export function Admin() {
                           const destino: PlanEspecialista = u.plan === 'PREMIUM' ? 'GRATUITO' : 'PREMIUM';
                           return (
                             <div className="flex items-center gap-2">
-                              <span
-                                className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
-                                  u.plan === 'PREMIUM' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600'
-                                }`}
-                              >
-                                {PLAN_LABEL[u.plan]}
-                              </span>
+                              {u.plan === 'PREMIUM' ? (
+                                <BadgePlus />
+                              ) : (
+                                <span className="text-xs font-bold px-2 py-1 rounded-full bg-superficie-hundida text-texto-medio">
+                                  {PLAN_LABEL[u.plan]}
+                                </span>
+                              )}
                               {confirmPlanId === u.id ? (
                                 <>
-                                  <span className="text-xs text-gray-500">¿Pasar a {PLAN_LABEL[destino]}?</span>
+                                  <span className="text-xs text-texto-secundario">¿Pasar a {PLAN_LABEL[destino]}?</span>
                                   <button
                                     onClick={() => handleCambiarPlan(u.id, destino)}
                                     disabled={savingPlan === u.id}
-                                    className="text-xs font-semibold text-teal-700 hover:text-teal-900 disabled:opacity-50"
+                                    className="text-xs font-semibold text-primario hover:text-primario-oscuro disabled:opacity-50"
                                   >
                                     {savingPlan === u.id ? 'Guardando...' : 'Sí, cambiar'}
                                   </button>
                                   <button
                                     onClick={() => setConfirmPlanId(null)}
                                     disabled={savingPlan === u.id}
-                                    className="text-xs text-gray-500 hover:text-gray-700 disabled:opacity-50"
+                                    className="text-xs text-texto-secundario hover:text-texto-cuerpo disabled:opacity-50"
                                   >
                                     Cancelar
                                   </button>
@@ -510,7 +511,7 @@ export function Admin() {
                                 <button
                                   onClick={() => setConfirmPlanId(u.id)}
                                   disabled={savingPlan !== null}
-                                  className="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline disabled:opacity-50"
+                                  className="text-xs font-semibold text-primario hover:text-primario-oscuro hover:underline disabled:opacity-50"
                                 >
                                   Pasar a {PLAN_LABEL[destino]}
                                 </button>
@@ -519,11 +520,11 @@ export function Admin() {
                           );
                         })()
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-texto-tenue">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-500">{formatDate(u.createdAt)}</td>
-                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap" data-testid="usuario-actividad">
+                    <td className="px-4 py-3 text-texto-secundario">{formatDate(u.createdAt)}</td>
+                    <td className="px-4 py-3 text-texto-secundario whitespace-nowrap" data-testid="usuario-actividad">
                       <UltimaActividad usuario={u} />
                     </td>
                   </tr>
@@ -539,8 +540,8 @@ export function Admin() {
 }
 
 function UltimaActividad({ usuario }: { usuario: Usuario }) {
-  if (!usuario.ultimaActividad) return <span className="text-gray-400">—</span>;
+  if (!usuario.ultimaActividad) return <span className="text-texto-tenue">—</span>;
   const cuando = actividadDe(usuario);
-  if (!cuando) return <span className="text-gray-400">Sin actividad registrada</span>;
+  if (!cuando) return <span className="text-texto-tenue">Sin actividad registrada</span>;
   return <span title={formatDateTime(cuando)}>{tiempoRelativo(cuando)}</span>;
 }

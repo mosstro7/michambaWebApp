@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import {
   aprobarSolicitud,
   rechazarSolicitud,
@@ -15,7 +15,7 @@ import { formatDate } from '@/utils';
 const TIPO_LABEL: Record<Solicitud['tipo'], string> = {
   CAMBIO_RUBRO_PEDIDO: 'Cambio de rubro de un pedido',
   CAMBIO_OFICIOS: 'Cambio de oficios',
-  CAMBIO_PLAN: 'Pasar a Premium',
+  CAMBIO_PLAN: 'Pasar a Plus',
 };
 
 interface Props {
@@ -66,16 +66,16 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
 
   return (
     <FormModal title="Solicitudes pendientes" onClose={onClose}>
-      {isLoading && <p className="text-sm text-gray-400">Cargando...</p>}
-      {loadError && <p className="text-sm text-red-600">{loadError}</p>}
+      {isLoading && <p className="text-sm text-texto-tenue">Cargando...</p>}
+      {loadError && <p className="text-sm text-error-texto">{loadError}</p>}
       {!isLoading && !loadError && pendientes.length === 0 && (
-        <p className="text-sm text-gray-500 text-center py-6">No hay solicitudes pendientes.</p>
+        <p className="text-sm text-texto-secundario text-center py-6">No hay solicitudes pendientes.</p>
       )}
       {error && (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-200">{error}</div>
+        <div className="rounded-lg bg-error-suave px-3 py-2 text-sm text-error-fuerte border border-error-borde">{error}</div>
       )}
 
-      <ul className="divide-y divide-gray-100">
+      <ul className="divide-y divide-borde-suave">
         {pendientes.map((s) => {
           const busy = busyId === s.id;
           const esRubro = s.tipo === 'CAMBIO_RUBRO_PEDIDO';
@@ -83,28 +83,28 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
           return (
             <li key={s.id} className="py-3 space-y-2">
               <div className="min-w-0 space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-teal-700">{TIPO_LABEL[s.tipo]}</p>
+                <p className="text-[11px] font-bold text-primario">{TIPO_LABEL[s.tipo]}</p>
                 <p className="text-sm">
                   {!esRubro && s.solicitante ? (
                     <Link
                       to={`/especialistas/${s.solicitante.id}`}
                       onClick={onClose}
-                      className="font-semibold text-gray-900 hover:text-teal-700 hover:underline"
+                      className="font-semibold text-texto hover:text-primario hover:underline"
                     >
                       {solicitante}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-gray-900">{solicitante}</span>
+                    <span className="font-semibold text-texto">{solicitante}</span>
                   )}
-                  <span className="text-xs text-gray-500"> · {formatDate(s.createdAt)}</span>
+                  <span className="text-xs text-texto-secundario"> · {formatDate(s.createdAt)}</span>
                 </p>
                 {esRubro && s.pedido && (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-texto-secundario">
                     Pedido:{' '}
                     <Link
                       to={`/order/${s.pedido.id}`}
                       onClick={onClose}
-                      className="font-medium text-teal-700 hover:underline"
+                      className="font-medium text-primario hover:underline"
                     >
                       {s.pedido.titulo}
                     </Link>
@@ -114,27 +114,27 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
 
               {s.tipo === 'CAMBIO_PLAN' ? (
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">
-                  <span className="text-gray-600">Gratuito</span>
-                  <ArrowRight size={14} className="text-gray-400" aria-label="a" />
-                  <span className="font-semibold text-gray-900">Premium</span>
+                  <span className="text-texto-medio">Gratuito</span>
+                  <ArrowRight size={14} className="text-icono" aria-label="a" />
+                  <span className="font-semibold text-texto">Plus</span>
                 </p>
               ) : esRubro ? (
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">
-                  <span className="text-gray-600">{s.actuales[0]?.nombre ?? '—'}</span>
-                  <ArrowRight size={14} className="text-gray-400" aria-label="a" />
-                  <span className="font-semibold text-gray-900">{s.propuestas[0]?.nombre ?? '—'}</span>
+                  <span className="text-texto-medio">{s.actuales[0]?.nombre ?? '—'}</span>
+                  <ArrowRight size={14} className="text-icono" aria-label="a" />
+                  <span className="font-semibold text-texto">{s.propuestas[0]?.nombre ?? '—'}</span>
                 </p>
               ) : (
                 <div className="space-y-1.5">
                   {(s.agrega ?? []).length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold uppercase text-gray-500">Agrega</p>
+                      <p className="text-[11px] font-bold text-texto-secundario">Agrega</p>
                       <CambioChips items={s.agrega!} tipo="agrega" />
                     </div>
                   )}
                   {(s.quita ?? []).length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold uppercase text-gray-500">Quita</p>
+                      <p className="text-[11px] font-bold text-texto-secundario">Quita</p>
                       <CambioChips items={s.quita!} tipo="quita" />
                     </div>
                   )}
@@ -142,7 +142,7 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
               )}
 
               {s.motivo && (
-                <p className="text-xs text-gray-600 italic bg-gray-50 rounded-lg px-3 py-2">"{s.motivo}"</p>
+                <p className="text-xs text-texto-medio italic bg-superficie-suave rounded-lg px-3 py-2">"{s.motivo}"</p>
               )}
 
               {rechazandoId === s.id ? (
@@ -152,7 +152,7 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                     value={motivo}
                     onChange={(e) => setMotivo(e.target.value)}
                     placeholder="Motivo del rechazo (lo ve quien lo pidió)"
-                    className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[70px]"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[70px]"
                     disabled={busy}
                   />
                   <div className="flex gap-2">
@@ -171,13 +171,20 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" isLoading={busy} disabled={busyId !== null} onClick={() => resolver(s, 'aprobar')}>
+                  <Button
+                    size="sm"
+                    variant="aceptar"
+                    leftIcon={<Check size={14} aria-hidden="true" />}
+                    isLoading={busy}
+                    disabled={busyId !== null}
+                    onClick={() => resolver(s, 'aprobar')}
+                  >
                     Aprobar
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="text-red-600 hover:text-red-700"
+                    className="text-error-texto hover:text-error-fuerte"
                     disabled={busyId !== null}
                     onClick={() => { setRechazandoId(s.id); setMotivo(''); setError(''); }}
                   >

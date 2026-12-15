@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { Button } from './Button';
+import { Portal } from './Modal';
 import { finalizarPedido } from '@/lib/api';
 import { cn } from '@/utils';
 
@@ -16,12 +17,14 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
           onMouseEnter={() => setHovered(n)}
           onMouseLeave={() => setHovered(0)}
           className="p-0.5"
+          aria-label={`${n} estrella${n !== 1 ? 's' : ''}`}
+          aria-pressed={n <= value}
         >
           <Star
             size={36}
             className={cn(
               'transition-colors',
-              n <= (hovered || value) ? 'text-amber-400 fill-amber-400' : 'text-gray-200',
+              n <= (hovered || value) ? 'text-estrella fill-estrella' : 'text-estrella-vacia',
             )}
           />
         </button>
@@ -70,21 +73,22 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
   };
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 max-h-[92vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
+      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-lg font-bold">
             {step === 1 ? 'Finalizar trabajo' : 'Calificar al especialista'}
           </h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
 
         {step === 1 ? (
           <div className="space-y-5">
-            <p className="text-gray-700">¿Confirmás que el trabajo fue completado?</p>
+            <p className="text-texto-cuerpo">¿Confirmás que el trabajo fue completado?</p>
             <div className="flex gap-3">
               <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
                 No, volver
@@ -97,21 +101,21 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {error}
               </div>
             )}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 text-center">
+              <label className="block text-sm font-medium text-texto-cuerpo text-center">
                 ¿Cómo calificás el trabajo?
               </label>
               <StarRating value={puntuacion} onChange={setPuntuacion} />
               {puntuacion > 0 && (
-                <p className="text-xs text-center text-gray-400">{LABEL[puntuacion]}</p>
+                <p className="text-xs text-center text-texto-tenue">{LABEL[puntuacion]}</p>
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Comentario
               </label>
               <textarea
@@ -119,7 +123,7 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
                 value={comentario}
                 onChange={(e) => setComentario(e.target.value)}
                 placeholder="Contá cómo fue tu experiencia con el especialista..."
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
               />
             </div>
             <div className="flex gap-3">
@@ -145,5 +149,6 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
         )}
       </div>
     </div>
+    </Portal>
   );
 }

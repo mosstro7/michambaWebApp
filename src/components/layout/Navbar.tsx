@@ -1,27 +1,30 @@
-import { Link, NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { ConfirmModal } from '@/components/ui/Modal';
 import { NotificationBell } from './NotificationBell';
 import { NoLeidosBadge } from '@/components/ui/NoLeidos';
 import { useChatStore, totalNoLeidos } from '@/store/chatStore';
 import { Role } from '@/types';
 import { cn } from '@/utils';
+import { itemActivo } from '@/lib/navegacion';
 
 // chats: el link lleva el total de mensajes sin leer.
-const NAV_LINKS: Record<Role, { to: string; label: string; end?: boolean; chats?: boolean }[]> = {
+const NAV_LINKS: Record<Role, { to: string; label: string; chats?: boolean }[]> = {
   [Role.CLIENTE]: [
-    { to: '/', label: 'Mis Pedidos', end: true },
+    { to: '/', label: 'Mis Pedidos' },
     { to: '/contact', label: 'Área de contacto', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ESPECIALISTA]: [
-    { to: '/', label: 'Feed', end: true },
+    { to: '/', label: 'Feed' },
     { to: '/my-jobs', label: 'Mis Trabajos', chats: true },
     { to: '/profile', label: 'Perfil' },
   ],
   [Role.ADMIN]: [
-    { to: '/admin', label: 'Usuarios', end: true },
+    { to: '/admin', label: 'Usuarios' },
     { to: '/admin/pedidos', label: 'Pedidos' },
     { to: '/admin/actividad', label: 'Actividad' },
     { to: '/admin/reports', label: 'Reportes' },
@@ -33,38 +36,42 @@ export function Navbar() {
   const { user, logout, isAuthenticated } = useAuthStore();
   const links = user?.rol ? NAV_LINKS[user.rol] : [];
   const noLeidos = useChatStore((s) => totalNoLeidos(s.chats));
+  const { pathname } = useLocation();
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 h-16 shadow-sm">
+    <nav aria-label="Barra superior" className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
       {/* Mismo ancho que el contenedor de Layout (en mobile, ancho completo) */}
       <div className="w-full h-full mx-auto px-4 flex items-center justify-between md:max-w-2xl lg:max-w-4xl">
         {/* Left: logo + nav links */}
         <div className="flex items-center gap-1">
           <Link to="/" className="flex items-center space-x-2 flex-shrink-0 mr-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">M</span>
+            <div className="w-8 h-8 bg-boton rounded-lg flex items-center justify-center">
+              <span className="text-texto-invertido font-bold">M</span>
             </div>
             <span className="font-bold text-xl tracking-tight">Mi Chamba</span>
           </Link>
 
-          {isAuthenticated && links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) =>
-                cn(
-                  'hidden md:flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                  isActive
-                    ? 'font-bold text-teal-700 bg-teal-50'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50',
-                )
-              }
-            >
-              {link.label}
-              {link.chats && <NoLeidosBadge count={noLeidos} />}
-            </NavLink>
-          ))}
+          {/* Mayúsculas solo acá: 13 px, 600, .16em. Activo: 700 con subrayado de 2 px. */}
+          {isAuthenticated && links.map((link) => {
+            const activo = itemActivo(user?.rol, link.to, pathname);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={activo ? 'page' : undefined}
+                className={cn(
+                  'hidden md:flex items-center gap-1.5 px-2 lg:px-3 h-16 border-b-2 text-[13px] uppercase tracking-[0.16em] transition-colors',
+                  activo
+                    ? 'font-bold text-texto border-primario'
+                    : 'font-semibold text-texto-medio border-transparent hover:text-texto',
+                )}
+              >
+                {link.label}
+                {link.chats && <NoLeidosBadge count={noLeidos} />}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right: user info + logout */}
@@ -73,15 +80,15 @@ export function Navbar() {
             <NotificationBell />
             <Link
               to="/profile"
-              className="flex items-center space-x-2 text-gray-700 hover:text-blue-600 transition-colors"
+              className="flex items-center space-x-2 text-texto-cuerpo hover:text-boton transition-colors"
             >
               <Avatar nombre={user?.nombre || ''} apellido={user?.apellido} src={user?.avatar} size="sm" />
               {/* Entre md y lg no entra junto a los 5 links del admin. */}
             <span className="hidden lg:block font-medium text-sm">{user?.nombre}</span>
             </Link>
             <button
-              onClick={logout}
-              className="p-2 text-gray-500 hover:text-red-600 transition-colors"
+              onClick={() => setConfirmarSalida(true)}
+              className="p-2 text-icono-secundario hover:text-error transition-colors"
               title="Cerrar Sesión"
             >
               <LogOut size={20} />
@@ -90,12 +97,21 @@ export function Navbar() {
         ) : (
           <Link
             to="/login"
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-boton text-texto-invertido rounded-lg font-semibold hover:bg-boton-hover transition-colors"
           >
             Ingresar
           </Link>
         )}
       </div>
+      {confirmarSalida && (
+        <ConfirmModal
+          title="¿Cerrar sesión?"
+          confirmLabel="Cerrar sesión"
+          cancelLabel="Cancelar"
+          onConfirm={() => { setConfirmarSalida(false); logout(); }}
+          onCancel={() => setConfirmarSalida(false)}
+        />
+      )}
     </nav>
   );
 }

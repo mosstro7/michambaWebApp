@@ -62,11 +62,11 @@ export function HorizontalScroll({ children, className }: HorizontalScrollProps)
           aria-hidden
           onClick={() => scroll(-1)}
           className={cn(
-            'absolute left-0 inset-y-0 my-auto z-10 hidden md:flex w-7 h-7 items-center justify-center bg-white border border-gray-200 rounded-full shadow-sm transition-opacity duration-200',
+            'absolute left-0 inset-y-0 my-auto z-10 hidden md:flex w-7 h-7 items-center justify-center bg-superficie border border-borde rounded-full shadow-sm transition-opacity duration-200',
             canScrollLeft ? 'opacity-100' : 'opacity-0 pointer-events-none',
           )}
         >
-          <ChevronLeft size={14} className="text-gray-600" />
+          <ChevronLeft size={14} className="text-icono-fuerte" />
         </button>
 
         {/* Scroll container — native touch on mobile, no arrows */}
@@ -87,19 +87,19 @@ export function HorizontalScroll({ children, className }: HorizontalScrollProps)
           aria-hidden
           onClick={() => scroll(1)}
           className={cn(
-            'absolute right-0 inset-y-0 my-auto z-10 hidden md:flex w-7 h-7 items-center justify-center bg-white border border-gray-200 rounded-full shadow-sm transition-opacity duration-200',
+            'absolute right-0 inset-y-0 my-auto z-10 hidden md:flex w-7 h-7 items-center justify-center bg-superficie border border-borde rounded-full shadow-sm transition-opacity duration-200',
             canScrollRight ? 'opacity-100' : 'opacity-0 pointer-events-none',
           )}
         >
-          <ChevronRight size={14} className="text-gray-600" />
+          <ChevronRight size={14} className="text-icono-fuerte" />
         </button>
       </div>
 
       {/* Custom scrollbar — always visible when content overflows */}
       {hasOverflow && (
-        <div className="mt-2 h-1.5 bg-gray-100 rounded-full overflow-hidden relative">
+        <div className="mt-2 h-1.5 bg-superficie-hundida rounded-full overflow-hidden relative">
           <div
-            className="absolute top-0 h-full bg-teal-500 rounded-full"
+            className="absolute top-0 h-full bg-primario-vivo rounded-full"
             style={{
               width: thumbWidth,
               left: thumbOffset,

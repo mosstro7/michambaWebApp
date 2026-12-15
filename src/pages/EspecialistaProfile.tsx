@@ -30,7 +30,7 @@ export function EspecialistaProfile() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -52,21 +52,21 @@ export function EspecialistaProfile() {
     <div className="space-y-6 pt-4 pb-20">
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-1 -ml-1 p-1 text-gray-500 hover:text-gray-700"
+        className="flex items-center gap-1 -ml-1 p-1 text-texto-secundario hover:text-texto-cuerpo"
       >
         <ChevronLeft size={22} />
         <span className="text-sm font-medium">Volver</span>
       </button>
 
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col items-center text-center gap-4">
+      <div className="bg-superficie rounded-2xl border border-borde-suave p-6 flex flex-col items-center text-center gap-4">
         <Avatar nombre={perfil.nombre} apellido={perfil.apellido} src={perfil.fotoUrl ?? undefined} size="lg" />
         <div className="w-full">
-          <h1 className="text-2xl font-bold text-gray-900 text-center">
+          <h1 className="text-2xl font-bold text-texto text-center">
             {perfil.nombre} {perfil.apellido}
           </h1>
           <div className="flex justify-center mt-1">
-            <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full uppercase">
+            <span className="text-xs font-semibold text-primario bg-primario-suave px-2.5 py-0.5 rounded-full">
               Especialista
             </span>
           </div>
@@ -82,42 +82,42 @@ export function EspecialistaProfile() {
             <div className="mt-4 space-y-2 text-left">
               {oficios.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Oficios</p>
+                  <p className="text-xs text-texto-tenue font-bold">Oficios</p>
                   <OficioChips oficios={oficios} />
                 </div>
               )}
               {/* Texto libre anterior a los oficios: solo si todavía no eligió ninguno */}
               {oficios.length === 0 && perfil.especialidad && (
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Especialidad</p>
-                  <p className="text-sm text-gray-700">{perfil.especialidad}</p>
+                  <p className="text-xs text-texto-tenue font-bold">Especialidad</p>
+                  <p className="text-sm text-texto-cuerpo">{perfil.especialidad}</p>
                 </div>
               )}
               {perfil.experiencia && (
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Experiencia</p>
-                  <p className="text-sm text-gray-700">{perfil.experiencia}</p>
+                  <p className="text-xs text-texto-tenue font-bold">Experiencia</p>
+                  <p className="text-sm text-texto-cuerpo">{perfil.experiencia}</p>
                 </div>
               )}
               {perfil.descripcion && (
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Descripción</p>
-                  <p className="text-sm text-gray-700 leading-relaxed">{perfil.descripcion}</p>
+                  <p className="text-xs text-texto-tenue font-bold">Descripción</p>
+                  <p className="text-sm text-texto-cuerpo leading-relaxed">{perfil.descripcion}</p>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-8 pt-3 border-t border-gray-100 w-full justify-center">
+        <div className="flex items-center gap-8 pt-3 border-t border-borde-suave w-full justify-center">
           <div className="flex flex-col items-center gap-0.5">
             <div className="flex items-center gap-1.5">
-              <Briefcase size={14} className="text-gray-400" />
-              <span className="text-xl font-bold text-gray-900">
+              <Briefcase size={14} className="text-icono" />
+              <span className="text-xl font-bold text-texto">
                 {perfil.totalTrabajosFinalizados}
               </span>
             </div>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-texto-tenue">
               trabajo{perfil.totalTrabajosFinalizados !== 1 ? 's' : ''} finalizado{perfil.totalTrabajosFinalizados !== 1 ? 's' : ''}
             </span>
           </div>
@@ -127,16 +127,16 @@ export function EspecialistaProfile() {
               <>
                 <div className="flex items-center gap-1.5">
                   <StarDisplay value={perfil.promedioPuntuacion} />
-                  <span className="text-xl font-bold text-gray-900">
+                  <span className="text-xl font-bold text-texto">
                     {formatPromedio(perfil.promedioPuntuacion)}
                   </span>
                 </div>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-texto-tenue">
                   {cantidad} reseña{cantidad !== 1 ? 's' : ''}
                 </span>
               </>
             ) : (
-              <span className="text-sm text-gray-400">Sin reseñas aún</span>
+              <span className="text-sm text-texto-tenue">Sin reseñas aún</span>
             )}
           </div>
         </div>
@@ -149,27 +149,27 @@ export function EspecialistaProfile() {
           {perfil.calificaciones.map((c, i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2"
+              className="bg-superficie rounded-2xl border border-borde-suave p-4 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <StarDisplay value={c.puntuacion} />
-                <span className="text-xs text-gray-400">{formatDate(c.creadoEn)}</span>
+                <span className="text-xs text-texto-tenue">{formatDate(c.creadoEn)}</span>
               </div>
               <DesenlaceBadge desenlace={c.desenlace} />
               {c.comentario && (
-                <p className="text-sm text-gray-700 leading-relaxed italic break-words">
+                <p className="text-sm text-texto-cuerpo leading-relaxed italic break-words">
                   "{c.comentario}"
                 </p>
               )}
-              <p className="text-xs font-medium text-gray-500">
+              <p className="text-xs font-medium text-texto-secundario">
                 — {c.cliente.nombre} {c.cliente.apellido}
               </p>
             </div>
           ))}
         </section>
       ) : (
-        <div className="text-center py-10 bg-white rounded-2xl border border-gray-100">
-          <p className="text-gray-400 text-sm">
+        <div className="text-center py-10 bg-superficie rounded-2xl border border-borde-suave">
+          <p className="text-texto-tenue text-sm">
             Este especialista aún no tiene reseñas.
           </p>
         </div>

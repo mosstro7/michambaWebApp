@@ -60,7 +60,7 @@ export function MyJobs() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function MyJobs() {
   if (error) {
     return (
       <div className="py-20 text-center">
-        <p className="text-red-600 font-medium">{error}</p>
+        <p className="text-error-texto font-medium">{error}</p>
         <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
           Reintentar
         </Button>
@@ -82,7 +82,7 @@ export function MyJobs() {
     <div className="space-y-0 pt-4 pb-20">
       <div className="mb-5">
         <h1 className="text-2xl font-bold">Mis Trabajos</h1>
-        <p className="text-gray-500 text-sm">Seguimiento de tus propuestas y trabajos activos</p>
+        <p className="text-texto-secundario text-sm">Seguimiento de tus propuestas y trabajos activos</p>
         {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
         {isEspecialista && (
           <PedirPremium
@@ -98,7 +98,7 @@ export function MyJobs() {
       <ResenasPendientes className="mb-5" />
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200" role="tablist">
+      <div className="flex border-b border-borde" role="tablist">
         <TabButton
           active={activeTab === 'trabajos'}
           icon={<MessageCircle size={15} />}
@@ -115,7 +115,7 @@ export function MyJobs() {
           onClick={() => setActiveTab('propuestas')}
         />
       </div>
-      <p className="text-xs text-gray-500 mt-2 mb-4" data-testid="tab-explicacion">
+      <p className="text-xs text-texto-secundario mt-2 mb-4" data-testid="tab-explicacion">
         {EXPLICACION[activeTab]}
       </p>
 
@@ -128,7 +128,7 @@ export function MyJobs() {
         ) : (
           <div className="space-y-3">
             {activos.length === 0 && (
-              <p className="text-sm text-gray-400 text-center py-4">No tenés conversaciones en curso.</p>
+              <p className="text-sm text-texto-tenue text-center py-4">No tenés conversaciones en curso.</p>
             )}
             {activos.map((chat) => (
               <ChatJobCard key={chat.id} chat={chat} info={infoChats.get(chat.id)} />
@@ -184,8 +184,8 @@ function TabButton({
         // whitespace-nowrap: con "Conversaciones" las dos pestañas apenas entran en 375 px.
         'flex items-center gap-1.5 px-3 sm:px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors',
         active
-          ? 'border-teal-600 text-teal-700'
-          : 'border-transparent text-gray-500 hover:text-gray-700',
+          ? 'border-primario-medio text-primario'
+          : 'border-transparent text-texto-secundario hover:text-texto-cuerpo',
       )}
     >
       {icon}
@@ -195,7 +195,7 @@ function TabButton({
         aria-label={countLabel}
         className={cn(
           'text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-0.5',
-          active ? 'bg-teal-100 text-teal-700' : 'bg-gray-100 text-gray-500',
+          active ? 'bg-primario-tenue text-primario' : 'bg-superficie-hundida text-texto-secundario',
         )}
       >
         {count}
@@ -207,8 +207,8 @@ function TabButton({
 function EmptyState({ message, detail }: { message: string; detail: string }) {
   return (
     <div className="py-16 text-center space-y-2">
-      <p className="text-gray-500 font-medium">{message}</p>
-      <p className="text-sm text-gray-400">{detail}</p>
+      <p className="text-texto-secundario font-medium">{message}</p>
+      <p className="text-sm text-texto-tenue">{detail}</p>
     </div>
   );
 }
@@ -229,9 +229,9 @@ function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
     <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
       <Card
         className={cn(
-          'hover:border-teal-500 transition-colors',
-          terminado && 'bg-gray-50/80',
-          noLeidos > 0 && 'border-teal-500 bg-teal-50/40',
+          'hover:border-primario-vivo transition-colors',
+          terminado && 'bg-superficie-suave/80',
+          noLeidos > 0 && 'border-primario-vivo bg-primario-suave/40',
         )}
       >
         <div className="flex items-start gap-3">
@@ -243,17 +243,17 @@ function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
               size="md"
             />
           ) : (
-            <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0">
-              <User size={20} className="text-gray-400" />
+            <div className="w-12 h-12 bg-superficie-hundida rounded-full flex items-center justify-center flex-shrink-0">
+              <User size={20} className="text-icono" />
             </div>
           )}
 
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
-              <h3 className="flex-1 min-w-0 font-bold text-gray-900 truncate">{pedido?.titulo || 'Pedido'}</h3>
+              <h3 className="flex-1 min-w-0 font-titulo font-semibold text-texto truncate">{pedido?.titulo || 'Pedido'}</h3>
               {chat.ultimoMensaje?.createdAt && (
                 <span
-                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-teal-700 font-semibold' : 'text-gray-400')}
+                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-primario font-semibold' : 'text-texto-tenue')}
                   data-testid="chat-hora"
                 >
                   {horaMensaje(chat.ultimoMensaje.createdAt)}
@@ -261,16 +261,16 @@ function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
               )}
             </div>
             {nombreCliente ? (
-              <p className="text-sm text-teal-700 font-medium">
+              <p className="text-sm text-primario font-medium">
                 {nombreCliente}
                 {estaInactivo(cliente) && <CuentaDesactivadaBadge className="ml-2 align-middle" />}
               </p>
             ) : (
-              <p className="text-sm text-gray-400 italic">Cliente</p>
+              <p className="text-sm text-texto-tenue italic">Cliente</p>
             )}
             <div className="flex items-center gap-2 mt-1">
               <p
-                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-gray-900 font-semibold' : 'text-gray-400')}
+                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-texto font-semibold' : 'text-texto-tenue')}
                 data-testid="chat-ultimo"
               >
                 {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
@@ -280,11 +280,11 @@ function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
           </div>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-sm text-gray-500">
+        <div className="mt-3 pt-3 border-t border-borde-suave flex items-center justify-between gap-2 text-sm text-texto-secundario">
           <EstadoTrabajoBadges info={info} className="min-w-0" />
           <span className="flex items-center gap-1 flex-shrink-0 ml-auto">
             Abrir chat
-            <ArrowRight size={16} className="text-teal-600" />
+            <ArrowRight size={16} className="text-primario-medio" />
           </span>
         </div>
       </Card>
@@ -306,7 +306,7 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
     <Card
       className={cn(
         'transition-colors',
-        isPedidoCancelado || cerradaPorCancelacion || abandonada ? 'border-red-200' : 'hover:border-gray-300',
+        isPedidoCancelado || cerradaPorCancelacion || abandonada ? 'border-error-borde' : 'hover:border-borde-fuerte',
       )}
     >
       {isPedidoCancelado && <AvisoTrabajoCancelado canceladoPor={pedido?.canceladoPor} className="mb-4" />}
@@ -315,17 +315,17 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-gray-900 truncate">
+            <h3 className="font-bold text-texto truncate">
               {pedido?.titulo || 'Pedido'}
             </h3>
             {proposal.version != null && (
-              <span className="text-[10px] font-semibold text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-[10px] font-semibold text-texto-tenue bg-superficie-hundida px-1.5 py-0.5 rounded-full flex-shrink-0">
                 v{proposal.version}
               </span>
             )}
           </div>
           {pedido?.barrio && (
-            <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+            <p className="text-xs text-texto-tenue flex items-center gap-1 mt-0.5">
               <MapPin size={11} />
               {pedido.barrio}
             </p>
@@ -333,13 +333,13 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
           <div className="flex items-center gap-2 mt-2">
             <span
               className={cn(
-                'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
+                'text-[10px] font-bold px-2 py-1 rounded-full',
                 estado.className,
               )}
             >
               {estado.label}
             </span>
-            <span className="text-sm font-bold text-gray-900">
+            <span className="text-sm font-bold text-texto">
               {formatCurrency(proposal.precioOferta)}
             </span>
           </div>

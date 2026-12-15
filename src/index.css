@@ -1,10 +1,172 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Las fuentes (Inter y Playfair Display) se cargan con <link> en index.html. */
 
+/* Tokens de diseño (Tanda V). V-02 los creó con los valores de entonces;
+   V-03 aplica la paleta cálida aprobada por Juan. Cambiar un valor acá
+   cambia toda la app. Usos distintos tienen tokens distintos aunque valgan
+   lo mismo, para poder separarlos. */
 @theme {
+  /* Tipografía */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #3b82f6;
-  --color-primary-dark: #2563eb;
+  --font-titulo: "Playfair Display", ui-serif, Georgia, serif; /* h1, h2 y títulos de tarjeta de pedido */
+
+  /* Radios */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5625rem; /* 9 px · botones e inputs */
+  --radius-2xl: 0.875rem; /* 14 px · Card y modales en desktop */
+  --radius-3xl: 1.125rem; /* 18 px · hojas inferiores en mobile */
+
+  /* Fondos y superficies */
+  --color-fondo: #F7F1E8; /* crema · fondo de la página (body) */
+  --color-superficie: #FFFFFF; /* blanco · tarjetas, modales, inputs, Navbar, TabBar */
+  --color-superficie-suave: #FBF7F1; /* paneles dentro de una tarjeta, encabezados de tabla, deshabilitado */
+  --color-superficie-hover: #F7F1E8; /* hover de filas, links y botones sobre blanco */
+  --color-superficie-hundida: #EFE4D2; /* chips, botón secundario, skeleton, badge neutro */
+  --color-superficie-marcada: #E6D6BD; /* hover del secundario, badge de estado neutro, pasos sin hacer */
+  --color-velo: #241809; /* fondo oscuro detrás de modales y visores (siempre con /opacidad) */
+  --color-velo-claro: #FFFFFF; /* hover translúcido sobre fondos oscuros (con /opacidad) */
+  --color-badge-oscuro: #33230F; /* badge "Oculta" de reseñas moderadas */
+
+  /* Madera: solo landing, login y encabezados decorativos */
+  --color-madera: #CDAD84;
+  --color-madera-calida: #E2CBA8; /* tarjeta cálida sobre la madera */
+  --color-vidrio: rgba(255, 255, 255, 0.62); /* panel de vidrio (con backdrop-blur) */
+
+  /* Texto. Todos dan ≥ 4,5:1 sobre fondo y superficie, salvo texto-apagado
+     (decorativo) y texto-invertido (va sobre color). */
+  --color-texto: #241809; /* texto principal y títulos */
+  --color-texto-oscuro: #33230F; /* texto destacado dentro de paneles */
+  --color-texto-cuerpo: #46321C; /* labels y texto de cuerpo */
+  --color-texto-medio: #5A4228; /* texto de apoyo */
+  --color-texto-secundario: #6E5636; /* texto secundario (fechas, ayudas) */
+  --color-texto-tenue: #76603F; /* texto terciario */
+  --color-texto-apagado: #C9B89E; /* separadores de texto (·), decorativo */
+  --color-texto-placeholder: #8C7556; /* placeholder de inputs (≥ 3:1) */
+  --color-texto-invertido: #FFFFFF; /* texto sobre fondos de color */
+
+  /* Íconos (≥ 3:1 sobre fondo y superficie) */
+  --color-icono-apagado: #9A8466; /* chevrons decorativos */
+  --color-icono: #8C7556; /* íconos inactivos, de inputs, botones de cerrar, puntos de "escribiendo" */
+  --color-icono-secundario: #6E5636; /* íconos de apoyo */
+  --color-icono-fuerte: #5A4228; /* hover de íconos */
+  --color-icono-activo: #46321C; /* hover fuerte de íconos */
+  --color-estrella: oklch(82.8% 0.189 84.429); /* amber-400 · relleno de estrellas */
+  --color-estrella-borde: oklch(76.9% 0.188 70.08); /* amber-500 · contorno de estrellas */
+  --color-estrella-vacia: #E6D6BD; /* estrellas sin marcar */
+
+  /* Bordes */
+  --color-borde-tenue: rgba(53, 39, 27, 0.06); /* divisores casi invisibles */
+  --color-borde-suave: rgba(53, 39, 27, 0.1); /* divisores de listas y tarjetas */
+  --color-borde: rgba(53, 39, 27, 0.14); /* borde de Card, inputs y botón outline */
+  --color-borde-fuerte: rgba(53, 39, 27, 0.28); /* bordes de inputs y hover de bordes */
+  --color-borde-superficie: #FFFFFF; /* aro blanco que separa avatar o badge del fondo */
+
+  /* Primario (café) */
+  --color-primario-suave: #EFE4D2; /* fondo del activo, chips elegidos, avisos suaves */
+  --color-primario-tenue: #E6D6BD; /* fondos y bordes tenues */
+  --color-primario-borde: #D9C3A0; /* bordes */
+  --color-primario-claro: #B48A5C; /* bordes de hover y de elegido */
+  --color-primario-vivo: #8A5A2B; /* bordes de hover, indicador del scroll */
+  --color-primario-medio: #6B4422; /* íconos, botones y bordes secundarios */
+  --color-primario: #4A2E17; /* links, ítem activo, botones, bordes elegidos */
+  --color-primario-hover: #3A2412; /* hover de fondos primarios */
+  --color-primario-fuerte: #3A2412; /* texto sobre primario-suave */
+  --color-primario-oscuro: #2C1B0D; /* texto fuerte y hover de links */
+  --color-acento: #8A5A2B; /* acento cálido: "Descargar app", detalles */
+  --color-foco: #8A5A2B; /* anillo de foco de inputs */
+  --color-foco-suave: #B48A5C; /* anillo y borde de foco más claros */
+
+  /* Botón principal (unificado con el primario) */
+  --color-boton: #4A2E17; /* Button primary, logo, Ingresar */
+  --color-boton-hover: #3A2412; /* hover del botón */
+  --color-boton-deshabilitado: #B9A388; /* botón deshabilitado */
+  --color-boton-vivo: #8A5A2B; /* anillo de foco del botón */
+  --color-boton-tenue: #EFE4D2; /* texto claro sobre fondos café */
+
+  /* Botones con carácter propio */
+  --color-aceptar: #2E7D32; /* Aceptar propuesta, Aceptar oferta, Aprobar */
+  --color-aceptar-hover: #256628;
+  --color-chat-suave: #FBF3E6; /* Iniciar chat / Ver conversación: fondo */
+  --color-chat-borde: #8A5A2B;
+  --color-chat-texto: #7A4E22;
+  --color-rechazar-borde: #DC6B6B; /* Rechazar y destructivos outline: borde */
+  --color-rechazar: #B91C1C; /* y su texto */
+
+  /* Plus (plan pago): badge símil plata */
+  --color-plata-borde: #8E949E;
+  --color-plata-texto: #2A2E35;
+
+  /* Éxito */
+  --color-exito: #3F6B2A; /* ícono de SuccessModal */
+  --color-exito-suave: #EFE4D2; /* badge Finalizado */
+  --color-exito-texto: #4A2E17; /* texto del badge Finalizado */
+  --color-en-progreso: #2F5D73; /* badge En progreso del chat (texto blanco) */
+
+  /* Error y peligro (rojo: alarma) */
+  --color-error-suave: #FEF2F2; /* fondo de avisos y errores */
+  --color-error-tenue: #FEE2E2; /* badges rojos, borde del toast */
+  --color-error-borde: #FECACA; /* borde de avisos y errores */
+  --color-error-borde-fuerte: #FCA5A5; /* borde del aviso de cancelación */
+  --color-error-claro: #F87171; /* ícono de cerrar del toast */
+  --color-error-medio: #EF4444; /* íconos de alerta y de salir (solo íconos: 3,76:1 sobre blanco no alcanza para texto) */
+  --color-error: #DC2626; /* íconos de error, franja de cancelado */
+  --color-error-texto: #B91C1C; /* red-700 · mensajes de error y links de borrar */
+  --color-error-fuerte: #B91C1C; /* texto de avisos y badges rojos */
+  --color-error-oscuro: #991B1B; /* hover de texto rojo */
+  --color-peligro: #DC2626; /* botón danger */
+  --color-peligro-hover: #B91C1C; /* hover del botón danger */
+  --color-peligro-deshabilitado: #FCA5A5; /* botón danger deshabilitado */
+  --color-no-leidos: #DC2626; /* burbuja de no leídos */
+  --color-no-leidos-aviso: #DC2626; /* punto de la campana de notificaciones */
+
+  /* Alerta y advertencia (ámbar) */
+  --color-alerta-suave: oklch(98.7% 0.022 95.277); /* amber-50 · fondo de advertencias */
+  --color-alerta-tenue: oklch(96.2% 0.059 95.617); /* amber-100 · badges ámbar */
+  --color-alerta-borde: oklch(92.4% 0.12 95.746); /* amber-200 · borde de advertencias */
+  --color-alerta-borde-fuerte: oklch(87.9% 0.169 91.605); /* amber-300 · borde de "Falta tu reseña" */
+  --color-alerta-medio: oklch(66.6% 0.179 58.318); /* amber-600 · ícono de advertencia (3,19:1 sobre blanco; amber-500 daba 2,15) */
+  --color-alerta: oklch(55.5% 0.163 48.998); /* amber-700 · texto de advertencia */
+  --color-alerta-texto: oklch(47.3% 0.137 46.201); /* amber-800 · texto de badges ámbar */
+  --color-alerta-oscuro: oklch(41.4% 0.112 45.904); /* amber-900 · títulos de advertencias */
+  --color-contador: oklch(55.5% 0.163 48.998); /* amber-700 · contador de pendientes del admin (texto blanco) */
+
+  /* Pendiente */
+  --color-pendiente-suave: #FEF3C7; /* badge Propuesta pendiente */
+  --color-pendiente: #92400E; /* texto del badge Pendiente */
+  --color-pendiente-texto: #92400E; /* texto del badge Propuesta pendiente */
+
+  /* Se retiró (naranja) */
+  --color-retirado-suave: #FFEDD5;
+  --color-retirado-borde: #FED7AA;
+  --color-retirado: #9A3412;
+
+  /* Verificado y positivo (verde) */
+  --color-verificado-suave: oklch(96.2% 0.044 156.743); /* green-100 · badge Documentación verificada, documento aprobado */
+  --color-verificado-medio: oklch(52.7% 0.154 150.069); /* green-700 · escudo del avatar (ícono blanco encima: 4,94:1) */
+  --color-verificado: oklch(44.8% 0.119 151.328); /* green-800 · texto del badge verificado */
+  --color-positivo-suave: oklch(96.2% 0.044 156.743); /* green-100 · oficio que se agrega en una solicitud */
+  --color-positivo-medio: oklch(52.7% 0.154 150.069); /* green-700 · paso completo de NewOrder (texto blanco encima: 4,94:1) */
+  --color-positivo: oklch(44.8% 0.119 151.328); /* green-800 · texto del oficio que se agrega */
+
+  /* Información (petróleo) */
+  --color-info-suave: #E8F0F2; /* fondo del aviso "Trabajo en progreso" */
+  --color-info-borde: #B9CFD6; /* borde del aviso */
+  --color-info: #2F5D73; /* texto del aviso */
+  --color-info-oscuro: #1F4252; /* título del aviso */
+
+  /* Estado del pedido */
+  --color-estado-abierto-suave: #EEF3E6; /* badge Abierto */
+  --color-estado-abierto: #3F6B2A; /* texto del badge Abierto */
+  --color-estado-en-curso-suave: #E8F0F2; /* badge En progreso del pedido */
+  --color-estado-en-curso: #2F5D73; /* texto del badge En progreso */
+
+  /* Roles */
+  --color-rol-cliente-suave: #E8F0F2; /* badge Cliente */
+  --color-rol-cliente: #2F5D73; /* texto del badge Cliente */
+  --color-rol-especialista-suave: #EFE4D2; /* badge Especialista */
+  --color-rol-especialista: #4A2E17; /* texto del badge Especialista */
+  --color-rol-admin-suave: oklch(94.6% 0.033 307.174); /* purple-100 · badge Admin */
+  --color-rol-admin: oklch(49.6% 0.265 301.924); /* purple-700 · texto del badge Admin */
 }
 
 :root {
@@ -13,11 +175,47 @@
 }
 
 body {
-  @apply font-sans bg-gray-50 text-gray-900;
+  @apply font-sans bg-fondo text-texto;
   padding-top: var(--safe-area-inset-top);
   padding-bottom: var(--safe-area-inset-bottom);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* Madera con veta suave: fondo de landing y login. */
+@utility bg-madera-veta {
+  background-color: var(--color-madera);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(74, 46, 23, 0.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(74, 46, 23, 0.08));
+}
+
+/* Panel de vidrio sobre la madera. */
+@utility vidrio {
+  background-color: var(--color-vidrio);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Fondo plateado del badge Plus (BadgePlus). */
+@utility bg-plata {
+  background: linear-gradient(135deg, #F4F5F7 0%, #CDD1D8 48%, #EEF0F3 70%, #A9AFB9 100%);
+}
+
+/* Títulos en Playfair. Playfair se carga hasta 600: sin síntesis, un
+   font-bold se dibuja con el 600 en vez de engrosarse artificialmente. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-titulo);
+  }
+  h1,
+  h2,
+  .font-titulo {
+    font-synthesis-weight: none;
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */

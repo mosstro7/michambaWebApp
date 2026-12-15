@@ -126,12 +126,12 @@ export function AdminResenas() {
   return (
     <div className="space-y-5 pt-4 pb-20">
       <div>
-        <Link to="/admin" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-teal-700 mb-2">
+        <Link to="/admin" className="inline-flex items-center gap-1 text-sm text-texto-secundario hover:text-primario mb-2">
           <ArrowLeft size={14} aria-hidden="true" />
           Panel
         </Link>
         <h1 className="text-2xl font-bold">Moderar reseñas</h1>
-        <p className="text-gray-500 text-sm">
+        <p className="text-texto-secundario text-sm">
           Una reseña oculta sale del perfil y de los promedios. Su autor recibe un aviso con el motivo.
         </p>
       </div>
@@ -154,7 +154,7 @@ export function AdminResenas() {
       </div>
 
       {aviso && (
-        <div role="status" className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200 flex items-start justify-between gap-3">
+        <div role="status" className="rounded-lg bg-primario-suave px-4 py-3 text-sm text-primario-fuerte border border-primario-borde flex items-start justify-between gap-3">
           <span>{aviso}</span>
           <button onClick={() => setAviso('')} className="opacity-70 hover:opacity-100" aria-label="Cerrar aviso">
             <X size={16} />
@@ -163,23 +163,23 @@ export function AdminResenas() {
       )}
 
       {error && (
-        <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {error}
         </div>
       )}
 
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       ) : items.length === 0 ? (
         !error && (
-          <p className="text-center text-sm text-gray-400 py-10 bg-white rounded-2xl border border-gray-100">
+          <p className="text-center text-sm text-texto-tenue py-10 bg-superficie rounded-2xl border border-borde-suave">
             No hay reseñas con estos filtros.
           </p>
         )
       ) : (
-        <ul className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-100" data-testid="admin-resenas">
+        <ul className="bg-superficie rounded-2xl border border-borde-suave divide-y divide-borde-suave" data-testid="admin-resenas">
           {items.map((r) => (
             <FilaResena
               key={r.id}
@@ -237,8 +237,8 @@ function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => v
       className={cn(
         'px-3 py-1.5 rounded-full border text-sm font-medium transition-colors',
         activo
-          ? 'bg-teal-700 border-teal-700 text-white'
-          : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+          ? 'bg-primario border-primario text-texto-invertido'
+          : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
       )}
     >
       {children}
@@ -250,7 +250,7 @@ export function OcultaBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-800 text-white',
+        'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-badge-oscuro text-texto-invertido',
         className,
       )}
     >
@@ -277,7 +277,7 @@ function FilaResena({
     <Link
       to={`/admin/actividad/usuario/${p.id}`}
       state={{ nombre: nombre(p), rol }}
-      className="font-semibold text-gray-900 hover:text-teal-700 hover:underline"
+      className="font-semibold text-texto hover:text-primario hover:underline"
     >
       {nombre(p)}
     </Link>
@@ -286,12 +286,12 @@ function FilaResena({
   const rolA = rolDe === 'CLIENTE' ? 'ESPECIALISTA' : 'CLIENTE';
 
   return (
-    <li className={cn('px-4 py-3 space-y-2', r.oculta && 'bg-gray-50')} data-oculta={r.oculta}>
+    <li className={cn('px-4 py-3 space-y-2', r.oculta && 'bg-superficie-suave')} data-oculta={r.oculta}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
           {linkPersona(de, rolDe)}
           {de.activo === false && <CuentaDesactivadaBadge />}
-          <ArrowRight size={13} className="text-gray-400" aria-label="sobre" />
+          <ArrowRight size={13} className="text-icono" aria-label="sobre" />
           {linkPersona(a, rolA)}
           {a.activo === false && <CuentaDesactivadaBadge />}
         </p>
@@ -301,26 +301,26 @@ function FilaResena({
       <div className="flex flex-wrap items-center gap-2">
         <StarDisplay value={r.puntuacion} size={14} />
         <DesenlaceBadge desenlace={r.desenlace} />
-        <span className="text-xs text-gray-400">{formatDate(r.creadoEn)}</span>
+        <span className="text-xs text-texto-tenue">{formatDate(r.creadoEn)}</span>
       </div>
 
       {r.comentario ? (
-        <p className={cn('text-sm italic break-words', r.oculta ? 'text-gray-500' : 'text-gray-700')}>"{r.comentario}"</p>
+        <p className={cn('text-sm italic break-words', r.oculta ? 'text-texto-secundario' : 'text-texto-cuerpo')}>"{r.comentario}"</p>
       ) : (
-        <p className="text-xs text-gray-400">Sin comentario</p>
+        <p className="text-xs text-texto-tenue">Sin comentario</p>
       )}
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-texto-secundario">
         Pedido:{' '}
-        <Link to={`/order/${r.pedido.id}`} className="font-medium text-teal-700 hover:underline break-words">
+        <Link to={`/order/${r.pedido.id}`} className="font-medium text-primario underline hover:text-primario-oscuro break-words">
           {r.pedido.titulo}
         </Link>
       </p>
 
       {r.oculta && r.motivoOcultamiento && (
-        <p className="text-xs text-gray-700 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 break-words">
+        <p className="text-xs text-texto-cuerpo bg-superficie border border-borde rounded-lg px-2.5 py-1.5 break-words">
           <span className="font-semibold">Motivo:</span> {r.motivoOcultamiento}
-          {r.ocultaEn && <span className="text-gray-400"> · {formatDate(r.ocultaEn)}</span>}
+          {r.ocultaEn && <span className="text-texto-tenue"> · {formatDate(r.ocultaEn)}</span>}
         </p>
       )}
 
@@ -332,9 +332,8 @@ function FilaResena({
         ) : (
           <Button
             size="sm"
-            variant="outline"
+            variant="rechazar"
             leftIcon={<EyeOff size={14} />}
-            className="border-red-200 text-red-600 hover:bg-red-50"
             onClick={onOcultar}
           >
             Ocultar
@@ -394,22 +393,22 @@ function OcultarModal({
     <FormModal title="Ocultar reseña" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {error && (
-          <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
             {error}
           </div>
         )}
-        <div className="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2 space-y-1">
+        <div className="rounded-xl bg-superficie-suave border border-borde-suave px-3 py-2 space-y-1">
           <StarDisplay value={resena.puntuacion} size={14} />
-          {resena.comentario && <p className="text-sm italic text-gray-700 break-words">"{resena.comentario}"</p>}
-          <p className="text-xs text-gray-500">— {nombre(de)}</p>
+          {resena.comentario && <p className="text-sm italic text-texto-cuerpo break-words">"{resena.comentario}"</p>}
+          <p className="text-xs text-texto-secundario">— {nombre(de)}</p>
         </div>
-        <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+        <ul className="text-sm text-texto-medio space-y-1 list-disc pl-5">
           <li>Sale del perfil y de los promedios. La podés volver a mostrar.</li>
           <li>{nombre(de)} recibe un aviso con el motivo y no puede escribir otra para este trabajo.</li>
         </ul>
         <div>
-          <label htmlFor="motivo-ocultar" className="block text-sm font-medium text-gray-700 mb-1">
-            Motivo <span className="font-normal text-gray-400">(lo ve quien la escribió)</span>
+          <label htmlFor="motivo-ocultar" className="block text-sm font-medium text-texto-cuerpo mb-1">
+            Motivo <span className="font-normal text-texto-tenue">(lo ve quien la escribió)</span>
           </label>
           <textarea
             id="motivo-ocultar"
@@ -417,7 +416,7 @@ function OcultarModal({
             onChange={(e) => setMotivo(e.target.value)}
             placeholder="Por ejemplo: el comentario tiene insultos"
             disabled={isSubmitting}
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
           />
           <Contador valor={motivo} max={LIMITE_MOTIVO_OCULTAR} />
         </div>

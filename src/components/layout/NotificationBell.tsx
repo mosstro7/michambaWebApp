@@ -102,14 +102,15 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="relative p-2 text-gray-500 hover:text-teal-700 transition-colors"
-        aria-label={unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'}
+        className="relative p-2 text-texto-secundario hover:text-primario transition-colors"
+        // El nombre empieza con el número del badge: el texto visible tiene que estar en el nombre.
+        aria-label={unreadCount > 0 ? `${badge} notificaciones sin leer` : 'Notificaciones'}
         aria-expanded={open}
         aria-haspopup="true"
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center">
+          <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-no-leidos-aviso text-texto-invertido text-[10px] font-bold leading-[18px] text-center">
             {badge}
           </span>
         )}
@@ -120,17 +121,17 @@ export function NotificationBell() {
         // Queda dentro del <nav> (z-50), por debajo de los modales (z-[100]).
         <div
           className={cn(
-            'fixed left-0 right-0 top-16 bg-white border-b border-gray-200 shadow-lg',
+            'fixed left-0 right-0 top-16 bg-superficie border-b border-borde shadow-lg',
             'md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-96 md:rounded-xl md:border',
           )}
         >
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-            <span className="font-semibold text-gray-900">Notificaciones</span>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-borde-suave">
+            <span className="font-semibold text-texto">Notificaciones</span>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => markAllRead()}
-                className="text-sm font-medium text-teal-700 hover:text-teal-800"
+                className="text-sm font-medium text-primario hover:text-primario-fuerte"
               >
                 Marcar todas como leídas
               </button>
@@ -138,9 +139,9 @@ export function NotificationBell() {
           </div>
 
           {visible.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-gray-500">No tenés notificaciones</p>
+            <p className="px-4 py-8 text-center text-sm text-texto-secundario">No tenés notificaciones</p>
           ) : (
-            <ul className="max-h-[60vh] overflow-y-auto divide-y divide-gray-100">
+            <ul className="max-h-[60vh] overflow-y-auto divide-y divide-borde-suave">
               {visible.map((n) => {
                 const sinDestino = targetPath(n) === null;
                 const larga = sinDestino && esLarga(n);
@@ -154,28 +155,28 @@ export function NotificationBell() {
                     aria-expanded={larga ? expandida : undefined}
                     className={cn(
                       'w-full text-left px-4 py-3 flex gap-3 transition-colors',
-                      n.leido ? 'bg-white hover:bg-gray-50' : 'bg-teal-50 hover:bg-teal-100',
+                      n.leido ? 'bg-superficie hover:bg-superficie-hover' : 'bg-primario-suave hover:bg-primario-tenue',
                     )}
                   >
                     {n.tipo === 'MENSAJE_NUEVO' ? (
                       // Mensaje de chat: ícono en lugar del punto (relleno si no está leída).
                       <MessageCircle
                         size={16}
-                        className={cn('mt-0.5 flex-shrink-0', n.leido ? 'text-gray-400' : 'text-teal-600 fill-teal-100')}
+                        className={cn('mt-0.5 flex-shrink-0', n.leido ? 'text-icono' : 'text-primario-medio fill-primario-tenue')}
                         aria-hidden="true"
                       />
                     ) : (
                       <span
                         className={cn(
                           'mt-1.5 w-2 h-2 rounded-full flex-shrink-0',
-                          n.leido ? 'bg-transparent' : 'bg-teal-600',
+                          n.leido ? 'bg-transparent' : 'bg-primario-medio',
                         )}
                         aria-hidden="true"
                       />
                     )}
                     <span className="flex-1 min-w-0">
                       {esAviso && (
-                        <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 mb-0.5">
+                        <span className="flex items-center gap-1 text-[11px] font-bold text-alerta mb-0.5">
                           <Megaphone size={12} aria-hidden="true" />
                           Aviso del equipo de Mi Chamba
                         </span>
@@ -183,16 +184,16 @@ export function NotificationBell() {
                       <span
                         className={cn(
                           'block text-sm break-words whitespace-pre-line',
-                          n.leido ? 'text-gray-600' : 'text-gray-900 font-medium',
+                          n.leido ? 'text-texto-medio' : 'text-texto font-medium',
                           larga && !expandida && 'line-clamp-3',
                         )}
                       >
                         {n.contenido}
                       </span>
-                      <span className="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
+                      <span className="flex items-center gap-2 text-xs text-texto-tenue mt-0.5">
                         {timeAgo(n.createdAt)}
                         {larga && (
-                          <span className="inline-flex items-center gap-0.5 font-semibold text-teal-700">
+                          <span className="inline-flex items-center gap-0.5 font-semibold text-primario">
                             {expandida ? 'Ver menos' : 'Ver completo'}
                             <ChevronDown size={12} className={cn('transition-transform', expandida && 'rotate-180')} aria-hidden="true" />
                           </span>

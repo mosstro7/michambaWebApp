@@ -6,7 +6,7 @@ export function CuentaDesactivadaBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-200 text-gray-700',
+        'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo',
         className,
       )}
     >
@@ -22,11 +22,11 @@ export function CuentaDesactivadaAviso({ children, className }: { children: Reac
     <div
       role="status"
       className={cn(
-        'flex items-start gap-2 rounded-xl bg-gray-100 border border-gray-200 px-3 py-2 text-sm text-gray-700',
+        'flex items-start gap-2 rounded-xl bg-superficie-hundida border border-borde px-3 py-2 text-sm text-texto-cuerpo',
         className,
       )}
     >
-      <UserX size={16} className="flex-shrink-0 mt-0.5 text-gray-500" aria-hidden="true" />
+      <UserX size={16} className="flex-shrink-0 mt-0.5 text-icono-secundario" aria-hidden="true" />
       <span>{children}</span>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { CupoPropuestas as Cupo, PlanEspecialista } from '@/lib/api';
 import { cn } from '@/utils';
+import { BadgePlus } from './BadgePlus';
 
 // "dd/mm" en hora de Buenos Aires (la liberación es como mucho 30 días adelante).
 const fechaBuenosAires = new Intl.DateTimeFormat('es-AR', {
@@ -18,7 +19,7 @@ export function cupoAgotado(plan?: PlanEspecialista, cupo?: Cupo): boolean {
 // leía al revés). Mismo texto en Mis Trabajos, el modal de propuesta, el
 // detalle del pedido y el Perfil.
 export function textoCupo(plan: PlanEspecialista, cupo: Cupo): string {
-  if (plan === 'PREMIUM' || cupo.limite == null) return 'Plan Premium · propuestas ilimitadas';
+  if (plan === 'PREMIUM' || cupo.limite == null) return 'Plan Plus · propuestas ilimitadas';
   if (cupoAgotado(plan, cupo)) {
     let texto = `Plan gratuito · usaste tus ${cupo.limite} de ${cupo.limite} propuestas nuevas.`;
     if (cupo.proximaLiberacion) {
@@ -52,12 +53,13 @@ export function CupoPropuestas({
         'rounded-lg border',
         compact ? 'px-3 py-2 text-xs' : 'px-4 py-3 text-sm',
         agotado
-          ? 'bg-amber-50 border-amber-200 text-amber-800'
-          : 'bg-teal-50 border-teal-100 text-teal-800',
+          ? 'bg-alerta-suave border-alerta-borde text-alerta-texto'
+          : 'bg-primario-suave border-primario-tenue text-primario-fuerte',
         className,
       )}
       data-testid="cupo-propuestas"
     >
+      {plan === 'PREMIUM' && <BadgePlus className="mr-2 align-middle" />}
       {texto}
     </p>
   );

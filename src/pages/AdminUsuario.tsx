@@ -15,6 +15,7 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { ConfirmModal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { BadgePlus } from '@/components/ui/BadgePlus';
 import { DesenlaceBadge, StarDisplay, formatPromedio } from '@/components/ui/Resenas';
 import { textoCupo } from '@/components/ui/CupoPropuestas';
 import { ESTADO_CLASES, ESTADO_LABEL, TIPO_LABEL } from '@/components/ui/VerificacionSection';
@@ -24,25 +25,25 @@ import { OrderStatus } from '@/types';
 import { cn, formatDate, formatDateTime, tiempoRelativo } from '@/utils';
 
 const ROL_LABEL: Record<string, { label: string; className: string }> = {
-  CLIENTE: { label: 'Cliente', className: 'bg-blue-100 text-blue-700' },
-  ESPECIALISTA: { label: 'Especialista', className: 'bg-teal-100 text-teal-700' },
-  ADMIN: { label: 'Admin', className: 'bg-purple-100 text-purple-700' },
+  CLIENTE: { label: 'Cliente', className: 'bg-rol-cliente-suave text-rol-cliente' },
+  ESPECIALISTA: { label: 'Especialista', className: 'bg-rol-especialista-suave text-rol-especialista' },
+  ADMIN: { label: 'Admin', className: 'bg-rol-admin-suave text-rol-admin' },
 };
 
-const PLAN_LABEL: Record<PlanEspecialista, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Premium' };
+const PLAN_LABEL: Record<PlanEspecialista, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Plus' };
 
 function estadoPedido(p: PedidoFicha) {
   if (p.estado === OrderStatus.CANCELADO) {
     return p.canceladoPor === 'ADMIN'
-      ? { label: 'Dado de baja', className: 'bg-amber-100 text-amber-800' }
-      : { label: 'Cancelado', className: 'bg-red-100 text-red-700' };
+      ? { label: 'Dado de baja', className: 'bg-alerta-tenue text-alerta-texto' }
+      : { label: 'Cancelado', className: 'bg-error-tenue text-error-fuerte' };
   }
   const m: Record<string, { label: string; className: string }> = {
-    ABIERTO: { label: 'Abierto', className: 'bg-green-100 text-green-700' },
-    EN_PROGRESO: { label: 'En progreso', className: 'bg-blue-100 text-blue-700' },
-    FINALIZADO: { label: 'Finalizado', className: 'bg-gray-100 text-gray-700' },
+    ABIERTO: { label: 'Abierto', className: 'bg-estado-abierto-suave text-estado-abierto' },
+    EN_PROGRESO: { label: 'En progreso', className: 'bg-estado-en-curso-suave text-estado-en-curso' },
+    FINALIZADO: { label: 'Finalizado', className: 'bg-superficie-hundida text-texto-cuerpo' },
   };
-  return m[p.estado] ?? { label: p.estado, className: 'bg-gray-100 text-gray-600' };
+  return m[p.estado] ?? { label: p.estado, className: 'bg-superficie-hundida text-texto-medio' };
 }
 
 const PROPUESTAS_ORDEN = [
@@ -108,7 +109,7 @@ export function AdminUsuario() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -116,7 +117,7 @@ export function AdminUsuario() {
   if (noExiste || error || !ficha) {
     return (
       <div className="py-20 text-center space-y-4">
-        <p className={noExiste ? 'text-gray-600 font-medium' : 'text-red-600 font-medium'}>
+        <p className={noExiste ? 'text-texto-medio font-medium' : 'text-error-texto font-medium'}>
           {noExiste ? 'Ese usuario no existe.' : error || 'No se pudo cargar la ficha'}
         </p>
         <Button variant="outline" onClick={() => navigate('/admin')}>
@@ -127,43 +128,39 @@ export function AdminUsuario() {
   }
 
   const u = ficha;
-  const rol = ROL_LABEL[u.rol] ?? { label: u.rol, className: 'bg-gray-100 text-gray-600' };
+  const rol = ROL_LABEL[u.rol] ?? { label: u.rol, className: 'bg-superficie-hundida text-texto-medio' };
   const esPropia = u.id === miId;
   const protegido = u.rol === 'ADMIN' || esPropia;
   const sinActividad = new Date(u.ultimaActividad).getTime() === new Date(u.createdAt).getTime();
 
   return (
     <div className="space-y-5 pt-4 pb-20" data-testid="ficha-usuario" data-rol={u.rol}>
-      <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-gray-500 hover:text-gray-800">
+      <Link to="/admin" className="inline-flex items-center gap-1 text-sm font-medium text-texto-secundario hover:text-texto-oscuro">
         <ChevronLeft size={18} aria-hidden="true" />
         Usuarios
       </Link>
 
       {/* ── Datos ── */}
-      <section className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 space-y-4">
+      <section className="bg-superficie rounded-2xl border border-borde-suave p-4 sm:p-5 space-y-4">
         <div className="flex items-start gap-4">
           <Avatar nombre={u.nombre} apellido={u.apellido} src={u.fotoUrl ?? undefined} size="md" />
           <div className="min-w-0 flex-1 space-y-1.5">
             <h1 className="text-xl font-bold break-words">{nombreCompleto(u)}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full uppercase', rol.className)}>{rol.label}</span>
-              {u.plan && (
-                <span
-                  className={cn(
-                    'text-[11px] font-bold px-2 py-0.5 rounded-full uppercase',
-                    u.plan === 'PREMIUM' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600',
-                  )}
-                >
+              <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', rol.className)}>{rol.label}</span>
+              {u.plan === 'PREMIUM' && <BadgePlus />}
+              {u.plan === 'GRATUITO' && (
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-superficie-hundida text-texto-medio">
                   {PLAN_LABEL[u.plan]}
                 </span>
               )}
               {!u.activo && (
-                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
                   Desactivado
                 </span>
               )}
               {u.rol === 'ESPECIALISTA' && u.docVerificado && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full uppercase bg-green-100 text-green-800">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-verificado-suave text-verificado">
                   <ShieldCheck size={12} aria-hidden="true" />
                   Verificado
                 </span>
@@ -177,16 +174,16 @@ export function AdminUsuario() {
             <span className="break-all">{u.email}</span>
           </Dato>
           <Dato icono={<Phone size={14} />} etiqueta="Teléfono">
-            {u.telefono || <span className="text-gray-400">Sin cargar</span>}
+            {u.telefono || <span className="text-texto-tenue">Sin cargar</span>}
           </Dato>
           <Dato icono={<MapPin size={14} />} etiqueta="Barrio">
-            {u.barrio || <span className="text-gray-400">Sin cargar</span>}
+            {u.barrio || <span className="text-texto-tenue">Sin cargar</span>}
           </Dato>
           <Dato etiqueta="Registro">{formatDate(u.createdAt)}</Dato>
           <Dato etiqueta="Última actividad">
             <span data-testid="ficha-actividad">
               {sinActividad ? (
-                <span className="text-gray-400">Sin actividad registrada</span>
+                <span className="text-texto-tenue">Sin actividad registrada</span>
               ) : (
                 <span title={formatDateTime(u.ultimaActividad)}>{tiempoRelativo(u.ultimaActividad)}</span>
               )}
@@ -194,7 +191,7 @@ export function AdminUsuario() {
           </Dato>
         </dl>
 
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 -ml-2 pt-1 border-t border-gray-100" data-testid="ficha-acciones">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 -ml-2 pt-1 border-t border-borde-suave" data-testid="ficha-acciones">
           <AccionesUsuario
             usuario={u}
             conFicha={false}
@@ -224,12 +221,12 @@ export function AdminUsuario() {
       </section>
 
       {actionError && (
-        <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {actionError}
         </div>
       )}
       {okMessage && (
-        <div role="status" className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200">
+        <div role="status" className="rounded-lg bg-primario-suave px-4 py-3 text-sm text-primario-fuerte border border-primario-borde">
           {okMessage}
         </div>
       )}
@@ -272,24 +269,24 @@ export function AdminUsuario() {
             {(u.pedidos ?? []).length === 0 ? (
               <Vacio>No publicó pedidos.</Vacio>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-borde-suave">
                 {u.pedidos!.map((p) => {
                   const e = estadoPedido(p);
                   return (
                     <li key={p.id}>
                       <Link
                         to={`/order/${p.id}`}
-                        className="flex items-start justify-between gap-3 py-3 hover:bg-gray-50 -mx-2 px-2 rounded-lg"
+                        className="flex items-start justify-between gap-3 py-3 hover:bg-superficie-hover -mx-2 px-2 rounded-lg"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-900 break-words">{p.titulo}</p>
-                          <p className="text-xs text-gray-500">
+                          <p className="font-medium text-texto break-words">{p.titulo}</p>
+                          <p className="text-xs text-texto-secundario">
                             {p.categoria.nombre}
                             {p.tipoTrabajo && p.tipoTrabajo !== p.titulo ? ` · ${p.tipoTrabajo}` : ''} · {formatDate(p.createdAt)} ·{' '}
                             {p.cantidadPropuestas} propuesta{p.cantidadPropuestas !== 1 ? 's' : ''}
                           </p>
                         </div>
-                        <span className={cn('flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full uppercase', e.className)}>
+                        <span className={cn('flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full', e.className)}>
                           {e.label}
                         </span>
                       </Link>
@@ -308,13 +305,13 @@ export function AdminUsuario() {
           <Seccion titulo="Perfil" testId="ficha-perfil">
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Oficios</p>
+                <p className="text-xs font-semibold text-texto-secundario mb-1.5">Oficios</p>
                 {(u.oficios ?? []).length === 0 ? (
                   <Vacio>Sin oficios.</Vacio>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {u.oficios!.map((o) => (
-                      <span key={o.id} className="px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-medium">
+                      <span key={o.id} className="px-2.5 py-1 rounded-full bg-primario-suave text-primario-fuerte text-xs font-medium">
                         {o.nombre}
                       </span>
                     ))}
@@ -329,7 +326,7 @@ export function AdminUsuario() {
 
           <Seccion titulo="Plan y cupo" testId="ficha-cupo">
             {u.plan && u.cupo ? (
-              <p className="text-sm text-gray-700">{textoCupo(u.plan, u.cupo)}</p>
+              <p className="text-sm text-texto-cuerpo">{textoCupo(u.plan, u.cupo)}</p>
             ) : (
               <Vacio>Sin datos de cupo.</Vacio>
             )}
@@ -339,21 +336,21 @@ export function AdminUsuario() {
             {(u.documentos ?? []).length === 0 ? (
               <Vacio>No subió documentos.</Vacio>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-borde-suave">
                 {u.documentos!.map((d) => (
                   <li key={d.id} className="py-2.5 flex items-start justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900">{TIPO_LABEL[d.tipo] ?? d.tipo}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="font-medium text-texto">{TIPO_LABEL[d.tipo] ?? d.tipo}</p>
+                      <p className="text-xs text-texto-secundario">
                         Subido el {formatDate(d.createdAt)}
                         {d.revisadoEn ? ` · revisado el ${formatDate(d.revisadoEn)}` : ''}
                       </p>
-                      {d.motivoRechazo && <p className="text-xs text-red-700 mt-0.5">Motivo: {d.motivoRechazo}</p>}
+                      {d.motivoRechazo && <p className="text-xs text-error-fuerte mt-0.5">Motivo: {d.motivoRechazo}</p>}
                     </div>
                     <span
                       className={cn(
-                        'flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full uppercase',
-                        ESTADO_CLASES[d.estado] ?? 'bg-gray-100 text-gray-600',
+                        'flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full',
+                        ESTADO_CLASES[d.estado] ?? 'bg-superficie-hundida text-texto-medio',
                       )}
                     >
                       {ESTADO_LABEL[d.estado] ?? d.estado}
@@ -367,14 +364,14 @@ export function AdminUsuario() {
           <Seccion titulo="Propuestas" testId="ficha-propuestas">
             <div className="flex flex-wrap gap-2">
               {PROPUESTAS_ORDEN.map((e) => (
-                <span key={e.id} className="px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-100 text-sm">
-                  <span className="font-bold text-gray-900">{u.propuestasPorEstado?.[e.id] ?? 0}</span>{' '}
-                  <span className="text-gray-500">{e.label.toLowerCase()}</span>
+                <span key={e.id} className="px-3 py-1.5 rounded-xl bg-superficie-suave border border-borde-suave text-sm">
+                  <span className="font-bold text-texto">{u.propuestasPorEstado?.[e.id] ?? 0}</span>{' '}
+                  <span className="text-texto-secundario">{e.label.toLowerCase()}</span>
                 </span>
               ))}
-              <span className="px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-100 text-sm">
-                <span className="font-bold text-teal-900">{u.trabajosFinalizados ?? 0}</span>{' '}
-                <span className="text-teal-800">trabajos finalizados</span>
+              <span className="px-3 py-1.5 rounded-xl bg-primario-suave border border-primario-tenue text-sm">
+                <span className="font-bold text-primario-oscuro">{u.trabajosFinalizados ?? 0}</span>{' '}
+                <span className="text-primario-fuerte">trabajos finalizados</span>
               </span>
             </div>
           </Seccion>
@@ -400,10 +397,10 @@ function Seccion({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5" data-testid={testId}>
-      <h2 className="font-bold text-gray-900 mb-3">
+    <section className="bg-superficie rounded-2xl border border-borde-suave p-4 sm:p-5" data-testid={testId}>
+      <h2 className="font-bold text-texto mb-3">
         {titulo}
-        {cantidad != null && <span className="ml-1.5 text-sm font-semibold text-gray-400">{cantidad}</span>}
+        {cantidad != null && <span className="ml-1.5 text-sm font-semibold text-texto-tenue">{cantidad}</span>}
       </h2>
       {children}
     </section>
@@ -411,17 +408,17 @@ function Seccion({
 }
 
 function Vacio({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm text-gray-400">{children}</p>;
+  return <p className="text-sm text-texto-tenue">{children}</p>;
 }
 
 function Dato({ icono, etiqueta, children }: { icono?: React.ReactNode; etiqueta: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2 min-w-0">
-      <dt className="flex items-center gap-1.5 text-gray-500 flex-shrink-0">
-        {icono && <span className="text-gray-400" aria-hidden="true">{icono}</span>}
+      <dt className="flex items-center gap-1.5 text-texto-secundario flex-shrink-0">
+        {icono && <span className="text-texto-tenue" aria-hidden="true">{icono}</span>}
         {etiqueta}:
       </dt>
-      <dd className="text-gray-900 min-w-0">{children}</dd>
+      <dd className="text-texto min-w-0">{children}</dd>
     </div>
   );
 }
@@ -429,8 +426,8 @@ function Dato({ icono, etiqueta, children }: { icono?: React.ReactNode; etiqueta
 function Texto({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold text-gray-500 uppercase mb-0.5">{etiqueta}</p>
-      <p className="text-gray-700 whitespace-pre-line break-words">{children}</p>
+      <p className="text-xs font-semibold text-texto-secundario mb-0.5">{etiqueta}</p>
+      <p className="text-texto-cuerpo whitespace-pre-line break-words">{children}</p>
     </div>
   );
 }
@@ -442,19 +439,19 @@ function SeccionResenas({ ficha, autor }: { ficha: FichaUsuario; autor: 'cliente
   return (
     <Seccion titulo="Reseñas recibidas" cantidad={resenas.length} testId="ficha-resenas">
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm mb-3" data-testid="ficha-reputacion">
-        <Star size={15} className="text-amber-400 fill-amber-400" aria-hidden="true" />
+        <Star size={15} className="text-estrella fill-estrella" aria-hidden="true" />
         {rep && rep.promedio != null && rep.cantidad > 0 ? (
           <>
-            <span className="font-semibold text-gray-900">{formatPromedio(rep.promedio)}</span>
-            <span className="text-gray-500">
+            <span className="font-semibold text-texto">{formatPromedio(rep.promedio)}</span>
+            <span className="text-texto-secundario">
               de 5 · {rep.cantidad} reseña{rep.cantidad !== 1 ? 's' : ''} en el promedio
             </span>
           </>
         ) : (
-          <span className="text-gray-500">Sin reseñas que cuenten en el promedio</span>
+          <span className="text-texto-secundario">Sin reseñas que cuenten en el promedio</span>
         )}
         {ocultas > 0 && (
-          <span className="text-gray-400">
+          <span className="text-texto-tenue">
             · {ocultas} oculta{ocultas !== 1 ? 's' : ''}
           </span>
         )}
@@ -476,7 +473,7 @@ function FilaResena({ resena: r, autor }: { resena: ResenaFicha; autor: 'cliente
   const quien = autor === 'cliente' ? r.cliente : r.especialista;
   return (
     <li
-      className={cn('rounded-xl border p-3 space-y-1.5', r.oculta ? 'bg-gray-50 border-gray-200' : 'border-gray-100')}
+      className={cn('rounded-xl border p-3 space-y-1.5', r.oculta ? 'bg-superficie-suave border-borde' : 'border-borde-suave')}
       data-testid="ficha-resena"
       data-oculta={r.oculta ? 'true' : 'false'}
     >
@@ -487,20 +484,20 @@ function FilaResena({ resena: r, autor }: { resena: ResenaFicha; autor: 'cliente
           {r.oculta && <OcultaBadge />}
         </div>
         {r.comentario ? (
-          <p className="text-sm text-gray-800 break-words">"{r.comentario}"</p>
+          <p className="text-sm text-texto-oscuro break-words">"{r.comentario}"</p>
         ) : (
-          <p className="text-sm text-gray-400 italic">Sin comentario</p>
+          <p className="text-sm text-texto-tenue italic">Sin comentario</p>
         )}
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-texto-secundario">
           {quien ? `${quien.nombre} ${quien.apellido}`.trim() : 'Alguien'} ·{' '}
-          <Link to={`/order/${r.pedido.id}`} className="text-teal-700 hover:underline">
+          <Link to={`/order/${r.pedido.id}`} className="text-primario underline hover:text-primario-oscuro">
             {r.pedido.titulo}
           </Link>{' '}
           · {formatDate(r.creadoEn)}
         </p>
       </div>
       {r.oculta && (
-        <p className="text-xs text-gray-700" data-testid="ficha-resena-motivo">
+        <p className="text-xs text-texto-cuerpo" data-testid="ficha-resena-motivo">
           <span className="font-semibold">Oculta</span>
           {r.ocultaEn ? ` el ${formatDate(r.ocultaEn)}` : ''}
           {r.motivoOcultamiento ? `. Motivo: ${r.motivoOcultamiento}` : ''}. No cuenta en el promedio.
@@ -545,7 +542,7 @@ function CambioPlan({
       <button
         type="button"
         onClick={() => setConfirmando(true)}
-        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-teal-700 hover:bg-teal-50"
+        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-primario hover:bg-primario-suave"
       >
         Pasar a {PLAN_LABEL[destino]}
       </button>
@@ -553,12 +550,12 @@ function CambioPlan({
   }
   return (
     <span className="inline-flex items-center gap-2 px-2 py-1.5 text-xs">
-      <span className="text-gray-500">¿Pasar a {PLAN_LABEL[destino]}?</span>
+      <span className="text-texto-secundario">¿Pasar a {PLAN_LABEL[destino]}?</span>
       <button
         type="button"
         onClick={cambiar}
         disabled={guardando}
-        className="font-semibold text-teal-700 hover:text-teal-900 disabled:opacity-50"
+        className="font-semibold text-primario hover:text-primario-oscuro disabled:opacity-50"
       >
         {guardando ? 'Guardando...' : 'Sí, cambiar'}
       </button>
@@ -566,7 +563,7 @@ function CambioPlan({
         type="button"
         onClick={() => setConfirmando(false)}
         disabled={guardando}
-        className="text-gray-500 hover:text-gray-700 disabled:opacity-50"
+        className="text-texto-secundario hover:text-texto-cuerpo disabled:opacity-50"
       >
         Cancelar
       </button>

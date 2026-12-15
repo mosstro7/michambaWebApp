@@ -4,7 +4,13 @@ import { useAuthStore } from '@/store/authStore';
 import { createAuthedSocket } from '@/lib/socket';
 import type { MessageWithSender } from '@/types';
 
-export function useChat(chatId: string | undefined, onSocketError?: (message: string) => void) {
+// onResync: el socket se reconectó o la pestaña volvió a estar visible; los
+// mensajes que llegaron en ese rato no pasaron por new_message.
+export function useChat(
+  chatId: string | undefined,
+  onSocketError?: (message: string) => void,
+  onResync?: () => void,
+) {
   const { token, user } = useAuthStore();
   const socketRef = useRef<Socket | null>(null);
   const userRef = useRef(user);
@@ -14,6 +20,8 @@ export function useChat(chatId: string | undefined, onSocketError?: (message: st
   const [connected, setConnected] = useState(false);
 
   useEffect(() => { userRef.current = user; }, [user]);
+  const onResyncRef = useRef(onResync);
+  useEffect(() => { onResyncRef.current = onResync; });
 
   // El socket depende de que haya sesión, no del token puntual: con `auth` como
   // función, un refresh no necesita recrear el socket.
@@ -59,10 +67,20 @@ export function useChat(chatId: string | undefined, onSocketError?: (message: st
       typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 2500);
     });
 
+    let conecto = false;
     socket.on('connect', () => {
       setConnected(true);
       socket.emit('join_chat', { chatId });
+      if (conecto) onResyncRef.current?.();
+      conecto = true;
     });
+
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (socket.connected) onResyncRef.current?.();
+      else socket.connect();
+    };
+    document.addEventListener('visibilitychange', alVolver);
 
     socket.on('disconnect', () => {
       setConnected(false);
@@ -81,6 +99,7 @@ export function useChat(chatId: string | undefined, onSocketError?: (message: st
       // backend tomaría los mensajes siguientes como leídos y no avisaría.
       // Si ya está desconectado no hace falta (la desconexión saca de la sala).
       if (socket.connected) socket.emit('leave_chat', { chatId });
+      document.removeEventListener('visibilitychange', alVolver);
       close();
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     };

@@ -160,21 +160,21 @@ export function GrillaFotosLocales({
   return (
     <ul className="grid grid-cols-3 sm:grid-cols-5 gap-2">
       {fotos.map((f, i) => (
-        <li key={f.id} className="relative aspect-square rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+        <li key={f.id} className="relative aspect-square rounded-xl overflow-hidden bg-superficie-hundida border border-borde">
           <img src={f.preview} alt={`Foto ${i + 1}`} className={cn('w-full h-full object-cover', f.estado === 'subiendo' && 'opacity-60')} />
           {f.estado === 'subiendo' && (
             <span className="absolute inset-0 flex items-center justify-center" aria-label="Subiendo">
-              <Loader2 size={22} className="text-white animate-spin drop-shadow" />
+              <Loader2 size={22} className="text-texto-invertido animate-spin drop-shadow" />
             </span>
           )}
           {f.estado === 'ok' && (
-            <span className="absolute top-1 left-1 p-0.5 rounded-full bg-teal-600 text-white" aria-label="Subida">
+            <span className="absolute top-1 left-1 p-0.5 rounded-full bg-primario-medio text-texto-invertido" aria-label="Subida">
               <Check size={12} />
             </span>
           )}
           {f.estado === 'error' && (
             <span
-              className="absolute inset-x-0 bottom-0 bg-red-600/90 text-white text-[10px] leading-tight px-1 py-0.5 flex items-center gap-0.5"
+              className="absolute inset-x-0 bottom-0 bg-error/90 text-texto-invertido text-[10px] leading-tight px-1 py-0.5 flex items-center gap-0.5"
               title={f.error}
             >
               <AlertCircle size={10} className="flex-shrink-0" aria-hidden="true" />
@@ -185,7 +185,7 @@ export function GrillaFotosLocales({
             <button
               type="button"
               onClick={() => onQuitar(f.id)}
-              className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-black/80"
+              className="absolute top-1 right-1 p-1 rounded-full bg-velo/60 text-texto-invertido hover:bg-velo/80"
               aria-label={`Quitar foto ${i + 1}`}
             >
               <X size={12} />
@@ -286,8 +286,8 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
   return (
     <section className="space-y-2" aria-label="Fotos del pedido" data-testid="galeria-fotos">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gray-700">
-          Fotos {fotos.length > 0 && <span className="text-gray-400 font-normal">({fotos.length})</span>}
+        <h3 className="text-sm font-semibold text-texto-cuerpo">
+          Fotos {fotos.length > 0 && <span className="text-texto-tenue font-normal">({fotos.length})</span>}
         </h3>
         {editable && lugares - locales.length > 0 && (
           <BotonElegirFotos onElegidas={elegir} disabled={subiendo} />
@@ -301,7 +301,7 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
               <button
                 type="button"
                 onClick={() => setVisor(i)}
-                className="block w-full h-full rounded-xl overflow-hidden bg-gray-100 border border-gray-200 focus-visible:ring-2 focus-visible:ring-teal-600"
+                className="block w-full h-full rounded-xl overflow-hidden bg-superficie-hundida border border-borde focus-visible:ring-2 focus-visible:ring-foco"
                 aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
               >
                 <img
@@ -318,7 +318,7 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
                   type="button"
                   onClick={() => setBorrar(f)}
                   disabled={subiendo}
-                  className="absolute top-1 right-1 p-1 rounded-full bg-black/60 text-white hover:bg-black/80 disabled:opacity-50"
+                  className="absolute top-1 right-1 p-1 rounded-full bg-velo/60 text-texto-invertido hover:bg-velo/80 disabled:opacity-50"
                   aria-label={`Borrar foto ${i + 1}`}
                 >
                   <Trash2 size={12} />
@@ -330,7 +330,7 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
       )}
 
       {editable && fotos.length === 0 && locales.length === 0 && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-texto-secundario">
           Sumá hasta {LIMITE_FOTOS_PEDIDO} fotos para que los especialistas entiendan mejor el trabajo.
         </p>
       )}
@@ -338,10 +338,10 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
       <GrillaFotosLocales fotos={locales} onQuitar={subiendo ? undefined : (id) => setLocales((prev) => prev.filter((f) => f.id !== id))} />
 
       {error && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-red-600" role="alert">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-error-texto" role="alert">
           <span>{error}</span>
           {!subiendo && locales.some((f) => f.estado === 'error') && (
-            <button type="button" onClick={reintentar} className="font-semibold text-teal-700 hover:underline">
+            <button type="button" onClick={reintentar} className="font-semibold text-primario hover:underline">
               Reintentar
             </button>
           )}
@@ -349,7 +349,7 @@ export function GaleriaFotos({ pedidoId, fotos, editable, motivoNoEditable, esAd
       )}
 
       {!editable && motivoNoEditable && (
-        <p className="text-xs text-gray-500">{motivoNoEditable}</p>
+        <p className="text-xs text-texto-secundario">{motivoNoEditable}</p>
       )}
 
       {visor !== null && fotos[visor] && (
@@ -451,15 +451,15 @@ function VisorFotos({
     <div
       // Sobre el Navbar y la TabBar (z-50) y debajo de los modales (z-[100]),
       // que se abren encima para borrar o quitar la foto.
-      className="fixed inset-0 z-[90] bg-black/95 flex flex-col"
+      className="fixed inset-0 z-[90] bg-velo/95 flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-label={`Foto ${indice + 1} de ${fotos.length}`}
       data-testid="visor-fotos"
     >
-      <div className="flex items-center justify-between px-4 py-3 text-white">
+      <div className="flex items-center justify-between px-4 py-3 text-texto-invertido">
         <span className="text-sm">{indice + 1} / {fotos.length}</span>
-        <button type="button" onClick={onClose} className="p-2 -mr-2 rounded-full hover:bg-white/10" aria-label="Cerrar">
+        <button type="button" onClick={onClose} className="p-2 -mr-2 rounded-full hover:bg-velo-claro/10" aria-label="Cerrar">
           <X size={22} />
         </button>
       </div>
@@ -477,7 +477,7 @@ function VisorFotos({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); anterior(); }}
-              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70"
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-velo/50 text-texto-invertido hover:bg-velo/70"
               aria-label="Foto anterior"
             >
               <ChevronLeft size={24} />
@@ -485,7 +485,7 @@ function VisorFotos({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); siguiente(); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-velo/50 text-texto-invertido hover:bg-velo/70"
               aria-label="Foto siguiente"
             >
               <ChevronRight size={24} />
@@ -543,18 +543,18 @@ function QuitarFotoModal({
       <FormModal title="Quitar foto" onClose={onClose}>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+            <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
               {error}
             </div>
           )}
-          <img src={foto.miniaturaUrl} alt="" className="w-24 h-24 object-cover rounded-xl border border-gray-200" />
-          <ul className="text-sm text-gray-600 space-y-1 list-disc pl-5">
+          <img src={foto.miniaturaUrl} alt="" className="w-24 h-24 object-cover rounded-xl border border-borde" />
+          <ul className="text-sm text-texto-medio space-y-1 list-disc pl-5">
             <li>Se borra el archivo y deja de verse en el pedido.</li>
             <li>El cliente recibe un aviso con el motivo.</li>
           </ul>
           <div>
-            <label htmlFor="motivo-foto" className="block text-sm font-medium text-gray-700 mb-1">
-              Motivo <span className="font-normal text-gray-400">(lo ve el cliente)</span>
+            <label htmlFor="motivo-foto" className="block text-sm font-medium text-texto-cuerpo mb-1">
+              Motivo <span className="font-normal text-texto-tenue">(lo ve el cliente)</span>
             </label>
             <textarea
               id="motivo-foto"
@@ -562,7 +562,7 @@ function QuitarFotoModal({
               onChange={(e) => setMotivo(e.target.value)}
               placeholder="Por ejemplo: se ve la patente de un auto"
               disabled={isSubmitting}
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+              className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
             />
             <Contador valor={motivo} max={LIMITE_MOTIVO_FOTO} />
           </div>

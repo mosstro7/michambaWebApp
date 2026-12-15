@@ -105,12 +105,12 @@ const DOC_LABEL: Record<string, string> = {
   OTRO: 'documento',
 };
 
-const PLAN_LABEL: Record<string, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Premium' };
+const PLAN_LABEL: Record<string, string> = { GRATUITO: 'Gratuito', PREMIUM: 'Plus' };
 
 const TIPO_SOLICITUD_TEXTO: Record<string, string> = {
   CAMBIO_OFICIOS: ' de cambio de oficios',
   CAMBIO_RUBRO_PEDIDO: ' de cambio de rubro',
-  CAMBIO_PLAN: ' para pasar a Premium',
+  CAMBIO_PLAN: ' para pasar a Plus',
 };
 
 const DESENLACE_LABEL: Record<string, string> = {
@@ -403,7 +403,7 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
     case 'SOLICITUD_RECHAZADA': {
       const verbo = item.accion === 'SOLICITUD_APROBADA' ? ' aprobó' : ' rechazó';
       if (str(m.tipo) === 'CAMBIO_PLAN') {
-        return [actor, verbo, ' la solicitud de ', persona(u.solicitanteId, 'un especialista'), ' para pasar al plan ', { tipo: 'destacado', texto: 'Premium' }];
+        return [actor, verbo, ' la solicitud de ', persona(u.solicitanteId, 'un especialista'), ' para pasar al plan ', { tipo: 'destacado', texto: 'Plus' }];
       }
       const oficios = str(m.tipo) === 'CAMBIO_OFICIOS';
       const aplicado = strs(m.aplicado);

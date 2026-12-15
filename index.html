@@ -3,10 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0F766E" />
+    <meta name="theme-color" content="#4A2E17" />
     <meta name="description" content="Conexión entre clientes y especialistas en Buenos Aires" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Inter para el cuerpo (300-600, y 700 porque la app usa font-bold); Playfair
+         Display para h1, h2 y títulos de tarjeta de pedido (clase font-titulo).
+         Va acá y no como @import en index.css: Tailwind expande su @import antes
+         y el build descartaba el de Google Fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" />
     <title>Mi Chamba</title>
   </head>
   <body>

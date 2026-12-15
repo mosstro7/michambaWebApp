@@ -8,7 +8,7 @@ export function AdminActividad() {
     <div className="space-y-6 pt-4 pb-20">
       <div>
         <h1 className="text-2xl font-bold">Actividad reciente</h1>
-        <p className="text-gray-500 text-sm">Todo lo que pasa en Mi Chamba, de lo más nuevo a lo más viejo</p>
+        <p className="text-texto-secundario text-sm">Todo lo que pasa en Mi Chamba, de lo más nuevo a lo más viejo</p>
       </div>
       <ActividadLista fuente={{ tipo: 'general' }} />
     </div>
@@ -27,7 +27,7 @@ export function AdminActividadUsuario() {
   return (
     <div className="space-y-6 pt-4 pb-20">
       <div className="flex items-start gap-2">
-        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-500" aria-label="Volver">
+        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-icono-secundario" aria-label="Volver">
           <ChevronLeft size={24} />
         </button>
         <div className="min-w-0">
@@ -35,11 +35,11 @@ export function AdminActividadUsuario() {
             Actividad de {state?.nombre ?? 'un usuario'}
           </h1>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="text-gray-500">Lo que hizo y lo que pasó con su cuenta</span>
+            <span className="text-texto-secundario">Lo que hizo y lo que pasó con su cuenta</span>
             {state?.rol === 'ESPECIALISTA' && (
               <Link
                 to={`/especialistas/${id}`}
-                className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-primario hover:underline"
               >
                 Ver perfil público
                 <ExternalLink size={12} />

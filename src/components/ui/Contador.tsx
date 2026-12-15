@@ -6,7 +6,7 @@ export function Contador({ valor, max, min = 0, className }: { valor: string; ma
   const largo = valor.trim().length;
   const fuera = largo > max || (largo > 0 && largo < min);
   return (
-    <p className={cn('text-xs text-right mt-1', fuera ? 'text-red-600 font-medium' : 'text-gray-400', className)} aria-live="polite">
+    <p className={cn('text-xs text-right mt-1', fuera ? 'text-error-texto font-medium' : 'text-texto-tenue', className)} aria-live="polite">
       {min > 0 && largo < min ? `${largo} / mínimo ${min}` : `${largo} / ${max}`}
     </p>
   );
