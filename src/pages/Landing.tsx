@@ -100,12 +100,12 @@ export function Landing() {
           <FeatureItem 
             icon={<ShieldCheck size={32} />} 
             title="Especialistas Verificados" 
-            desc="Validamos la identidad y antecedentes de cada profesional."
+            desc="Revisamos la documentación que suben los especialistas."
           />
           <FeatureItem 
             icon={<Zap size={32} />} 
             title="Respuesta Rápida" 
-            desc="Recibí propuestas en minutos para tus urgencias."
+            desc="Recibí propuestas de especialistas de tu zona."
           />
           <FeatureItem 
             icon={<Star size={32} />}
