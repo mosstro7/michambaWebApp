@@ -108,7 +108,7 @@
   --color-error-borde: #FECACA; /* borde de avisos y errores */
   --color-error-borde-fuerte: #FCA5A5; /* borde del aviso de cancelación */
   --color-error-claro: #F87171; /* ícono de cerrar del toast */
-  --color-error-medio: #EF4444; /* íconos de alerta y de salir */
+  --color-error-medio: #EF4444; /* íconos de alerta y de salir (solo íconos: 3,76:1 sobre blanco no alcanza para texto) */
   --color-error: #DC2626; /* íconos de error, franja de cancelado */
   --color-error-texto: #B91C1C; /* red-700 · mensajes de error y links de borrar */
   --color-error-fuerte: #B91C1C; /* texto de avisos y badges rojos */
@@ -124,7 +124,7 @@
   --color-alerta-tenue: oklch(96.2% 0.059 95.617); /* amber-100 · badges ámbar */
   --color-alerta-borde: oklch(92.4% 0.12 95.746); /* amber-200 · borde de advertencias */
   --color-alerta-borde-fuerte: oklch(87.9% 0.169 91.605); /* amber-300 · borde de "Falta tu reseña" */
-  --color-alerta-medio: oklch(76.9% 0.188 70.08); /* amber-500 · ícono de advertencia */
+  --color-alerta-medio: oklch(66.6% 0.179 58.318); /* amber-600 · ícono de advertencia (3,19:1 sobre blanco; amber-500 daba 2,15) */
   --color-alerta: oklch(55.5% 0.163 48.998); /* amber-700 · texto de advertencia */
   --color-alerta-texto: oklch(47.3% 0.137 46.201); /* amber-800 · texto de badges ámbar */
   --color-alerta-oscuro: oklch(41.4% 0.112 45.904); /* amber-900 · títulos de advertencias */
@@ -142,10 +142,10 @@
 
   /* Verificado y positivo (verde) */
   --color-verificado-suave: oklch(96.2% 0.044 156.743); /* green-100 · badge Documentación verificada, documento aprobado */
-  --color-verificado-medio: oklch(72.3% 0.219 149.579); /* green-500 · escudo del avatar */
+  --color-verificado-medio: oklch(52.7% 0.154 150.069); /* green-700 · escudo del avatar (ícono blanco encima: 4,94:1) */
   --color-verificado: oklch(44.8% 0.119 151.328); /* green-800 · texto del badge verificado */
   --color-positivo-suave: oklch(96.2% 0.044 156.743); /* green-100 · oficio que se agrega en una solicitud */
-  --color-positivo-medio: oklch(72.3% 0.219 149.579); /* green-500 · paso completo de NewOrder */
+  --color-positivo-medio: oklch(52.7% 0.154 150.069); /* green-700 · paso completo de NewOrder (texto blanco encima: 4,94:1) */
   --color-positivo: oklch(44.8% 0.119 151.328); /* green-800 · texto del oficio que se agrega */
 
   /* Información (petróleo) */

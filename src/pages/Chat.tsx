@@ -419,7 +419,7 @@ export function Chat() {
           {toastError && (
             <div className="px-4 py-2.5 bg-error-suave border-t border-error-tenue flex items-center justify-between gap-3 flex-shrink-0">
               <p className="text-sm text-error-fuerte">{toastError}</p>
-              <button onClick={() => setToastError(null)} className="text-error-claro hover:text-error flex-shrink-0">
+              <button onClick={() => setToastError(null)} className="text-error hover:text-error-oscuro flex-shrink-0">
                 <X size={16} />
               </button>
             </div>

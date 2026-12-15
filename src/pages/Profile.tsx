@@ -750,7 +750,7 @@ export function Profile() {
             icon={<LogOut size={20} className="text-error-medio" />}
             label="Cerrar sesión"
             onClick={() => setConfirmarSalida(true)}
-            color="text-error-medio"
+            color="text-error-texto"
           />
         </Card>
       </section>

@@ -805,7 +805,7 @@ export function OrderDetail() {
                   )}
                 </>
               ) : miPropuesta.estado === ProposalStatus.RECHAZADA ? (
-                <p className="text-xs text-error-medio text-center">
+                <p className="text-xs text-error-texto text-center">
                   Esta oferta fue rechazada — ya no puede modificarse.
                 </p>
               ) : miPropuesta.estado === ProposalStatus.RETIRADA ? (
