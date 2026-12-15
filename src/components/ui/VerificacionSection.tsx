@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAlLlegarNotificacion } from '@/hooks/useAlLlegarNotificacion';
-import { FileText, Image as ImageIcon, Eye, Trash2, Upload, ShieldCheck } from 'lucide-react';
+import { FileText, Image as ImageIcon, Eye, Trash2, Upload, ShieldCheck, Paperclip } from 'lucide-react';
 import {
   getMisVerificaciones,
   subirVerificacion,
@@ -225,14 +225,38 @@ export function VerificacionSection() {
                 <option key={t} value={t}>{TIPO_LABEL[t]}</option>
               ))}
             </select>
+            {/* El input nativo queda oculto: su botón y su texto dependen del
+                navegador. Se abre con un botón propio. */}
             <input
               ref={inputRef}
               type="file"
               accept="application/pdf,image/jpeg,image/png,image/webp"
               onChange={(e) => elegirArchivo(e.target.files?.[0])}
               disabled={subiendo}
-              className="flex-1 min-w-0 text-sm text-texto-medio file:mr-3 file:px-3 file:py-2 file:rounded-xl file:border-0 file:bg-superficie-hundida file:text-texto-cuerpo file:font-medium"
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
             />
+            <div className="flex-1 min-w-0 flex items-center gap-3">
+              <Button
+                type="button"
+                variant="accion"
+                size="sm"
+                leftIcon={<Paperclip size={14} aria-hidden="true" />}
+                onClick={() => inputRef.current?.click()}
+                disabled={subiendo}
+                className="flex-shrink-0 h-9"
+              >
+                Elegir archivo
+              </Button>
+              <span
+                className={cn('min-w-0 truncate text-sm', archivo ? 'text-texto-cuerpo font-medium' : 'text-texto-secundario')}
+                aria-live="polite"
+                data-testid="archivo-elegido"
+              >
+                {archivo ? archivo.name : 'Ningún archivo elegido'}
+              </span>
+            </div>
           </div>
           <p className="text-xs text-texto-tenue">PDF o imagen, hasta 10 MB.</p>
           {error && <p className="text-xs text-error-texto">{error}</p>}
