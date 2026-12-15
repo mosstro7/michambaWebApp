@@ -464,7 +464,7 @@ function OrderCard({
               <Icon size={20} aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-texto leading-tight">
+              <h3 className="font-titulo font-semibold text-texto leading-tight">
                 {order.titulo || categoryName}
               </h3>
               <p className="text-xs text-texto-secundario">{order.barrio}</p>

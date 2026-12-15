@@ -124,7 +124,7 @@ export function ContactArea() {
 function OrderContactGroup({ titulo, chats, info }: { titulo: string; chats: Chat[]; info: Map<string, InfoChat> }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-bold text-texto px-1">{titulo}</h3>
+      <h3 className="font-titulo font-semibold text-texto px-1">{titulo}</h3>
       <div className="space-y-2">
         {chats.map((chat) => (
           <SpecialistChatRow key={chat.id} chat={chat} info={info.get(chat.id)} />

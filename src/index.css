@@ -1,5 +1,7 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Inter para el cuerpo (300-600, y 700 porque la app usa font-bold); Playfair
+   Display para h1, h2 y títulos de tarjeta de pedido (clase font-titulo). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
 
 /* Tokens de diseño (Tanda V). V-02 los creó con los valores de entonces;
    V-03 aplica la paleta cálida aprobada por Juan. Cambiar un valor acá
@@ -8,13 +10,13 @@
 @theme {
   /* Tipografía */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-titulo: "Inter", ui-sans-serif, system-ui, sans-serif; /* títulos: hoy la misma que el cuerpo */
+  --font-titulo: "Playfair Display", ui-serif, Georgia, serif; /* h1, h2 y títulos de tarjeta de pedido */
 
-  /* Radios (los de Tailwind) */
+  /* Radios */
   --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem; /* botones e inputs */
-  --radius-2xl: 1rem; /* Card y modales en desktop */
-  --radius-3xl: 1.5rem; /* hojas inferiores en mobile */
+  --radius-xl: 0.5625rem; /* 9 px · botones e inputs */
+  --radius-2xl: 0.875rem; /* 14 px · Card y modales en desktop */
+  --radius-3xl: 1.125rem; /* 18 px · hojas inferiores en mobile */
 
   /* Fondos y superficies */
   --color-fondo: #F7F1E8; /* crema · fondo de la página (body) */
@@ -187,6 +189,20 @@ body {
   padding-bottom: var(--safe-area-inset-bottom);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* Títulos en Playfair. Playfair se carga hasta 600: sin síntesis, un
+   font-bold se dibuja con el 600 en vez de engrosarse artificialmente. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-titulo);
+  }
+  h1,
+  h2,
+  .font-titulo {
+    font-synthesis-weight: none;
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
