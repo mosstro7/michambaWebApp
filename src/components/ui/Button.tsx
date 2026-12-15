@@ -22,11 +22,11 @@ export function Button({
   ...props
 }: ButtonProps) {
   const variants = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm disabled:bg-blue-300',
-    secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 disabled:bg-gray-50',
-    outline: 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:bg-gray-50',
-    ghost: 'text-gray-600 hover:bg-gray-100 disabled:bg-transparent',
-    danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm disabled:bg-red-300',
+    primary: 'bg-boton text-texto-invertido hover:bg-boton-hover shadow-sm disabled:bg-boton-deshabilitado',
+    secondary: 'bg-superficie-hundida text-texto hover:bg-superficie-marcada disabled:bg-superficie-suave',
+    outline: 'border border-borde bg-superficie text-texto-cuerpo hover:bg-superficie-hover disabled:bg-superficie-suave',
+    ghost: 'text-texto-medio hover:bg-superficie-hundida disabled:bg-transparent',
+    danger: 'bg-peligro text-texto-invertido hover:bg-peligro-hover shadow-sm disabled:bg-peligro-deshabilitado',
   };
 
   const sizes = {
@@ -39,7 +39,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center rounded-xl transition-all active:scale-[0.98] disabled:active:scale-100 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+        'inline-flex items-center justify-center rounded-xl transition-all active:scale-[0.98] disabled:active:scale-100 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-boton-vivo',
         variants[variant],
         sizes[size],
         className
