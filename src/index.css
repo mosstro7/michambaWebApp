@@ -1,7 +1,5 @@
 @import "tailwindcss";
-/* Inter para el cuerpo (300-600, y 700 porque la app usa font-bold); Playfair
-   Display para h1, h2 y títulos de tarjeta de pedido (clase font-titulo). */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+/* Las fuentes (Inter y Playfair Display) se cargan con <link> en index.html. */
 
 /* Tokens de diseño (Tanda V). V-02 los creó con los valores de entonces;
    V-03 aplica la paleta cálida aprobada por Juan. Cambiar un valor acá
