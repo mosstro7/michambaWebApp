@@ -505,6 +505,9 @@ export const ACCIONES_AUDITORIA = [
   'REPORTE_CREADO',
   'REPORTE_REVISADO',
   'PLAN_CAMBIADO',
+  'PREMIUM_CANCELADO',
+  'PREMIUM_REANUDADO',
+  'PLAN_VENCIDO',
   'USUARIO_DESACTIVADO',
   'USUARIO_REACTIVADO',
   'AVISO_ENVIADO',
@@ -532,6 +535,7 @@ export interface ItemAuditoria {
   entidad: EntidadAuditoria | (string & {});
   entidadId: string | null;
   createdAt: string;
+  // null: lo hizo el sistema (PLAN_VENCIDO, Tanda K). Se muestra "Sistema".
   actor: UsuarioAuditoria | null;
   pedido: { id: string; titulo: string | null; eliminado: boolean } | null;
   // Solo si entidad es USUARIO.
