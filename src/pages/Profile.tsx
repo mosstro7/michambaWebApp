@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore';
 import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError, LIMITES_NOMBRE } from '@/lib/api';
 import type { Me, Calificacion, Solicitud } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { ConfirmModal } from '@/components/ui/Modal';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { AvatarUpload } from '@/components/ui/AvatarUpload';
@@ -473,6 +474,7 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
 export function Profile() {
   const { user, logout, updateUser } = useAuthStore();
   const navigate = useNavigate();
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
 
   const [profile, setProfile] = useState<Me | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -747,11 +749,20 @@ export function Profile() {
           <MenuItem
             icon={<LogOut size={20} className="text-error-medio" />}
             label="Cerrar sesión"
-            onClick={handleLogout}
+            onClick={() => setConfirmarSalida(true)}
             color="text-error-medio"
           />
         </Card>
       </section>
+      {confirmarSalida && (
+        <ConfirmModal
+          title="¿Cerrar sesión?"
+          confirmLabel="Cerrar sesión"
+          cancelLabel="Cancelar"
+          onConfirm={handleLogout}
+          onCancel={() => setConfirmarSalida(false)}
+        />
+      )}
 
       <div className="text-center text-texto-tenue text-[10px] mt-8">
         Mi Chamba v0.1.0 (MVP)

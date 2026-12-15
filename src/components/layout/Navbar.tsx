@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { ConfirmModal } from '@/components/ui/Modal';
 import { NotificationBell } from './NotificationBell';
 import { NoLeidosBadge } from '@/components/ui/NoLeidos';
 import { useChatStore, totalNoLeidos } from '@/store/chatStore';
@@ -35,6 +37,7 @@ export function Navbar() {
   const links = user?.rol ? NAV_LINKS[user.rol] : [];
   const noLeidos = useChatStore((s) => totalNoLeidos(s.chats));
   const { pathname } = useLocation();
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
 
   return (
     <nav className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
@@ -84,7 +87,7 @@ export function Navbar() {
             <span className="hidden lg:block font-medium text-sm">{user?.nombre}</span>
             </Link>
             <button
-              onClick={logout}
+              onClick={() => setConfirmarSalida(true)}
               className="p-2 text-icono-secundario hover:text-error transition-colors"
               title="Cerrar Sesión"
             >
@@ -100,6 +103,15 @@ export function Navbar() {
           </Link>
         )}
       </div>
+      {confirmarSalida && (
+        <ConfirmModal
+          title="¿Cerrar sesión?"
+          confirmLabel="Cerrar sesión"
+          cancelLabel="Cancelar"
+          onConfirm={() => { setConfirmarSalida(false); logout(); }}
+          onCancel={() => setConfirmarSalida(false)}
+        />
+      )}
     </nav>
   );
 }
