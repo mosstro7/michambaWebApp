@@ -23,6 +23,27 @@ export function formatDateTime(date: string | Date) {
   }).format(new Date(date));
 }
 
+// Fechas en hora argentina (la API manda ISO en UTC): "13/01/2027" y "13/01".
+const fechaAR = new Intl.DateTimeFormat('es-AR', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+const fechaCortaAR = new Intl.DateTimeFormat('es-AR', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  day: '2-digit',
+  month: '2-digit',
+});
+
+export function formatFechaAR(date: string | Date) {
+  return fechaAR.format(new Date(date));
+}
+
+export function formatFechaCortaAR(date: string | Date) {
+  return fechaCortaAR.format(new Date(date));
+}
+
 const rtf = new Intl.RelativeTimeFormat('es-AR', { numeric: 'auto' });
 
 // "recién", "hace 5 minutos", "hace 2 horas", "ayer", "hace 3 meses".
