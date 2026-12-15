@@ -12,6 +12,7 @@ import { AvatarUpload } from '@/components/ui/AvatarUpload';
 import { VerificacionSection, DocVerificadoBadge } from '@/components/ui/VerificacionSection';
 import { CupoPropuestas } from '@/components/ui/CupoPropuestas';
 import { PedirPremium } from '@/components/ui/PedirPremium';
+import { PlanPlus } from '@/components/ui/PlanPlus';
 import { formatDate } from '@/utils';
 import { Role, type Category } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -557,12 +558,15 @@ export function Profile() {
       .catch((err) => console.error('[Profile] getMe:', err));
   };
 
-  // Plan, cupo y solicitud de Premium al día (después de un 409 al pedirla o cancelarla).
+  // Plan, cupo, estado del Plus y solicitud al día (después de pedir, cancelar
+  // o reanudar, o de un 409).
   const recargarPlan = () => {
     getMe()
       .then((me) =>
         setProfile((prev) =>
-          prev ? { ...prev, plan: me.plan, cupo: me.cupo, solicitudPlan: me.solicitudPlan ?? null } : me,
+          prev
+            ? { ...prev, plan: me.plan, cupo: me.cupo, premium: me.premium, solicitudPlan: me.solicitudPlan ?? null }
+            : me,
         ),
       )
       .catch((err) => console.error('[Profile] getMe:', err));
@@ -682,6 +686,12 @@ export function Profile() {
             <section className="space-y-2">
               <h3 className="font-bold text-texto-tenue text-xs ml-1">Plan</h3>
               <CupoPropuestas plan={profile.plan} cupo={profile.cupo} />
+              <PlanPlus
+                plan={profile.plan}
+                premium={profile.premium}
+                onEstado={({ plan, ...premium }) => setProfile((prev) => (prev ? { ...prev, plan, premium } : prev))}
+                onRecargar={recargarPlan}
+              />
               <PedirPremium
                 plan={profile.plan}
                 solicitud={profile.solicitudPlan ?? null}
