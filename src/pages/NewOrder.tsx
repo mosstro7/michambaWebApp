@@ -184,7 +184,7 @@ export function NewOrder() {
       <form onSubmit={handleSubmit}>
         {step === 1 && (
           <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-            <h2 className="text-lg font-semibold px-2">¿Qué necesitas arreglar?</h2>
+            <h2 className="text-lg font-semibold px-2">¿Qué necesitás arreglar?</h2>
 
             {isLoadingCats ? (
               <div className="flex justify-center py-12">
@@ -297,7 +297,7 @@ export function NewOrder() {
                   onChange={(e) => setBarrio(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent"
                 >
-                  <option value="">Selecciona tu barrio</option>
+                  <option value="">Seleccioná tu barrio</option>
                   {BARRIOS.map((b) => (
                     <option key={b} value={b}>
                       {b}

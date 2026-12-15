@@ -94,8 +94,8 @@ function ClienteDashboard() {
         ) : (
           <div className="col-span-full py-12 flex flex-col items-center justify-center text-center space-y-4">
             <div>
-              <h3 className="font-semibold text-lg">No tienes pedidos aún</h3>
-              <p className="text-texto-secundario">Publica tu primera necesidad para recibir propuestas.</p>
+              <h3 className="font-semibold text-lg">No tenés pedidos aún</h3>
+              <p className="text-texto-secundario">Publicá tu primera necesidad para recibir propuestas.</p>
             </div>
             <Button onClick={() => navigate('/new-order')}>Publicar Pedido</Button>
           </div>
