@@ -277,7 +277,7 @@ export function Chat() {
         {hasProposal && (
           <aside className="hidden md:flex flex-col w-[300px] min-w-[300px] border-r border-borde bg-superficie overflow-y-auto">
             <div className="p-4 border-b border-borde-suave">
-              <h2 className="text-sm font-bold text-texto-cuerpo uppercase tracking-wide">
+              <h2 className="text-sm font-bold text-texto-cuerpo">
                 {localFinalizado || orderEstado === OrderStatus.FINALIZADO
                   ? 'Pedido finalizado'
                   : orderEstado === OrderStatus.CANCELADO
@@ -706,7 +706,7 @@ function ProposalPanelContent({
     <div className="space-y-4">
       {orderFinalizado && (
         <div className="rounded-xl bg-primario-medio px-4 py-3 text-center">
-          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
+          <p className="text-texto-invertido font-bold text-xs">
             Trabajo finalizado y calificado
           </p>
         </div>
@@ -723,7 +723,7 @@ function ProposalPanelContent({
 
       {orderCancelled && (
         <div className="rounded-xl bg-error px-4 py-3 text-center">
-          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
+          <p className="text-texto-invertido font-bold text-xs">
             Trabajo cancelado por el cliente
           </p>
         </div>

@@ -473,7 +473,7 @@ function OrderCard({
           <div className="flex flex-col items-end gap-1 flex-shrink-0">
             <span
               className={cn(
-                'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
+                'text-[10px] font-bold px-2 py-1 rounded-full',
                 statusColors[order.estado as OrderStatus],
               )}
             >
@@ -517,7 +517,7 @@ function OrderCard({
 
         <div className="flex justify-between items-center pt-3 border-t border-borde-tenue text-[10px] sm:text-xs">
           <div className="flex flex-col">
-            <span className="text-texto-tenue uppercase font-medium">Publicado</span>
+            <span className="text-texto-tenue font-medium">Publicado</span>
             <span className="text-texto">{formatDate(order.createdAt)}</span>
           </div>
           <span className="text-primario font-semibold text-xs hover:text-primario-fuerte">

@@ -277,7 +277,7 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
             <span>{formatDate(p.createdAt)}</span>
           </p>
         </div>
-        <span className={cn('text-[10px] font-bold uppercase px-2 py-1 rounded-full flex-shrink-0', badge.className)}>
+        <span className={cn('text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0', badge.className)}>
           {badge.label}
         </span>
       </div>

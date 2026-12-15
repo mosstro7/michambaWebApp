@@ -74,7 +74,7 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
         <div className="flex items-center space-x-3 min-w-0">
           <div className="p-2 bg-superficie-hundida rounded-lg text-texto-secundario flex-shrink-0">{icon}</div>
           <div className="min-w-0">
-            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">{label}</p>
+            <p className="text-xs text-texto-tenue font-bold">{label}</p>
             {!editing && (
               <p className="font-medium mt-0.5 break-words">
                 {value || <span className="text-texto-tenue italic text-sm font-normal">Sin completar</span>}
@@ -179,7 +179,7 @@ function NombreCard({
         <div className="flex items-center space-x-3 min-w-0">
           <div className="p-2 bg-superficie-hundida rounded-lg text-icono-secundario flex-shrink-0"><UserIcon size={20} /></div>
           <div className="min-w-0">
-            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Nombre y apellido</p>
+            <p className="text-xs text-texto-tenue font-bold">Nombre y apellido</p>
             {!editing && (
               <p className="font-medium mt-0.5 break-words">
                 {nombre} {apellido || <span className="text-alerta italic text-sm font-normal">(falta el apellido)</span>}
@@ -361,7 +361,7 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
         <div className="flex items-center space-x-3 min-w-0">
           <div className="p-2 bg-superficie-hundida rounded-lg text-icono-secundario flex-shrink-0"><Briefcase size={20} /></div>
           <div className="min-w-0">
-            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Oficios</p>
+            <p className="text-xs text-texto-tenue font-bold">Oficios</p>
             {!editing && !conOficios && (
               <p className="text-texto-tenue italic text-sm mt-0.5">Sin completar</p>
             )}
@@ -394,13 +394,13 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
           </p>
           {agrega.length > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] font-bold uppercase text-texto-secundario">Agrega</p>
+              <p className="text-[11px] font-bold text-texto-secundario">Agrega</p>
               <CambioChips items={agrega} tipo="agrega" />
             </div>
           )}
           {quita.length > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] font-bold uppercase text-texto-secundario">Quita</p>
+              <p className="text-[11px] font-bold text-texto-secundario">Quita</p>
               <CambioChips items={quita} tipo="quita" />
             </div>
           )}
@@ -625,7 +625,7 @@ export function Profile() {
         <>
           {/* Datos personales */}
           <section className="space-y-2">
-            <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
+            <h3 className="font-bold text-texto-tenue text-xs ml-1">
               Datos personales
             </h3>
             <NombreCard nombre={profile.nombre ?? ''} apellido={profile.apellido ?? ''} onSave={saveNombre} />
@@ -648,7 +648,7 @@ export function Profile() {
           {/* Datos profesionales (solo ESPECIALISTA) */}
           {isEspecialista && (
             <section className="space-y-2">
-              <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
+              <h3 className="font-bold text-texto-tenue text-xs ml-1">
                 Datos profesionales
               </h3>
               <OficiosCard
@@ -679,7 +679,7 @@ export function Profile() {
           {/* Plan (solo ESPECIALISTA) */}
           {isEspecialista && profile.plan && (
             <section className="space-y-2">
-              <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">Plan</h3>
+              <h3 className="font-bold text-texto-tenue text-xs ml-1">Plan</h3>
               <CupoPropuestas plan={profile.plan} cupo={profile.cupo} />
               <PedirPremium
                 plan={profile.plan}
@@ -697,7 +697,7 @@ export function Profile() {
           {isEspecialista && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
+                <h3 className="font-bold text-texto-tenue text-xs ml-1">
                   Mis calificaciones
                 </h3>
                 <div className="flex items-center gap-2 text-sm text-texto-secundario">
@@ -742,7 +742,7 @@ export function Profile() {
 
       {/* Ajustes */}
       <section className="space-y-3">
-        <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">Ajustes</h3>
+        <h3 className="font-bold text-texto-tenue text-xs ml-1">Ajustes</h3>
         <Card className="divide-y divide-borde-suave p-0">
           <MenuItem icon={<Settings size={20} />} label="Configuración de cuenta" />
           <MenuItem

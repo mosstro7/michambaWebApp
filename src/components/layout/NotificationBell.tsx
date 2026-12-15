@@ -175,7 +175,7 @@ export function NotificationBell() {
                     )}
                     <span className="flex-1 min-w-0">
                       {esAviso && (
-                        <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-alerta mb-0.5">
+                        <span className="flex items-center gap-1 text-[11px] font-bold text-alerta mb-0.5">
                           <Megaphone size={12} aria-hidden="true" />
                           Aviso del equipo de Mi Chamba
                         </span>

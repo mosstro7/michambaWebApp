@@ -342,7 +342,7 @@ function Parte({ parte }: { parte: ParteFrase }) {
         {nombre}
       </Link>
       {u.activo === false && (
-        <span className="ml-1 align-middle text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-superficie-marcada text-texto-medio">
+        <span className="ml-1 align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-superficie-marcada text-texto-medio">
           desactivado
         </span>
       )}

@@ -66,7 +66,7 @@ export function EspecialistaProfile() {
             {perfil.nombre} {perfil.apellido}
           </h1>
           <div className="flex justify-center mt-1">
-            <span className="text-xs font-semibold text-primario bg-primario-suave px-2.5 py-0.5 rounded-full uppercase">
+            <span className="text-xs font-semibold text-primario bg-primario-suave px-2.5 py-0.5 rounded-full">
               Especialista
             </span>
           </div>
@@ -82,26 +82,26 @@ export function EspecialistaProfile() {
             <div className="mt-4 space-y-2 text-left">
               {oficios.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Oficios</p>
+                  <p className="text-xs text-texto-tenue font-bold">Oficios</p>
                   <OficioChips oficios={oficios} />
                 </div>
               )}
               {/* Texto libre anterior a los oficios: solo si todavía no eligió ninguno */}
               {oficios.length === 0 && perfil.especialidad && (
                 <div>
-                  <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Especialidad</p>
+                  <p className="text-xs text-texto-tenue font-bold">Especialidad</p>
                   <p className="text-sm text-texto-cuerpo">{perfil.especialidad}</p>
                 </div>
               )}
               {perfil.experiencia && (
                 <div>
-                  <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Experiencia</p>
+                  <p className="text-xs text-texto-tenue font-bold">Experiencia</p>
                   <p className="text-sm text-texto-cuerpo">{perfil.experiencia}</p>
                 </div>
               )}
               {perfil.descripcion && (
                 <div>
-                  <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Descripción</p>
+                  <p className="text-xs text-texto-tenue font-bold">Descripción</p>
                   <p className="text-sm text-texto-cuerpo leading-relaxed">{perfil.descripcion}</p>
                 </div>
               )}

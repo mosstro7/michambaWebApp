@@ -146,11 +146,11 @@ export function AdminUsuario() {
           <div className="min-w-0 flex-1 space-y-1.5">
             <h1 className="text-xl font-bold break-words">{nombreCompleto(u)}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full uppercase', rol.className)}>{rol.label}</span>
+              <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', rol.className)}>{rol.label}</span>
               {u.plan && (
                 <span
                   className={cn(
-                    'text-[11px] font-bold px-2 py-0.5 rounded-full uppercase',
+                    'text-[11px] font-bold px-2 py-0.5 rounded-full',
                     u.plan === 'PREMIUM' ? 'bg-alerta-tenue text-alerta-texto' : 'bg-superficie-hundida text-texto-medio',
                   )}
                 >
@@ -158,12 +158,12 @@ export function AdminUsuario() {
                 </span>
               )}
               {!u.activo && (
-                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
                   Desactivado
                 </span>
               )}
               {u.rol === 'ESPECIALISTA' && u.docVerificado && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full uppercase bg-verificado-suave text-verificado">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-verificado-suave text-verificado">
                   <ShieldCheck size={12} aria-hidden="true" />
                   Verificado
                 </span>
@@ -289,7 +289,7 @@ export function AdminUsuario() {
                             {p.cantidadPropuestas} propuesta{p.cantidadPropuestas !== 1 ? 's' : ''}
                           </p>
                         </div>
-                        <span className={cn('flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full uppercase', e.className)}>
+                        <span className={cn('flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full', e.className)}>
                           {e.label}
                         </span>
                       </Link>
@@ -308,7 +308,7 @@ export function AdminUsuario() {
           <Seccion titulo="Perfil" testId="ficha-perfil">
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-xs font-semibold text-texto-secundario uppercase mb-1.5">Oficios</p>
+                <p className="text-xs font-semibold text-texto-secundario mb-1.5">Oficios</p>
                 {(u.oficios ?? []).length === 0 ? (
                   <Vacio>Sin oficios.</Vacio>
                 ) : (
@@ -352,7 +352,7 @@ export function AdminUsuario() {
                     </div>
                     <span
                       className={cn(
-                        'flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full uppercase',
+                        'flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded-full',
                         ESTADO_CLASES[d.estado] ?? 'bg-superficie-hundida text-texto-medio',
                       )}
                     >
@@ -429,7 +429,7 @@ function Dato({ icono, etiqueta, children }: { icono?: React.ReactNode; etiqueta
 function Texto({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold text-texto-secundario uppercase mb-0.5">{etiqueta}</p>
+      <p className="text-xs font-semibold text-texto-secundario mb-0.5">{etiqueta}</p>
       <p className="text-texto-cuerpo whitespace-pre-line break-words">{children}</p>
     </div>
   );

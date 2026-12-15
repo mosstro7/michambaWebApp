@@ -131,7 +131,7 @@ export function VerificacionSection() {
 
   return (
     <section className="space-y-2">
-      <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">Verificación</h3>
+      <h3 className="font-bold text-texto-tenue text-xs ml-1">Verificación</h3>
       <Card className="p-4 space-y-4">
         <p className="text-sm text-texto-secundario">
           Subí tu DNI, matrícula o certificados. Un administrador los revisa; solo él los puede ver.
@@ -155,7 +155,7 @@ export function VerificacionSection() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-sm">{TIPO_LABEL[v.tipo] ?? v.tipo}</span>
-                        <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full uppercase', ESTADO_CLASES[v.estado])}>
+                        <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', ESTADO_CLASES[v.estado])}>
                           {ESTADO_LABEL[v.estado] ?? v.estado}
                         </span>
                       </div>

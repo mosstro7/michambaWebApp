@@ -83,7 +83,7 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
           return (
             <li key={s.id} className="py-3 space-y-2">
               <div className="min-w-0 space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-primario">{TIPO_LABEL[s.tipo]}</p>
+                <p className="text-[11px] font-bold text-primario">{TIPO_LABEL[s.tipo]}</p>
                 <p className="text-sm">
                   {!esRubro && s.solicitante ? (
                     <Link
@@ -128,13 +128,13 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                 <div className="space-y-1.5">
                   {(s.agrega ?? []).length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold uppercase text-texto-secundario">Agrega</p>
+                      <p className="text-[11px] font-bold text-texto-secundario">Agrega</p>
                       <CambioChips items={s.agrega!} tipo="agrega" />
                     </div>
                   )}
                   {(s.quita ?? []).length > 0 && (
                     <div className="space-y-1">
-                      <p className="text-[11px] font-bold uppercase text-texto-secundario">Quita</p>
+                      <p className="text-[11px] font-bold text-texto-secundario">Quita</p>
                       <CambioChips items={s.quita!} tipo="quita" />
                     </div>
                   )}

@@ -333,7 +333,7 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
           <div className="flex items-center gap-2 mt-2">
             <span
               className={cn(
-                'text-[10px] font-bold px-2 py-1 rounded-full uppercase',
+                'text-[10px] font-bold px-2 py-1 rounded-full',
                 estado.className,
               )}
             >

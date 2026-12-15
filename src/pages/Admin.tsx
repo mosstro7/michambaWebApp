@@ -386,7 +386,7 @@ export function Admin() {
                 ))}
               </select>
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-texto-secundario uppercase tracking-wide">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-texto-secundario">
               <span data-testid="usuarios-cantidad">
                 {hayFiltros ? `${visibles.length} de ${usuarios.length} usuarios` : `${usuarios.length} usuarios`}
                 {usuarios.some((u) => u.activo === false) &&
@@ -410,7 +410,7 @@ export function Admin() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-superficie-suave text-xs text-texto-secundario uppercase">
+              <thead className="bg-superficie-suave text-xs text-texto-secundario">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">Nombre</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
@@ -451,7 +451,7 @@ export function Admin() {
                       <div className="flex flex-col items-start gap-1">
                         <span className={inactivo ? 'text-texto-secundario' : ''}>{nombreCompleto(u)}</span>
                         {inactivo && (
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-superficie-marcada text-texto-cuerpo">
                             Desactivado
                           </span>
                         )}
@@ -463,7 +463,7 @@ export function Admin() {
                     <td className="px-4 py-3 text-texto-secundario">{u.email}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
+                        className={`text-xs font-bold px-2 py-1 rounded-full ${
                           ROL_COLORS[u.rol] ?? 'bg-superficie-hundida text-texto-medio'
                         }`}
                       >
@@ -482,7 +482,7 @@ export function Admin() {
                           return (
                             <div className="flex items-center gap-2">
                               <span
-                                className={`text-xs font-bold px-2 py-1 rounded-full uppercase ${
+                                className={`text-xs font-bold px-2 py-1 rounded-full ${
                                   u.plan === 'PREMIUM' ? 'bg-alerta-tenue text-alerta-texto' : 'bg-superficie-hundida text-texto-medio'
                                 }`}
                               >

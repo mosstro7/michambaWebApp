@@ -13,7 +13,7 @@ const ROL_COLORS: Record<string, string> = {
 
 function RolBadge({ rol }: { rol: string }) {
   return (
-    <span className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${ROL_COLORS[rol] ?? 'bg-superficie-hundida text-texto-medio'}`}>
+    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${ROL_COLORS[rol] ?? 'bg-superficie-hundida text-texto-medio'}`}>
       {rol}
     </span>
   );
@@ -79,7 +79,7 @@ export function AdminReports() {
 
       {!isLoading && !error && (
         <div className="bg-superficie rounded-2xl border border-borde-suave overflow-hidden">
-          <div className="px-4 py-3 border-b border-borde-suave text-xs font-semibold text-texto-secundario uppercase tracking-wide">
+          <div className="px-4 py-3 border-b border-borde-suave text-xs font-semibold text-texto-secundario">
             {reports.length} reporte{reports.length !== 1 ? 's' : ''}
           </div>
 
@@ -88,7 +88,7 @@ export function AdminReports() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-superficie-suave text-xs text-texto-secundario uppercase">
+                <thead className="bg-superficie-suave text-xs text-texto-secundario">
                   <tr>
                     <th className="px-4 py-3 text-left font-semibold">Fecha</th>
                     <th className="px-4 py-3 text-left font-semibold">Reportante</th>

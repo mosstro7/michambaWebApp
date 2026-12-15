@@ -740,7 +740,7 @@ export function OrderDetail() {
             )}
             <div className="space-y-3 mb-4">
               <div>
-                <span className="text-[10px] text-texto-tenue uppercase font-bold block mb-0.5">
+                <span className="text-[10px] text-texto-tenue font-bold block mb-0.5">
                   Precio ofrecido
                 </span>
                 <span className="text-xl font-bold text-texto">
@@ -748,7 +748,7 @@ export function OrderDetail() {
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-texto-tenue uppercase font-bold block mb-0.5">
+                <span className="text-[10px] text-texto-tenue font-bold block mb-0.5">
                   Mensaje
                 </span>
                 <p className="text-sm text-texto-cuerpo italic bg-superficie-suave rounded-xl px-4 py-3 border border-borde-suave leading-relaxed">
@@ -880,7 +880,7 @@ export function OrderDetail() {
                     className="flex items-center justify-between gap-3 rounded-xl border border-borde-suave bg-superficie-suave px-4 py-3"
                   >
                     <div className="min-w-0 space-y-1">
-                      <span className={cn('inline-block text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', est.className)}>
+                      <span className={cn('inline-block text-[10px] font-bold px-2 py-0.5 rounded-full', est.className)}>
                         {est.label}
                       </span>
                       <p className="text-xs text-texto-tenue">Enviada el {formatDate(p.createdAt)}</p>
@@ -1570,7 +1570,7 @@ function ProposalCard({
     >
       {isCancelled && (
         <div className="rounded-xl bg-error px-4 py-3 mb-4 text-center">
-          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
+          <p className="text-texto-invertido font-bold text-xs">
             Trabajo cancelado por el cliente
           </p>
         </div>
@@ -1596,7 +1596,7 @@ function ProposalCard({
               {especialistaInactivo && <CuentaDesactivadaBadge />}
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className={cn('text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', estado.className)}>
+              <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', estado.className)}>
                 {estado.label}
               </span>
             </div>
@@ -1604,7 +1604,7 @@ function ProposalCard({
         </div>
         <div className="text-right">
           <div className="flex items-center justify-end gap-1.5">
-            <span className="text-[10px] text-texto-tenue uppercase font-bold">Oferta</span>
+            <span className="text-[10px] text-texto-tenue font-bold">Oferta</span>
             {displayVersion != null && (
               <span className="text-[10px] font-semibold text-primario-medio bg-primario-suave px-1.5 py-0.5 rounded-full">
                 v{displayVersion}
@@ -1777,7 +1777,7 @@ function VersionHistoryAccordion({
                 )}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-primario-medio uppercase text-[10px]">
+                  <span className="font-bold text-primario-medio text-[10px]">
                     v{v.version}
                   </span>
                   <span className="text-texto-tenue text-[10px]">{formatDateTime(v.creadoEn)}</span>
