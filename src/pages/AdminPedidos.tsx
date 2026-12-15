@@ -320,9 +320,9 @@ function FilaPedido({ pedido: p, onDarDeBaja }: { pedido: PedidoAdmin; onDarDeBa
         {p.estado === OrderStatus.ABIERTO && (
           <Button
             size="sm"
-            variant="outline"
+            variant="rechazar"
             leftIcon={<Ban size={14} />}
-            className="border-error-borde text-error-texto hover:bg-error-suave flex-shrink-0"
+            className="flex-shrink-0"
             onClick={onDarDeBaja}
           >
             Dar de baja

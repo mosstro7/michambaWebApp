@@ -56,6 +56,7 @@ import {
   Shuffle,
   Pencil,
   Ban,
+  Check,
 } from 'lucide-react';
 import {
   CancelarPedidoModal,
@@ -468,11 +469,10 @@ export function OrderDetail() {
           <p className="text-xs text-alerta-texto">Un administrador tiene que aprobarlo.</p>
           {solicitudError && <p className="text-xs text-error-texto">{solicitudError}</p>}
           <Button
-            variant="outline"
+            variant="rechazar"
             size="sm"
             isLoading={cancelandoSolicitud}
             onClick={handleCancelarSolicitud}
-            className="border-error-borde text-error-texto hover:bg-error-suave"
           >
             Cancelar solicitud
           </Button>
@@ -505,7 +505,7 @@ export function OrderDetail() {
       {isOwner && order.estado === OrderStatus.ABIERTO && (
         <div className="flex flex-wrap justify-end gap-2">
           <Button
-            variant="outline"
+            variant="accion"
             size="sm"
             leftIcon={<Pencil size={14} />}
             onClick={() => {
@@ -518,7 +518,7 @@ export function OrderDetail() {
           </Button>
           {!order.solicitudPendiente && (
             <Button
-              variant="outline"
+              variant="accion"
               size="sm"
               leftIcon={<Shuffle size={14} />}
               onClick={() => setCambioRubroOpen(true)}
@@ -527,10 +527,9 @@ export function OrderDetail() {
             </Button>
           )}
           <Button
-            variant="outline"
+            variant="rechazar"
             size="sm"
             leftIcon={<Ban size={14} />}
-            className="border-error-borde text-error-texto hover:bg-error-suave"
             onClick={() => {
               setAvisoPedido('');
               setCancelarOpen({ publicarOtro: false });
@@ -766,7 +765,7 @@ export function OrderDetail() {
                 // Sin trabajo no hay reseña. El chat queda cerrado, solo para releer.
                 miChat ? (
                   <Button
-                    variant="outline"
+                    variant="chat"
                     className="w-full"
                     leftIcon={<MessageCircle size={18} />}
                     onClick={goToChat}
@@ -779,7 +778,7 @@ export function OrderDetail() {
                 <>
                   {miChat && (
                     <Button
-                      variant="outline"
+                      variant="chat"
                       className="w-full"
                       leftIcon={<MessageCircle size={18} />}
                       onClick={goToChat}
@@ -794,6 +793,7 @@ export function OrderDetail() {
               ) :miPropuesta.estado === ProposalStatus.ACEPTADA || miPropuesta.estado === ProposalStatus.CANCELADA ? (
                 <>
                   <Button
+                    variant="chat"
                     className="w-full"
                     leftIcon={<MessageCircle size={18} />}
                     onClick={goToChat}
@@ -858,8 +858,8 @@ export function OrderDetail() {
                     Editar propuesta
                   </Button>
                   <Button
-                    variant="outline"
-                    className="flex-1 border-error-borde text-error-texto hover:bg-error-suave"
+                    variant="rechazar"
+                    className="flex-1"
                     onClick={() => { setWithdrawConfirmOpen(true); setWithdrawError(''); }}
                   >
                     Retirar
@@ -1389,6 +1389,7 @@ function EditProposalModal({
               </div>
             </div>
             <Button
+              variant="chat"
               className="w-full"
               leftIcon={<MessageCircle size={18} />}
               onClick={onGoToChat}
@@ -1673,8 +1674,9 @@ function ProposalCard({
                   Cancelar
                 </Button>
                 <Button
+                  variant="danger"
                   size="sm"
-                  className="flex-1 rounded-lg bg-peligro hover:bg-peligro-hover border-peligro"
+                  className="flex-1 rounded-lg"
                   isLoading={isRejecting}
                   onClick={handleReject}
                 >
@@ -1688,9 +1690,10 @@ function ProposalCard({
             {isPendiente && (
               <>
                 <Button
-                  variant="primary"
+                  variant="aceptar"
                   size="sm"
                   className="flex-1 rounded-lg"
+                  leftIcon={<Check size={16} aria-hidden="true" />}
                   isLoading={isAccepting}
                   disabled={!canAccept || especialistaInactivo || isAccepting || rejectConfirmOpen}
                   onClick={handleAccept}
@@ -1698,9 +1701,9 @@ function ProposalCard({
                   Aceptar
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="rechazar"
                   size="sm"
-                  className="flex-1 rounded-lg border-error-borde text-error-texto hover:bg-error-suave"
+                  className="flex-1 rounded-lg"
                   disabled={isAccepting || rejectConfirmOpen}
                   onClick={() => { setRejectConfirmOpen(true); setRejectError(''); }}
                 >
@@ -1711,7 +1714,7 @@ function ProposalCard({
             {/* Cerrada por la cancelación: no se abre un chat nuevo (nacería cerrado); el que ya existía se puede releer. */}
             {(!isCerradaPorCancelacion || existingChat) && (
               <Button
-                variant={isAceptada ? 'primary' : 'outline'}
+                variant="chat"
                 size="sm"
                 className="flex-1 rounded-lg"
                 leftIcon={<MessageCircle size={16} />}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import {
   aprobarSolicitud,
   rechazarSolicitud,
@@ -171,7 +171,14 @@ export function RevisionSolicitudesModal({ pendientes, isLoading, loadError, onR
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" isLoading={busy} disabled={busyId !== null} onClick={() => resolver(s, 'aprobar')}>
+                  <Button
+                    size="sm"
+                    variant="aceptar"
+                    leftIcon={<Check size={14} aria-hidden="true" />}
+                    isLoading={busy}
+                    disabled={busyId !== null}
+                    onClick={() => resolver(s, 'aprobar')}
+                  >
                     Aprobar
                   </Button>
                   <Button

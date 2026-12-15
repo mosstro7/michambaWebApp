@@ -85,11 +85,10 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
         {error && <p className="text-xs text-error-texto">{error}</p>}
         <Button
           type="button"
-          variant="outline"
+          variant="rechazar"
           size="sm"
           isLoading={cancelando}
           onClick={cancelar}
-          className="border-error-borde text-error-texto hover:bg-error-suave"
         >
           Cancelar solicitud
         </Button>

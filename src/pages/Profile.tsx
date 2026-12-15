@@ -408,11 +408,10 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
             <p className="text-xs text-texto-medio italic">"{solicitud.motivo}"</p>
           )}
           <Button
-            variant="outline"
+            variant="rechazar"
             size="sm"
             isLoading={cancelando}
             onClick={handleCancelarSolicitud}
-            className="border-error-borde text-error-texto hover:bg-error-suave"
           >
             Cancelar solicitud
           </Button>

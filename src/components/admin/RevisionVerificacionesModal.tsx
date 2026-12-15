@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import {
   getUrlVerificacionAdmin,
   revisarVerificacion,
@@ -114,6 +114,8 @@ export function RevisionVerificacionesModal({ pendientes, isLoading, loadError, 
                   </Button>
                   <Button
                     size="sm"
+                    variant="aceptar"
+                    leftIcon={<Check size={14} aria-hidden="true" />}
                     isLoading={busy}
                     disabled={busyId !== null}
                     onClick={() => revisar(v.id, 'APROBADO')}

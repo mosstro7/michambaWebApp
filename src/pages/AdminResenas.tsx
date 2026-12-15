@@ -332,9 +332,8 @@ function FilaResena({
         ) : (
           <Button
             size="sm"
-            variant="outline"
+            variant="rechazar"
             leftIcon={<EyeOff size={14} />}
-            className="border-error-borde text-error-texto hover:bg-error-suave"
             onClick={onOcultar}
           >
             Ocultar

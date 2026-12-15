@@ -3,7 +3,11 @@ import { cn } from '@/utils';
 import { Loader2 } from 'lucide-react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  // aceptar: Aceptar propuesta u oferta y Aprobar del admin (verde, con tilde).
+  // chat: Iniciar chat / Abrir chat / Ver conversación.
+  // accion: secundarios de acción (Editar pedido, Cambiar rubro), con ícono.
+  // rechazar: Rechazar y acciones destructivas en outline.
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'aceptar' | 'chat' | 'accion' | 'rechazar';
   size?: 'sm' | 'md' | 'lg' | 'icon';
   isLoading?: boolean;
   leftIcon?: ReactNode;
@@ -27,6 +31,10 @@ export function Button({
     outline: 'border border-borde bg-superficie text-texto-cuerpo hover:bg-superficie-hover disabled:bg-superficie-suave',
     ghost: 'text-texto-medio hover:bg-superficie-hundida disabled:bg-transparent',
     danger: 'bg-peligro text-texto-invertido hover:bg-peligro-hover shadow-sm disabled:bg-peligro-deshabilitado',
+    aceptar: 'bg-aceptar text-texto-invertido hover:bg-aceptar-hover shadow-sm disabled:opacity-50',
+    chat: 'border-[1.5px] border-chat-borde bg-chat-suave text-chat-texto hover:bg-superficie-hundida disabled:opacity-50',
+    accion: 'border-[1.5px] border-primario bg-superficie text-primario hover:bg-primario-suave disabled:opacity-50',
+    rechazar: 'border-[1.5px] border-rechazar-borde bg-superficie text-rechazar hover:bg-error-suave disabled:opacity-50',
   };
 
   const sizes = {

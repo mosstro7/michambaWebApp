@@ -16,7 +16,7 @@ import { useChat } from '@/hooks/useChat';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal, SuccessModal, FormModal } from '@/components/ui/Modal';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
-import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock, Star, CheckCircle } from 'lucide-react';
+import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock, Star, CheckCircle, Check } from 'lucide-react';
 import { ResenaModal } from '@/components/ui/ResenaModal';
 import { formatDateTime, formatCurrency, cn } from '@/utils';
 import { Avatar } from '@/components/ui/Avatar';
@@ -569,10 +569,11 @@ function panelBadge(proposal: ChatProposal, userRole?: Role, pedidoEstado?: stri
 
 type ProposalAction = 'accept' | 'reject' | 'withdraw';
 
-const CONFIRM_TEXT: Record<ProposalAction, { title: string; description?: string; danger?: boolean; confirmLabel: string }> = {
+const CONFIRM_TEXT: Record<ProposalAction, { title: string; description?: string; danger?: boolean; aceptar?: boolean; confirmLabel: string }> = {
   accept: {
     title: '¿Aceptar esta oferta?',
     description: 'El pedido pasará a estado "En progreso" y se cerrará para los demás especialistas.',
+    aceptar: true,
     confirmLabel: 'Aceptar oferta',
   },
   reject: {
@@ -765,11 +766,17 @@ function ProposalPanelContent({
 
       {isPendiente && isCliente && (
         <div className="flex flex-col gap-2">
-          <Button className="w-full" onClick={() => setConfirmAction('accept')} disabled={contraparteInactiva}>
+          <Button
+            variant="aceptar"
+            className="w-full"
+            leftIcon={<Check size={18} aria-hidden="true" />}
+            onClick={() => setConfirmAction('accept')}
+            disabled={contraparteInactiva}
+          >
             Aceptar oferta
           </Button>
           <Button
-            variant="outline"
+            variant="rechazar"
             className="w-full"
             onClick={() => setConfirmAction('reject')}
           >
@@ -898,6 +905,7 @@ function ProposalPanelContent({
           description={CONFIRM_TEXT[confirmAction].description}
           confirmLabel={CONFIRM_TEXT[confirmAction].confirmLabel}
           danger={CONFIRM_TEXT[confirmAction].danger}
+          aceptar={CONFIRM_TEXT[confirmAction].aceptar}
           isSubmitting={isSubmitting}
           onConfirm={runAction}
           onCancel={() => setConfirmAction(null)}

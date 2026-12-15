@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle, X } from 'lucide-react';
 import { Button } from './Button';
 
 // Los modales se montan en document.body: si quedaran como hijos de un
@@ -18,6 +18,8 @@ interface ConfirmModalProps {
   cancelLabel?: string;
   isSubmitting?: boolean;
   danger?: boolean;
+  // Confirma una aceptación (Aceptar oferta): botón verde con tilde.
+  aceptar?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -29,6 +31,7 @@ export function ConfirmModal({
   cancelLabel = 'Cancelar',
   isSubmitting = false,
   danger = false,
+  aceptar = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -60,8 +63,9 @@ export function ConfirmModal({
           </Button>
           <Button
             type="button"
-            variant={danger ? 'danger' : 'primary'}
+            variant={danger ? 'danger' : aceptar ? 'aceptar' : 'primary'}
             className="flex-1"
+            leftIcon={aceptar ? <Check size={18} aria-hidden="true" /> : undefined}
             isLoading={isSubmitting}
             onClick={onConfirm}
           >
