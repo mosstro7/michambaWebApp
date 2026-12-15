@@ -119,3 +119,22 @@ export function tiposDeTrabajo(nombreCategoria?: string | null): TipoTrabajo[] {
   if (!nombreCategoria) return [];
   return CATALOGO[normalizarRubro(nombreCategoria)] ?? [];
 }
+
+// Estado de la descripción frente a la guía que puso un chip:
+// - 'sin-tocar': es la guía tal cual (no se puede publicar así).
+// - 'a-medias': alguna pregunta quedó sola, sin nada escrito después en su
+//   línea ni en la siguiente (se avisa, no bloquea).
+// - 'ok': sin guía, o todas las preguntas tienen algo.
+export function estadoGuia(guia: string, descripcion: string): 'sin-tocar' | 'a-medias' | 'ok' {
+  if (!guia) return 'ok';
+  const limpio = (s: string) => s.replace(/\s+/g, ' ').trim();
+  if (limpio(descripcion) === limpio(guia)) return 'sin-tocar';
+  const preguntas = new Set(guia.split('\n').map(limpio).filter(Boolean));
+  const lineas = descripcion.split('\n').map(limpio);
+  for (let i = 0; i < lineas.length; i++) {
+    if (!preguntas.has(lineas[i])) continue;
+    const siguiente = lineas.slice(i + 1).find(Boolean);
+    if (siguiente === undefined || preguntas.has(siguiente)) return 'a-medias';
+  }
+  return 'ok';
+}

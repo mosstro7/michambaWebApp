@@ -11,7 +11,7 @@ import {
 } from '@/components/pedido/FotosPedido';
 import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
-import { tiposDeTrabajo, type TipoTrabajo } from '@/data/tiposTrabajo';
+import { tiposDeTrabajo, estadoGuia, type TipoTrabajo } from '@/data/tiposTrabajo';
 import { Button } from '@/components/ui/Button';
 import { EstimacionRango, useEstimacion } from '@/components/pedido/EstimacionPrecio';
 import { ChevronLeft, Check } from 'lucide-react';
@@ -53,6 +53,8 @@ export function NewOrder() {
   const [guiaAplicada, setGuiaAplicada] = useState('');
   // Rango de ofertas de pedidos parecidos: reemplaza al costo que antes escribía el cliente.
   const { estimacion, cargando: cargandoEstimacion } = useEstimacion(categoriaId || null, tipoElegido);
+  // La guía del chip sin tocar no se publica; a medio responder solo se avisa.
+  const guia = estadoGuia(guiaAplicada, descripcion);
 
   const elegirTipo = (t: TipoTrabajo) => {
     if (tipoElegido === t.titulo) {
@@ -99,7 +101,7 @@ export function NewOrder() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (creado) return;
+    if (creado || guia === 'sin-tocar') return;
     setError('');
     setIsSubmitting(true);
     let pedidoId: string;
@@ -340,14 +342,27 @@ export function NewOrder() {
                 </div>
               </div>
             ) : (
-              <Button
-                type="submit"
-                className="w-full"
-                isLoading={isSubmitting}
-                disabled={!titulo || !descripcion || !barrio}
-              >
-                Publicar Pedido
-              </Button>
+              <div className="space-y-2">
+                {guia === 'a-medias' && (
+                  <p className="text-xs text-alerta-texto bg-alerta-suave border border-alerta-borde rounded-lg px-3 py-2" data-testid="guia-a-medias">
+                    Quedan preguntas de la descripción sin responder. Podés publicar igual.
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  isLoading={isSubmitting}
+                  disabled={!titulo || !descripcion || !barrio || guia === 'sin-tocar'}
+                  aria-describedby={guia === 'sin-tocar' ? 'guia-sin-tocar' : undefined}
+                >
+                  Publicar Pedido
+                </Button>
+                {guia === 'sin-tocar' && (
+                  <p id="guia-sin-tocar" className="text-xs text-texto-secundario text-center" data-testid="guia-sin-tocar">
+                    Completá las preguntas de la descripción
+                  </p>
+                )}
+              </div>
             )}
           </div>
         )}
