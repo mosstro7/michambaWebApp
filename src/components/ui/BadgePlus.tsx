@@ -1,5 +1,15 @@
 import { Star } from 'lucide-react';
-import { cn } from '@/utils';
+import { cn, formatFechaCortaAR } from '@/utils';
+
+// Junto al badge Plus, en la lista y la ficha del admin, cuando el especialista
+// canceló y el plan sigue vigente: "cancelado · vence el DD/MM".
+export function PlusCancelado({ hasta, className }: { hasta?: string | null; className?: string }) {
+  return (
+    <span className={cn('text-[11px] font-semibold text-alerta-texto whitespace-nowrap', className)} data-testid="plus-cancelado-admin">
+      cancelado{hasta ? ` · vence el ${formatFechaCortaAR(hasta)}` : ''}
+    </span>
+  );
+}
 
 // Badge del plan pago (Plus), símil plata. Se usa en todos los lugares donde
 // se muestra que un especialista tiene el plan. El valor del plan sigue siendo

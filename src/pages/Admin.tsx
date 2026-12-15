@@ -20,7 +20,7 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
-import { BadgePlus } from '@/components/ui/BadgePlus';
+import { BadgePlus, PlusCancelado } from '@/components/ui/BadgePlus';
 
 type Usuario = UsuarioAdmin;
 
@@ -177,7 +177,10 @@ export function Admin() {
     setSavingPlan(id);
     try {
       const res = await updatePlanUsuario(id, plan);
-      setUsuarios((prev) => prev.map((u) => (u.id === res.id ? { ...u, plan: res.plan } : u)));
+      // Cambiar el plan a mano limpia la cancelación del Plus.
+      setUsuarios((prev) =>
+        prev.map((u) => (u.id === res.id ? { ...u, plan: res.plan, premiumCancelado: false, premiumHasta: null } : u)),
+      );
       setConfirmPlanId(null);
       // Si tenía un pedido de Premium pendiente, el backend lo canceló: sale de la cola.
       const cancelada = res.solicitudPlanCancelada;
@@ -483,7 +486,10 @@ export function Admin() {
                           return (
                             <div className="flex items-center gap-2">
                               {u.plan === 'PREMIUM' ? (
-                                <BadgePlus />
+                                <>
+                                  <BadgePlus />
+                                  {u.premiumCancelado && <PlusCancelado hasta={u.premiumHasta} />}
+                                </>
                               ) : (
                                 <span className="text-xs font-bold px-2 py-1 rounded-full bg-superficie-hundida text-texto-medio">
                                   {PLAN_LABEL[u.plan]}

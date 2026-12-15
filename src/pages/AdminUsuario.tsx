@@ -15,14 +15,14 @@ import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/
 import { ConfirmModal } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
-import { BadgePlus } from '@/components/ui/BadgePlus';
+import { BadgePlus, PlusCancelado } from '@/components/ui/BadgePlus';
 import { DesenlaceBadge, StarDisplay, formatPromedio } from '@/components/ui/Resenas';
 import { textoCupo } from '@/components/ui/CupoPropuestas';
 import { ESTADO_CLASES, ESTADO_LABEL, TIPO_LABEL } from '@/components/ui/VerificacionSection';
 import { OcultaBadge } from '@/pages/AdminResenas';
 import { useAuthStore } from '@/store/authStore';
 import { OrderStatus } from '@/types';
-import { cn, formatDate, formatDateTime, tiempoRelativo } from '@/utils';
+import { cn, formatDate, formatDateTime, formatFechaAR, tiempoRelativo } from '@/utils';
 
 const ROL_LABEL: Record<string, { label: string; className: string }> = {
   CLIENTE: { label: 'Cliente', className: 'bg-rol-cliente-suave text-rol-cliente' },
@@ -132,6 +132,9 @@ export function AdminUsuario() {
   const esPropia = u.id === miId;
   const protegido = u.rol === 'ADMIN' || esPropia;
   const sinActividad = new Date(u.ultimaActividad).getTime() === new Date(u.createdAt).getTime();
+  // Plus cancelado y vigente: de los campos planos o, si faltan, del objeto premium.
+  const plusCancelado = u.premiumCancelado ?? u.premium?.cancelado ?? false;
+  const plusHasta = u.premiumHasta ?? u.premium?.premiumHasta ?? null;
 
   return (
     <div className="space-y-5 pt-4 pb-20" data-testid="ficha-usuario" data-rol={u.rol}>
@@ -149,6 +152,7 @@ export function AdminUsuario() {
             <div className="flex flex-wrap items-center gap-1.5">
               <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', rol.className)}>{rol.label}</span>
               {u.plan === 'PREMIUM' && <BadgePlus />}
+              {u.plan === 'PREMIUM' && plusCancelado && <PlusCancelado hasta={plusHasta} />}
               {u.plan === 'GRATUITO' && (
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-superficie-hundida text-texto-medio">
                   {PLAN_LABEL[u.plan]}
@@ -329,6 +333,18 @@ export function AdminUsuario() {
               <p className="text-sm text-texto-cuerpo">{textoCupo(u.plan, u.cupo)}</p>
             ) : (
               <Vacio>Sin datos de cupo.</Vacio>
+            )}
+            {u.plan === 'PREMIUM' && u.premium && (
+              <div className="mt-2 space-y-0.5 text-sm text-texto-cuerpo" data-testid="ficha-plus">
+                {u.premium.premiumDesde && <p>Plus desde el {formatFechaAR(u.premium.premiumDesde)}</p>}
+                {plusCancelado ? (
+                  <p className="font-medium text-alerta-texto">
+                    Cancelado{plusHasta ? `: termina el ${formatFechaAR(plusHasta)}` : ''}
+                  </p>
+                ) : (
+                  u.premium.proximaRenovacion && <p>Se renueva el {formatFechaAR(u.premium.proximaRenovacion)}</p>
+                )}
+              </div>
             )}
           </Seccion>
 
