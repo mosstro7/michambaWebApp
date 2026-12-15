@@ -35,3 +35,6 @@ export function useAlLlegarNotificacion(tipos: readonly string[], alLlegar: (n?:
 // Tipos que cambian el perfil del especialista: oficios o plan aprobados o
 // rechazados por el admin, y la revisión de los documentos.
 export const NOTIS_PERFIL = ['SOLICITUD_APROBADA', 'SOLICITUD_RECHAZADA', 'VERIFICACION_REVISADA'] as const;
+
+// Tipos que le llegan al admin cuando un especialista cancela o reanuda su Plus.
+export const NOTIS_PLUS = ['PREMIUM_CANCELADO', 'PREMIUM_REANUDADO'] as const;

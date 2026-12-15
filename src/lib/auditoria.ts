@@ -1,5 +1,5 @@
 import type { AccionAuditoria, ItemAuditoria, UsuarioAuditoria } from '@/lib/api';
-import { formatCurrency } from '@/utils';
+import { formatCurrency, formatFechaAR } from '@/utils';
 
 // ── Grupos de acciones: chips de filtro, ícono y color de cada registro ──
 
@@ -44,7 +44,16 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
   {
     id: 'solicitudes',
     label: 'Solicitudes',
-    acciones: ['SOLICITUD_CREADA', 'SOLICITUD_CANCELADA', 'SOLICITUD_APROBADA', 'SOLICITUD_RECHAZADA'],
+    acciones: [
+      'SOLICITUD_CREADA',
+      'SOLICITUD_CANCELADA',
+      'SOLICITUD_APROBADA',
+      'SOLICITUD_RECHAZADA',
+      // Tanda K: el plan Plus sin pasar por una solicitud.
+      'PREMIUM_CANCELADO',
+      'PREMIUM_REANUDADO',
+      'PLAN_VENCIDO',
+    ],
   },
   {
     id: 'documentos',
@@ -172,7 +181,8 @@ function especialistasAfectados(resueltos: UsuarioAuditoria[] | undefined, ids: 
 export function armarFrase(item: ItemAuditoria, categoria: (id: string) => string): ParteFrase[] {
   const m = item.metadata ?? {};
   const u = item.usuarios ?? {};
-  const actor: ParteFrase = item.actor ? { tipo: 'usuario', usuario: item.actor } : 'Alguien';
+  // Actor null: lo registró el sistema (por ahora solo PLAN_VENCIDO).
+  const actor: ParteFrase = item.actor ? { tipo: 'usuario', usuario: item.actor } : { tipo: 'destacado', texto: 'Sistema' };
   const pedido: ParteFrase = item.pedido
     ? { tipo: 'pedido', id: item.pedido.id, titulo: item.pedido.titulo, eliminado: item.pedido.eliminado }
     : 'un pedido';
@@ -456,8 +466,33 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         afectado,
         ' al plan ',
         { tipo: 'destacado', texto: PLAN_LABEL[a ?? ''] ?? a ?? '—' },
+        m.cancelacionLimpiada === true ? ' y quedó sin la cancelación' : '',
         str(m.solicitudId) ? ' · aprobando su solicitud' : '',
         str(m.solicitudPlanCancelada) ? ' · se canceló su solicitud pendiente' : '',
+      ];
+    }
+    case 'PREMIUM_CANCELADO': {
+      const hasta = str(m.premiumHasta);
+      return [
+        actor,
+        ' canceló su plan ',
+        { tipo: 'destacado', texto: 'Plus' },
+        hasta ? ` · sigue activo hasta el ${formatFechaAR(hasta)}` : '',
+      ];
+    }
+    case 'PREMIUM_REANUDADO':
+      return [actor, ' reanudó su plan ', { tipo: 'destacado', texto: 'Plus' }];
+    case 'PLAN_VENCIDO': {
+      // El createdAt puede ser posterior al fin real, que va en la metadata.
+      const hasta = str(m.premiumHasta);
+      return [
+        'Terminó el plan ',
+        { tipo: 'destacado', texto: 'Plus' },
+        ' de ',
+        afectado,
+        hasta ? ` el ${formatFechaAR(hasta)}` : '',
+        ' · ',
+        actor,
       ];
     }
     case 'USUARIO_DESACTIVADO':

@@ -19,7 +19,7 @@ export default defineConfig(({mode}) => {
           description: 'Conexión entre clientes y especialistas en Buenos Aires',
           start_url: '/',
           display: 'standalone',
-          background_color: '#ffffff',
+          background_color: '#F7F1E8', // crema: fondo de la pantalla de carga
           theme_color: '#4A2E17',
           icons: [
             {

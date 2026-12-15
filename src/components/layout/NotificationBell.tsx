@@ -38,6 +38,10 @@ function targetPath(n: Notificacion): string | null {
     case 'SOLICITUD_RECHAZADA':
       return '/profile';
     case 'SOLICITUD_NUEVA':
+    // Tanda K: un especialista canceló o reanudó su Plus. No traen el id del
+    // especialista: llevan a Usuarios, donde se ve "cancelado · vence el …".
+    case 'PREMIUM_CANCELADO':
+    case 'PREMIUM_REANUDADO':
       return '/admin';
     default:
       return null;

@@ -291,6 +291,9 @@ export interface UsuarioAdmin {
   activo?: boolean;
   // ESPECIALISTA: sus rubros; el resto, []. Opcional por tolerancia.
   oficios?: { id: string; nombre: string }[];
+  // Plus cancelado y todavía vigente: premiumHasta es el fin. Opcionales por tolerancia.
+  premiumCancelado?: boolean;
+  premiumHasta?: string | null;
   // Igual a createdAt: sin actividad registrada (la auditoría arrancó el 06/12).
   ultimaActividad?: string;
 }
@@ -362,6 +365,10 @@ export interface FichaUsuario {
   docVerificado?: boolean;
   documentos?: DocumentoFicha[];
   cupo?: CupoPropuestas;
+  // Estado del Plus (null para CLIENTE y ADMIN). Opcionales por tolerancia.
+  premium?: EstadoPremium | null;
+  premiumCancelado?: boolean;
+  premiumHasta?: string | null;
   propuestasPorEstado?: Partial<Record<'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA' | 'RETIRADA' | 'CANCELADA', number>>;
   trabajosFinalizados?: number;
 }
@@ -498,6 +505,9 @@ export const ACCIONES_AUDITORIA = [
   'REPORTE_CREADO',
   'REPORTE_REVISADO',
   'PLAN_CAMBIADO',
+  'PREMIUM_CANCELADO',
+  'PREMIUM_REANUDADO',
+  'PLAN_VENCIDO',
   'USUARIO_DESACTIVADO',
   'USUARIO_REACTIVADO',
   'AVISO_ENVIADO',
@@ -525,6 +535,7 @@ export interface ItemAuditoria {
   entidad: EntidadAuditoria | (string & {});
   entidadId: string | null;
   createdAt: string;
+  // null: lo hizo el sistema (PLAN_VENCIDO, Tanda K). Se muestra "Sistema".
   actor: UsuarioAuditoria | null;
   pedido: { id: string; titulo: string | null; eliminado: boolean } | null;
   // Solo si entidad es USUARIO.
@@ -785,8 +796,10 @@ export interface Me {
   especialidad?: string;
   experiencia?: string;
   // Solo vienen para ESPECIALISTA; CLIENTE y ADMIN no los reciben.
+  // plan es el efectivo: si el Plus cancelado ya venció, viene GRATUITO.
   plan?: PlanEspecialista;
   cupo?: CupoPropuestas;
+  premium?: EstadoPremium;
   fotoUrl?: string | null; // para todos los roles
   // oficios y docVerificado: solo ESPECIALISTA.
   oficios?: { id: string; nombre: string }[]; // ordenados por nombre
@@ -798,6 +811,31 @@ export interface Me {
 }
 
 export type PlanEspecialista = 'GRATUITO' | 'PREMIUM';
+
+// Estado del plan Plus (Tanda K). Fechas ISO en UTC.
+// Plus activo: cancelado false y proximaRenovacion con fecha.
+// Plus cancelado: cancelado true y premiumHasta con el fin del período.
+export interface EstadoPremium {
+  premiumDesde: string | null;
+  cancelado: boolean;
+  canceladoEn: string | null;
+  premiumHasta: string | null;
+  proximaRenovacion: string | null;
+}
+
+export interface EstadoPremiumConPlan extends EstadoPremium {
+  plan: PlanEspecialista;
+}
+
+// Solo ESPECIALISTA. 409 NO_ES_PREMIUM o PREMIUM_YA_CANCELADO (message listo para mostrar).
+export async function cancelarPremium() {
+  return apiFetch<EstadoPremiumConPlan>('/usuarios/me/premium/cancelar', { method: 'POST' });
+}
+
+// Solo ESPECIALISTA. 409 PREMIUM_NO_CANCELADO, PREMIUM_VENCIDO o NO_ES_PREMIUM.
+export async function reanudarPremium() {
+  return apiFetch<EstadoPremiumConPlan>('/usuarios/me/premium/reanudar', { method: 'POST' });
+}
 
 // Propuestas nuevas en los últimos 30 días (ventana móvil).
 // PREMIUM: limite null. proximaLiberacion es ISO, o null si no hay nada por liberar.
