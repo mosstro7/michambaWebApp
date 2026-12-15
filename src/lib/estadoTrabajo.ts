@@ -16,6 +16,14 @@ const RETIRADO = 'bg-retirado-suave text-retirado';
 const EXITO = 'bg-exito-suave text-exito-texto';
 const AMARILLO = 'bg-pendiente-suave text-pendiente-texto';
 
+// Etiqueta del estado del pedido, para no mostrar el valor crudo (EN_PROGRESO).
+export const ESTADO_PEDIDO_LABEL: Record<OrderStatus, string> = {
+  [OrderStatus.ABIERTO]: 'Abierto',
+  [OrderStatus.EN_PROGRESO]: 'En progreso',
+  [OrderStatus.FINALIZADO]: 'Finalizado',
+  [OrderStatus.CANCELADO]: 'Cancelado',
+};
+
 // Estado del trabajo de un chat (pedido + propuesta del especialista de ese
 // chat), con el mismo criterio que estadoVisible de las propuestas pero con
 // textos de trabajo: "En progreso", "Finalizado", "Cancelado por el cliente"...

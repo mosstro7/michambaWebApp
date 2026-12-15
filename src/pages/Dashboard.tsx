@@ -10,6 +10,7 @@ import { Role, OrderStatus, Order, type ClienteResumen } from '@/types';
 import { ClienteReputacion } from '@/components/ui/CalificacionesClienteModal';
 import { ResenasPendientes } from '@/components/ui/ResenasPendientes';
 import { formatDate, cn } from '@/utils';
+import { ESTADO_PEDIDO_LABEL } from '@/lib/estadoTrabajo';
 import { Plus, MapPin, ChevronDown, Check, Eye, CheckCircle, UserCog } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HorizontalScroll } from '@/components/ui/HorizontalScroll';
@@ -477,7 +478,9 @@ function OrderCard({
                 statusColors[order.estado as OrderStatus],
               )}
             >
-              {order.estado === OrderStatus.CANCELADO && order.canceladoPor === 'ADMIN' ? 'Dado de baja' : order.estado}
+              {order.estado === OrderStatus.CANCELADO && order.canceladoPor === 'ADMIN'
+                ? 'Dado de baja'
+                : ESTADO_PEDIDO_LABEL[order.estado as OrderStatus] ?? order.estado}
             </span>
             {yaPropuse && (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-primario-tenue text-primario-fuerte">
