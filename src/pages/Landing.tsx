@@ -122,8 +122,8 @@ export function Landing() {
         <p className="text-texto-medio max-w-md mx-auto">
           Unite a la red de prestadores de servicios de Buenos Aires y hacé crecer tu negocio.
         </p>
-        <Link to="/register?role=especialista">
-          <Button variant="accion">
+        <Link to="/register?role=especialista" className="inline-block">
+          <Button variant="accion" className="whitespace-nowrap">
             Registrarme como especialista
           </Button>
         </Link>
