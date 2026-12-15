@@ -1,10 +1,154 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+/* Tokens de diseño. Valores de hoy (Tanda V, V-02): cambiar un valor acá
+   cambia toda la app. Cada color dice de qué clase de Tailwind viene y dónde
+   se usa. Usos distintos tienen tokens distintos aunque hoy valgan lo mismo
+   (por ejemplo texto-tenue e icono), para poder separarlos después. */
 @theme {
+  /* Tipografía */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: #3b82f6;
-  --color-primary-dark: #2563eb;
+  --font-titulo: "Inter", ui-sans-serif, system-ui, sans-serif; /* títulos: hoy la misma que el cuerpo */
+
+  /* Radios (los de Tailwind) */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem; /* botones e inputs */
+  --radius-2xl: 1rem; /* Card y modales en desktop */
+  --radius-3xl: 1.5rem; /* hojas inferiores en mobile */
+
+  /* Fondos y superficies */
+  --color-fondo: oklch(98.5% 0.002 247.839); /* gray-50 · fondo de la página (body) */
+  --color-superficie: #fff; /* white · tarjetas, modales, inputs, Navbar, TabBar */
+  --color-superficie-suave: oklch(98.5% 0.002 247.839); /* gray-50 · paneles dentro de una tarjeta, encabezados de tabla, deshabilitado */
+  --color-superficie-hover: oklch(98.5% 0.002 247.839); /* gray-50 · hover de filas, links y botones sobre blanco */
+  --color-superficie-hundida: oklch(96.7% 0.003 264.542); /* gray-100 · chips, botón secundario, skeleton, badge neutro */
+  --color-superficie-marcada: oklch(92.8% 0.006 264.531); /* gray-200 · hover del secundario, badge gris de estado, pasos sin hacer, skeleton */
+  --color-velo: #000; /* black · fondo oscuro detrás de modales y visores (siempre con /opacidad) */
+  --color-velo-claro: #fff; /* white · hover translúcido sobre fondos oscuros (con /opacidad) */
+  --color-badge-oscuro: oklch(27.8% 0.033 256.848); /* gray-800 · badge "Oculta" de reseñas moderadas */
+
+  /* Texto */
+  --color-texto: oklch(21% 0.034 264.665); /* gray-900 · texto principal y títulos */
+  --color-texto-oscuro: oklch(27.8% 0.033 256.848); /* gray-800 · texto destacado dentro de paneles */
+  --color-texto-cuerpo: oklch(37.3% 0.034 259.733); /* gray-700 · labels y texto de cuerpo */
+  --color-texto-medio: oklch(44.6% 0.03 256.802); /* gray-600 · texto de apoyo */
+  --color-texto-secundario: oklch(55.1% 0.027 264.364); /* gray-500 · texto secundario (fechas, ayudas) */
+  --color-texto-tenue: oklch(70.7% 0.022 261.325); /* gray-400 · texto terciario (hoy no llega a 4,5:1) */
+  --color-texto-apagado: oklch(87.2% 0.01 258.338); /* gray-300 · separadores de texto (·) */
+  --color-texto-placeholder: oklch(70.7% 0.022 261.325); /* gray-400 · placeholder de inputs */
+  --color-texto-invertido: #fff; /* white · texto sobre fondos de color */
+
+  /* Íconos (separados del texto aunque hoy valgan lo mismo) */
+  --color-icono-apagado: oklch(87.2% 0.01 258.338); /* gray-300 · chevrons decorativos */
+  --color-icono: oklch(70.7% 0.022 261.325); /* gray-400 · íconos inactivos, de inputs, botones de cerrar, puntos de "escribiendo" */
+  --color-icono-secundario: oklch(55.1% 0.027 264.364); /* gray-500 · íconos de apoyo */
+  --color-icono-fuerte: oklch(44.6% 0.03 256.802); /* gray-600 · hover de íconos */
+  --color-icono-activo: oklch(37.3% 0.034 259.733); /* gray-700 · hover fuerte de íconos */
+  --color-estrella: oklch(82.8% 0.189 84.429); /* amber-400 · relleno de estrellas */
+  --color-estrella-borde: oklch(76.9% 0.188 70.08); /* amber-500 · contorno de estrellas */
+  --color-estrella-vacia: oklch(92.8% 0.006 264.531); /* gray-200 · estrellas sin marcar */
+
+  /* Bordes */
+  --color-borde-tenue: oklch(98.5% 0.002 247.839); /* gray-50 · divisores casi invisibles */
+  --color-borde-suave: oklch(96.7% 0.003 264.542); /* gray-100 · divisores de listas y tarjetas */
+  --color-borde: oklch(92.8% 0.006 264.531); /* gray-200 · borde de Card, inputs y botón outline */
+  --color-borde-fuerte: oklch(87.2% 0.01 258.338); /* gray-300 · bordes de inputs y hover de bordes */
+  --color-borde-superficie: #fff; /* white · aro blanco que separa avatar o badge del fondo */
+
+  /* Primario (hoy teal) */
+  --color-primario-suave: oklch(98.4% 0.014 180.72); /* teal-50 · fondo del activo, chips elegidos, avisos suaves */
+  --color-primario-tenue: oklch(95.3% 0.051 180.801); /* teal-100 · fondos y bordes tenues */
+  --color-primario-borde: oklch(91% 0.096 180.426); /* teal-200 · bordes */
+  --color-primario-claro: oklch(77.7% 0.152 181.912); /* teal-400 · bordes de hover y de elegido */
+  --color-primario-vivo: oklch(70.4% 0.14 182.503); /* teal-500 · bordes de hover, indicador del scroll */
+  --color-primario-medio: oklch(60% 0.118 184.704); /* teal-600 · íconos, botones y bordes secundarios */
+  --color-primario: oklch(51.1% 0.096 186.391); /* teal-700 · links, ítem activo, botones teal, bordes elegidos */
+  --color-primario-hover: oklch(43.7% 0.078 188.216); /* teal-800 · hover de fondos primarios */
+  --color-primario-fuerte: oklch(43.7% 0.078 188.216); /* teal-800 · texto sobre primario-suave */
+  --color-primario-oscuro: oklch(38.6% 0.063 188.416); /* teal-900 · texto fuerte y hover de links */
+  --color-foco: oklch(60% 0.118 184.704); /* teal-600 · anillo de foco de inputs */
+  --color-foco-suave: oklch(70.4% 0.14 182.503); /* teal-500 · anillo y borde de foco más claros */
+
+  /* Botón principal (hoy azul) */
+  --color-boton: oklch(54.6% 0.245 262.881); /* blue-600 · Button primary, logo, Ingresar, Landing */
+  --color-boton-hover: oklch(48.8% 0.243 264.376); /* blue-700 · hover del botón */
+  --color-boton-deshabilitado: oklch(80.9% 0.105 251.813); /* blue-300 · botón deshabilitado */
+  --color-boton-vivo: oklch(62.3% 0.214 259.815); /* blue-500 · anillo de foco del botón y hover de tarjetas de la Landing */
+  --color-boton-suave: oklch(97% 0.014 254.604); /* blue-50 · hover del botón outline azul de la Landing */
+  --color-boton-tenue: oklch(93.2% 0.032 255.585); /* blue-100 · texto sobre la franja azul de la Landing */
+
+  /* Promoción "Descargar app" (Landing) */
+  --color-promo-desde: oklch(76.9% 0.188 70.08); /* amber-500 · degradé */
+  --color-promo-hasta: oklch(70.5% 0.213 47.604); /* orange-500 · degradé y sombra */
+  --color-promo-desde-hover: oklch(66.6% 0.179 58.318); /* amber-600 · degradé en hover */
+  --color-promo-hasta-hover: oklch(64.6% 0.222 41.116); /* orange-600 · degradé en hover */
+
+  /* Éxito (hoy teal, igual que el primario) */
+  --color-exito: oklch(51.1% 0.096 186.391); /* teal-700 · ícono de SuccessModal */
+  --color-exito-suave: oklch(95.3% 0.051 180.801); /* teal-100 · badge Finalizado */
+  --color-exito-texto: oklch(43.7% 0.078 188.216); /* teal-800 · texto del badge Finalizado */
+  --color-en-progreso: oklch(60% 0.118 184.704); /* teal-600 · badge En progreso del chat */
+
+  /* Error y peligro */
+  --color-error-suave: oklch(97.1% 0.013 17.38); /* red-50 · fondo de avisos y errores */
+  --color-error-tenue: oklch(93.6% 0.032 17.717); /* red-100 · badges rojos, borde del toast */
+  --color-error-borde: oklch(88.5% 0.062 18.334); /* red-200 · borde de avisos y errores */
+  --color-error-borde-fuerte: oklch(80.8% 0.114 19.571); /* red-300 · borde del aviso de cancelación */
+  --color-error-claro: oklch(70.4% 0.191 22.216); /* red-400 · ícono de cerrar del toast */
+  --color-error-medio: oklch(63.7% 0.237 25.331); /* red-500 · íconos de alerta y de salir */
+  --color-error: oklch(57.7% 0.245 27.325); /* red-600 · íconos de error, franja de cancelado */
+  --color-error-texto: oklch(57.7% 0.245 27.325); /* red-600 · mensajes de error y links de borrar */
+  --color-error-fuerte: oklch(50.5% 0.213 27.518); /* red-700 · texto de avisos y badges rojos */
+  --color-error-oscuro: oklch(44.4% 0.177 26.899); /* red-800 · hover de texto rojo */
+  --color-peligro: oklch(57.7% 0.245 27.325); /* red-600 · botón danger */
+  --color-peligro-hover: oklch(50.5% 0.213 27.518); /* red-700 · hover del botón danger */
+  --color-peligro-deshabilitado: oklch(80.8% 0.114 19.571); /* red-300 · botón danger deshabilitado */
+  --color-no-leidos: oklch(57.7% 0.245 27.325); /* red-600 · burbuja de no leídos */
+  --color-no-leidos-aviso: oklch(63.7% 0.237 25.331); /* red-500 · punto de la campana de notificaciones */
+
+  /* Alerta, advertencia y Premium (ámbar) */
+  --color-alerta-suave: oklch(98.7% 0.022 95.277); /* amber-50 · fondo de advertencias */
+  --color-alerta-tenue: oklch(96.2% 0.059 95.617); /* amber-100 · badges Premium, Se retiró, Pendiente */
+  --color-alerta-borde: oklch(92.4% 0.12 95.746); /* amber-200 · borde de advertencias */
+  --color-alerta-borde-fuerte: oklch(87.9% 0.169 91.605); /* amber-300 · borde de "Falta tu reseña" */
+  --color-alerta-medio: oklch(76.9% 0.188 70.08); /* amber-500 · ícono de advertencia */
+  --color-alerta: oklch(55.5% 0.163 48.998); /* amber-700 · texto de advertencia */
+  --color-alerta-texto: oklch(47.3% 0.137 46.201); /* amber-800 · texto de badges ámbar */
+  --color-alerta-oscuro: oklch(41.4% 0.112 45.904); /* amber-900 · títulos de advertencias */
+  --color-contador: oklch(76.9% 0.188 70.08); /* amber-500 · contador de pendientes del admin */
+
+  /* Pendiente (amarillo) */
+  --color-pendiente-suave: oklch(97.3% 0.071 103.193); /* yellow-100 · badge Propuesta pendiente */
+  --color-pendiente: oklch(55.4% 0.135 66.442); /* yellow-700 · texto del badge Pendiente */
+  --color-pendiente-texto: oklch(47.6% 0.114 61.907); /* yellow-800 · texto del badge Propuesta pendiente */
+
+  /* Verificado y positivo (verde) */
+  --color-verificado-suave: oklch(96.2% 0.044 156.743); /* green-100 · badge Documentación verificada, documento aprobado */
+  --color-verificado-medio: oklch(72.3% 0.219 149.579); /* green-500 · escudo del avatar */
+  --color-verificado: oklch(44.8% 0.119 151.328); /* green-800 · texto del badge verificado */
+  --color-positivo-suave: oklch(96.2% 0.044 156.743); /* green-100 · oficio que se agrega en una solicitud */
+  --color-positivo-medio: oklch(72.3% 0.219 149.579); /* green-500 · paso completo de NewOrder */
+  --color-positivo: oklch(44.8% 0.119 151.328); /* green-800 · texto del oficio que se agrega */
+
+  /* Información (hoy azul) */
+  --color-info-suave: oklch(97% 0.014 254.604); /* blue-50 · fondo del aviso "Trabajo en progreso" */
+  --color-info-borde: oklch(88.2% 0.059 254.128); /* blue-200 · borde del aviso */
+  --color-info: oklch(62.3% 0.214 259.815); /* blue-500 · texto del aviso */
+  --color-info-oscuro: oklch(37.9% 0.146 265.522); /* blue-900 · título del aviso */
+
+  /* Estado del pedido */
+  --color-estado-abierto-suave: oklch(96.2% 0.044 156.743); /* green-100 · badge Abierto */
+  --color-estado-abierto: oklch(52.7% 0.154 150.069); /* green-700 · texto del badge Abierto */
+  --color-estado-en-curso-suave: oklch(93.2% 0.032 255.585); /* blue-100 · badge En progreso del pedido */
+  --color-estado-en-curso: oklch(48.8% 0.243 264.376); /* blue-700 · texto del badge En progreso */
+
+  /* Roles */
+  --color-rol-cliente-suave: oklch(93.2% 0.032 255.585); /* blue-100 · badge Cliente */
+  --color-rol-cliente: oklch(48.8% 0.243 264.376); /* blue-700 · texto del badge Cliente */
+  --color-rol-especialista-suave: oklch(95.3% 0.051 180.801); /* teal-100 · badge Especialista */
+  --color-rol-especialista: oklch(51.1% 0.096 186.391); /* teal-700 · texto del badge Especialista */
+  --color-rol-admin-suave: oklch(94.6% 0.033 307.174); /* purple-100 · badge Admin */
+  --color-rol-admin: oklch(49.6% 0.265 301.924); /* purple-700 · texto del badge Admin */
 }
 
 :root {
@@ -13,7 +157,7 @@
 }
 
 body {
-  @apply font-sans bg-gray-50 text-gray-900;
+  @apply font-sans bg-fondo text-texto;
   padding-top: var(--safe-area-inset-top);
   padding-bottom: var(--safe-area-inset-bottom);
   -webkit-tap-highlight-color: transparent;
