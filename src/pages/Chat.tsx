@@ -227,6 +227,7 @@ export function Chat() {
         <button
           onClick={() => navigate(-1)}
           className="p-1 -ml-1 text-icono-secundario hover:text-icono-activo"
+          aria-label="Volver"
         >
           <ChevronLeft size={24} />
         </button>
@@ -419,7 +420,7 @@ export function Chat() {
           {toastError && (
             <div className="px-4 py-2.5 bg-error-suave border-t border-error-tenue flex items-center justify-between gap-3 flex-shrink-0">
               <p className="text-sm text-error-fuerte">{toastError}</p>
-              <button onClick={() => setToastError(null)} className="text-error hover:text-error-oscuro flex-shrink-0">
+              <button onClick={() => setToastError(null)} className="text-error hover:text-error-oscuro flex-shrink-0" aria-label="Cerrar aviso">
                 <X size={16} />
               </button>
             </div>
@@ -451,6 +452,7 @@ export function Chat() {
                 type="submit"
                 disabled={!input.trim() || !connected}
                 className="w-11 h-11 rounded-full bg-primario text-texto-invertido flex items-center justify-center disabled:opacity-40 hover:bg-primario-hover transition-colors flex-shrink-0"
+                aria-label="Enviar mensaje"
               >
                 <Send size={18} />
               </button>
@@ -473,6 +475,7 @@ export function Chat() {
               <button
                 onClick={() => setMobileProposalOpen(false)}
                 className="p-1 text-icono hover:text-icono-fuerte"
+                aria-label="Cerrar"
               >
                 <X size={20} />
               </button>

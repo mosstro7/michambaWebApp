@@ -40,7 +40,7 @@ export function Navbar() {
   const [confirmarSalida, setConfirmarSalida] = useState(false);
 
   return (
-    <nav className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
+    <nav aria-label="Barra superior" className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
       {/* Mismo ancho que el contenedor de Layout (en mobile, ancho completo) */}
       <div className="w-full h-full mx-auto px-4 flex items-center justify-between md:max-w-2xl lg:max-w-4xl">
         {/* Left: logo + nav links */}

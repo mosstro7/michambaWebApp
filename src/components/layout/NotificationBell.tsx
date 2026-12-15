@@ -103,7 +103,8 @@ export function NotificationBell() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="relative p-2 text-texto-secundario hover:text-primario transition-colors"
-        aria-label={unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'}
+        // El nombre empieza con el número del badge: el texto visible tiene que estar en el nombre.
+        aria-label={unreadCount > 0 ? `${badge} notificaciones sin leer` : 'Notificaciones'}
         aria-expanded={open}
         aria-haspopup="true"
       >

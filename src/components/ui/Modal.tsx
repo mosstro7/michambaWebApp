@@ -39,7 +39,7 @@ export function ConfirmModal({
     <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-velo/50" onClick={onCancel} />
-      <div className="relative w-full sm:max-w-sm bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 text-center">
+      <div className="relative w-full sm:max-w-sm bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 text-center" role="dialog" aria-modal="true" aria-label={title}>
         <div
           className={`w-12 h-12 rounded-full border flex items-center justify-center mx-auto ${
             danger ? 'bg-error-suave border-error-borde' : 'bg-alerta-suave border-alerta-borde'
@@ -90,7 +90,7 @@ export function SuccessModal({ title, description, closeLabel = 'Cerrar', onClos
     <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-sm bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-3 text-center">
+      <div className="relative w-full sm:max-w-sm bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-3 text-center" role="dialog" aria-modal="true" aria-label={title}>
         <CheckCircle size={48} className="text-exito mx-auto" />
         <p className="font-semibold text-lg">{title}</p>
         {description && <p className="text-sm text-texto-secundario">{description}</p>}
@@ -114,7 +114,7 @@ export function FormModal({ title, children, onClose }: FormModalProps) {
     <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-4 max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label={title}>
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">{title}</h3>
           <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte" aria-label="Cerrar">

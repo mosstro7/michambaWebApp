@@ -17,6 +17,8 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
           onMouseEnter={() => setHovered(n)}
           onMouseLeave={() => setHovered(0)}
           className="p-0.5"
+          aria-label={`${n} estrella${n !== 1 ? 's' : ''}`}
+          aria-pressed={n <= value}
         >
           <Star
             size={36}
@@ -79,7 +81,7 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
           <h3 className="text-lg font-bold">
             {step === 1 ? 'Finalizar trabajo' : 'Calificar al especialista'}
           </h3>
-          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>

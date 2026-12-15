@@ -312,7 +312,7 @@ function FilaResena({
 
       <p className="text-xs text-texto-secundario">
         Pedido:{' '}
-        <Link to={`/order/${r.pedido.id}`} className="font-medium text-primario hover:underline break-words">
+        <Link to={`/order/${r.pedido.id}`} className="font-medium text-primario underline hover:text-primario-oscuro break-words">
           {r.pedido.titulo}
         </Link>
       </p>

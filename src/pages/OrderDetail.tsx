@@ -387,7 +387,7 @@ export function OrderDetail() {
   return (
     <div className="space-y-6 pt-4 pb-20">
       <div className="flex items-center">
-        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-icono-secundario">
+        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-icono-secundario" aria-label="Volver">
           <ChevronLeft size={24} />
         </button>
         <h1 className="text-xl font-bold ml-2">Detalle del Pedido</h1>
@@ -1060,10 +1060,10 @@ function ProposalModal({
     <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-5 max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="Enviar Propuesta">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">Enviar Propuesta</h3>
-          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
@@ -1368,7 +1368,7 @@ function EditProposalModal({
               </span>
             )}
           </div>
-          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte mt-0.5">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte mt-0.5" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>

@@ -90,7 +90,7 @@ export function RatingStars({
 // Fila de 5 estrellas de solo lectura.
 export function StarDisplay({ value, size = 16 }: { value: number; size?: number }) {
   return (
-    <div className="flex gap-0.5" aria-label={`${value} de 5`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${value} de 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}

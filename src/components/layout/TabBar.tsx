@@ -37,7 +37,7 @@ export function TabBar() {
   const { pathname } = useLocation();
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-superficie border-t border-borde md:hidden flex items-center justify-around h-20 px-2 pb-safe">
+    <nav aria-label="Navegación principal" className="fixed bottom-0 left-0 right-0 z-50 bg-superficie border-t border-borde md:hidden flex items-center justify-around h-20 px-2 pb-safe">
       {tabs.map((tab) => {
         const activo = itemActivo(user?.rol, tab.to, pathname);
         return (
@@ -70,6 +70,6 @@ export function TabBar() {
         </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

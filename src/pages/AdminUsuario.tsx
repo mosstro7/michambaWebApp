@@ -490,7 +490,7 @@ function FilaResena({ resena: r, autor }: { resena: ResenaFicha; autor: 'cliente
         )}
         <p className="text-xs text-texto-secundario">
           {quien ? `${quien.nombre} ${quien.apellido}`.trim() : 'Alguien'} ·{' '}
-          <Link to={`/order/${r.pedido.id}`} className="text-primario hover:underline">
+          <Link to={`/order/${r.pedido.id}`} className="text-primario underline hover:text-primario-oscuro">
             {r.pedido.titulo}
           </Link>{' '}
           · {formatDate(r.creadoEn)}

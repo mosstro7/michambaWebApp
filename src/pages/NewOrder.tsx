@@ -169,6 +169,7 @@ export function NewOrder() {
         <div
           className="h-1.5 bg-superficie-marcada rounded-full overflow-hidden"
           role="progressbar"
+          aria-label="Progreso del pedido"
           aria-valuemin={1}
           aria-valuemax={TOTAL_STEPS}
           aria-valuenow={step}
@@ -288,10 +289,11 @@ export function NewOrder() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-texto-cuerpo mb-1">
+                <label htmlFor="barrio" className="block text-sm font-medium text-texto-cuerpo mb-1">
                   Tu barrio
                 </label>
                 <select
+                  id="barrio"
                   required
                   value={barrio}
                   onChange={(e) => setBarrio(e.target.value)}

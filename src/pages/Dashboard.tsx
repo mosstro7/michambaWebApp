@@ -94,7 +94,7 @@ function ClienteDashboard() {
         ) : (
           <div className="col-span-full py-12 flex flex-col items-center justify-center text-center space-y-4">
             <div>
-              <h3 className="font-semibold text-lg">No tenés pedidos aún</h3>
+              <h2 className="font-sans font-semibold text-lg">No tenés pedidos aún</h2>
               <p className="text-texto-secundario">Publicá tu primera necesidad para recibir propuestas.</p>
             </div>
             <Button onClick={() => navigate('/new-order')}>Publicar Pedido</Button>
@@ -279,7 +279,7 @@ function EspecialistaDashboard() {
             <UserCog size={24} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-semibold text-lg">Cargá tus oficios para ver pedidos</h3>
+            <h2 className="font-sans font-semibold text-lg">Cargá tus oficios para ver pedidos</h2>
             <p className="text-texto-secundario text-sm">
               El feed te muestra los pedidos de los rubros en los que trabajás.
             </p>
@@ -465,9 +465,9 @@ function OrderCard({
               <Icon size={20} aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-titulo font-semibold text-texto leading-tight">
+              <h2 className="font-titulo font-semibold text-texto leading-tight">
                 {order.titulo || categoryName}
-              </h3>
+              </h2>
               <p className="text-xs text-texto-secundario">{order.barrio}</p>
             </div>
           </div>
