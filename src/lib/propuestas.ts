@@ -52,8 +52,8 @@ export function estadoVisible(
   }
   if (esAbandonada(p)) {
     return vista === 'especialista'
-      ? { label: 'Te retiraste del trabajo', className: 'bg-alerta-tenue text-alerta-texto' }
-      : { label: 'Se retiró', className: 'bg-alerta-tenue text-alerta-texto' };
+      ? { label: 'Te retiraste del trabajo', className: 'bg-retirado-suave text-retirado' }
+      : { label: 'Se retiró', className: 'bg-retirado-suave text-retirado' };
   }
   if (esCanceladaPorCliente(p, pedidoEstado)) {
     return { label: 'Cancelada', className: 'bg-error-tenue text-error-fuerte' };

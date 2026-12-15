@@ -12,7 +12,7 @@ export interface EstadoTrabajo {
 
 const GRIS = 'bg-superficie-marcada text-texto-cuerpo';
 const ROJO = 'bg-error-tenue text-error-fuerte';
-const AMBAR = 'bg-alerta-tenue text-alerta-texto';
+const RETIRADO = 'bg-retirado-suave text-retirado';
 const EXITO = 'bg-exito-suave text-exito-texto';
 const AMARILLO = 'bg-pendiente-suave text-pendiente-texto';
 
@@ -46,7 +46,7 @@ export function estadoTrabajo(
     return { label: esp ? 'Pedido cancelado' : 'Cancelaste el pedido', className: GRIS, activo: false };
   }
   if (esAbandonada(p)) {
-    return { label: esp ? 'Te retiraste' : 'Se retiró', className: AMBAR, activo: false };
+    return { label: esp ? 'Te retiraste' : 'Se retiró', className: RETIRADO, activo: false };
   }
   if (esCanceladaPorCliente(p, pedidoEstado)) {
     if (canceladoPor === 'ADMIN') return dadoDeBaja;

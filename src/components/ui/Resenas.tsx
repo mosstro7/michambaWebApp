@@ -8,7 +8,7 @@ import { cn } from '@/utils';
 const DESENLACE: Record<DesenlaceTrabajo, { label: string; className: string }> = {
   FINALIZADO: { label: 'Trabajo finalizado', className: 'bg-primario-suave text-primario-fuerte border-primario-borde' },
   CANCELADO_POR_CLIENTE: { label: 'Cancelado por el cliente', className: 'bg-error-suave text-error-fuerte border-error-borde' },
-  ESPECIALISTA_SE_RETIRO: { label: 'El especialista se retiró', className: 'bg-alerta-suave text-alerta-texto border-alerta-borde' },
+  ESPECIALISTA_SE_RETIRO: { label: 'El especialista se retiró', className: 'bg-retirado-suave text-retirado border-retirado-borde' },
 };
 
 export function DesenlaceBadge({ desenlace, className }: { desenlace?: DesenlaceTrabajo | null; className?: string }) {
