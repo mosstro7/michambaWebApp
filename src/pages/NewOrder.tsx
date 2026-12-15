@@ -217,7 +217,7 @@ export function NewOrder() {
 
         {step === 2 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-            <h2 className="text-lg font-semibold">Cuéntanos más detalles</h2>
+            <h2 className="text-lg font-semibold">Contanos más detalles</h2>
 
             {error && (
               <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">

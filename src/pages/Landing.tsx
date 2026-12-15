@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { CATEGORIES } from '@/data/mockData';
-import { CheckCircle, ShieldCheck, Zap, Users, Download } from 'lucide-react';
+import { Star, ShieldCheck, Zap, Users, Download } from 'lucide-react';
 import { motion } from 'motion/react';
 
 // Divisor decorativo: dos líneas finas y un rombo.
@@ -35,7 +35,7 @@ export function Landing() {
           </h1>
           <Divisor className="max-w-xs mx-auto mt-5 px-4" />
           <p className="mt-4 text-lg text-texto-medio max-w-2xl mx-auto px-4">
-            La plataforma líder en Buenos Aires para conectar especialistas verificados con clientes que necesitan soluciones hoy mismo.
+            La plataforma para conectar especialistas verificados de Buenos Aires con clientes que necesitan soluciones hoy mismo.
           </p>
         </motion.div>
         
@@ -108,9 +108,9 @@ export function Landing() {
             desc="Recibí propuestas en minutos para tus urgencias."
           />
           <FeatureItem 
-            icon={<CheckCircle size={32} />} 
-            title="Garantía de Satisfacción" 
-            desc="Tu pago está protegido hasta que el trabajo esté terminado."
+            icon={<Star size={32} />}
+            title="Reseñas en las dos direcciones"
+            desc="Clientes y especialistas se califican después de cada trabajo."
           />
         </div>
       </section>
@@ -120,7 +120,7 @@ export function Landing() {
         <h2 className="text-2xl font-semibold">¿Sos especialista?</h2>
         <Divisor className="max-w-[10rem] mx-auto" />
         <p className="text-texto-medio max-w-md mx-auto">
-          Unite a la red más grande de prestadores de servicios en Buenos Aires y hacé crecer tu negocio.
+          Unite a la red de prestadores de servicios de Buenos Aires y hacé crecer tu negocio.
         </p>
         <Link to="/register?role=especialista">
           <Button variant="accion">
