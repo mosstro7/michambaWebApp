@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { Button } from './Button';
+import { Portal } from './Modal';
 import { finalizarPedido } from '@/lib/api';
 import { cn } from '@/utils';
 
@@ -70,6 +71,7 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
   };
 
   return (
+    <Portal>
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
       <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
       <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 max-h-[92vh] overflow-y-auto">
@@ -145,5 +147,6 @@ export function FinalizarModal({ orderId, onClose, onSuccess, onConflicto }: Fin
         )}
       </div>
     </div>
+    </Portal>
   );
 }

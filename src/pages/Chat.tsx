@@ -14,7 +14,7 @@ import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/
 import { useAuthStore } from '@/store/authStore';
 import { useChat } from '@/hooks/useChat';
 import { Button } from '@/components/ui/Button';
-import { ConfirmModal, SuccessModal, FormModal } from '@/components/ui/Modal';
+import { ConfirmModal, SuccessModal, FormModal, Portal } from '@/components/ui/Modal';
 import { FinalizarModal } from '@/components/ui/FinalizarModal';
 import { ChevronLeft, Send, Wifi, WifiOff, Flag, FileText, X, Lock, Star, CheckCircle, Check } from 'lucide-react';
 import { ResenaModal } from '@/components/ui/ResenaModal';
@@ -435,6 +435,7 @@ export function Chat() {
 
       {/* Mobile proposal drawer */}
       {mobileProposalOpen && proposal && (
+        <Portal>
         <div className="fixed inset-0 z-[100] md:hidden flex flex-col justify-end">
           <div
             className="absolute inset-0 bg-velo/40"
@@ -479,6 +480,7 @@ export function Chat() {
             </div>
           </div>
         </div>
+        </Portal>
       )}
 
       {reportOpen && chatId && (
