@@ -21,6 +21,7 @@ import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerifica
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
 import { useAuthStore } from '@/store/authStore';
 import { BadgePlus, PlusCancelado } from '@/components/ui/BadgePlus';
+import { useAlLlegarNotificacion, NOTIS_PLUS } from '@/hooks/useAlLlegarNotificacion';
 
 type Usuario = UsuarioAdmin;
 
@@ -108,6 +109,9 @@ export function Admin() {
       .then(setUsuarios)
       .catch((err) => setError(err.message || 'Error al cargar usuarios'))
       .finally(() => setIsLoading(false));
+
+  // Un especialista canceló o reanudó su Plus: la columna Plan se relee sin recargar.
+  useAlLlegarNotificacion(NOTIS_PLUS, () => { cargarUsuarios(); });
 
   useEffect(() => {
     cargarUsuarios();
