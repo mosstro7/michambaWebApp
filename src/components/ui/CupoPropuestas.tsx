@@ -1,13 +1,6 @@
 import type { CupoPropuestas as Cupo, PlanEspecialista } from '@/lib/api';
-import { cn } from '@/utils';
+import { cn, formatFechaCortaAR } from '@/utils';
 import { BadgePlus } from './BadgePlus';
-
-// "dd/mm" en hora de Buenos Aires (la liberación es como mucho 30 días adelante).
-const fechaBuenosAires = new Intl.DateTimeFormat('es-AR', {
-  timeZone: 'America/Argentina/Buenos_Aires',
-  day: '2-digit',
-  month: '2-digit',
-});
 
 // true solo para GRATUITO con el cupo agotado. Sin datos, no bloquea: el backend
 // sigue siendo el que decide y su 403 se muestra igual.
@@ -23,7 +16,8 @@ export function textoCupo(plan: PlanEspecialista, cupo: Cupo): string {
   if (cupoAgotado(plan, cupo)) {
     let texto = `Plan gratuito · usaste tus ${cupo.limite} de ${cupo.limite} propuestas nuevas.`;
     if (cupo.proximaLiberacion) {
-      texto += ` Podés volver a enviar el ${fechaBuenosAires.format(new Date(cupo.proximaLiberacion))}.`;
+      // "DD/MM" en hora de Buenos Aires (la liberación es como mucho 30 días adelante).
+      texto += ` Podés volver a enviar el ${formatFechaCortaAR(cupo.proximaLiberacion)}.`;
     }
     return texto;
   }
