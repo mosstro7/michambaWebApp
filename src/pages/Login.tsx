@@ -57,14 +57,14 @@ export function Login() {
   return (
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-texto">
           Inicia sesión en Mi Chamba
         </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
+        <p className="mt-2 text-center text-sm text-texto-medio">
           O{' '}
           <button
             onClick={() => navigate('/register')}
-            className="font-medium text-teal-700 hover:text-teal-600"
+            className="font-medium text-primario hover:text-primario-medio"
           >
             crea una cuenta nueva
           </button>
@@ -75,29 +75,29 @@ export function Login() {
         <Card className="px-4 py-8 sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit}>
             {desactivada && (
-              <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 border border-amber-200">
+              <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
                 <p className="font-semibold">Tu cuenta fue desactivada</p>
                 <p>Se cerró tu sesión. Si creés que es un error, comunicate con el equipo de Mi Chamba.</p>
               </div>
             )}
             {rechazoDesactivada && (
-              <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 border border-amber-200">
+              <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
                 {rechazoDesactivada}
               </div>
             )}
             {error && (
-              <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {error}
               </div>
             )}
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="block text-sm font-medium text-texto-cuerpo">
                 Email
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-icono" />
                 </div>
                 <input
                   id="email"
@@ -106,19 +106,19 @@ export function Login() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  className="appearance-none block w-full pl-10 px-3 py-2 border border-borde-fuerte rounded-xl shadow-sm placeholder-texto-placeholder focus:outline-none focus:ring-foco-suave focus:border-foco-suave sm:text-sm"
                   placeholder="tu@email.com"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="password" className="block text-sm font-medium text-texto-cuerpo">
                 Contraseña
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-icono" />
                 </div>
                 <input
                   id="password"
@@ -127,7 +127,7 @@ export function Login() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  className="appearance-none block w-full pl-10 px-3 py-2 border border-borde-fuerte rounded-xl shadow-sm placeholder-texto-placeholder focus:outline-none focus:ring-foco-suave focus:border-foco-suave sm:text-sm"
                   placeholder="••••••••"
                 />
               </div>

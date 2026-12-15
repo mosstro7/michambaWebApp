@@ -34,7 +34,7 @@ export function EstimacionRango({
 }) {
   if (cargando) {
     return (
-      <p className={cn('text-xs text-gray-400', className)} data-testid="estimacion" data-nivel="cargando">
+      <p className={cn('text-xs text-texto-tenue', className)} data-testid="estimacion" data-nivel="cargando">
         Buscando ofertas de pedidos parecidos…
       </p>
     );
@@ -43,21 +43,21 @@ export function EstimacionRango({
   const texto = textoEstimacion(estimacion, rubro);
   if (!texto) {
     return (
-      <p className={cn('text-xs text-gray-500', className)} data-testid="estimacion" data-nivel="null">
+      <p className={cn('text-xs text-texto-secundario', className)} data-testid="estimacion" data-nivel="null">
         Todavía no hay suficientes ofertas para estimar un precio.
       </p>
     );
   }
   return (
     <div
-      className={cn('flex items-start gap-2 rounded-xl bg-teal-50 border border-teal-100 px-3 py-2.5', className)}
+      className={cn('flex items-start gap-2 rounded-xl bg-primario-suave border border-primario-tenue px-3 py-2.5', className)}
       data-testid="estimacion"
       data-nivel={estimacion.nivel}
     >
-      <Wallet size={16} className="flex-shrink-0 mt-0.5 text-teal-700" aria-hidden="true" />
+      <Wallet size={16} className="flex-shrink-0 mt-0.5 text-primario" aria-hidden="true" />
       <div className="min-w-0">
-        <p className="text-sm font-medium text-teal-900">{texto}</p>
-        <p className="text-xs text-teal-800/70">
+        <p className="text-sm font-medium text-primario-oscuro">{texto}</p>
+        <p className="text-xs text-primario-fuerte/70">
           Es una referencia según {estimacion.muestras} ofertas en Mi Chamba. Cada especialista arma su precio.
         </p>
       </div>

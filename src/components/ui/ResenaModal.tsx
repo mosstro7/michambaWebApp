@@ -61,24 +61,24 @@ export function ResenaModal({
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="space-y-1 text-center">
           {nombreContraparte && (
-            <p className="text-sm text-gray-600">
-              ¿Cómo fue tu experiencia con <span className="font-semibold text-gray-900">{nombreContraparte}</span>?
+            <p className="text-sm text-texto-medio">
+              ¿Cómo fue tu experiencia con <span className="font-semibold text-texto">{nombreContraparte}</span>?
             </p>
           )}
           <DesenlaceBadge desenlace={desenlace} />
         </div>
         {error && (
-          <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">{error}</div>
+          <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">{error}</div>
         )}
         <div className="space-y-2">
           <StarInput value={puntuacion} onChange={setPuntuacion} disabled={isSubmitting} />
-          <p className="text-xs text-center text-gray-400 h-4">
+          <p className="text-xs text-center text-texto-tenue h-4">
             {puntuacion > 0 ? PUNTAJE_LABEL[puntuacion] : 'Elegí de 1 a 5 estrellas'}
           </p>
         </div>
         <div>
-          <label htmlFor="resena-comentario" className="block text-sm font-medium text-gray-700 mb-1">
-            Comentario <span className="text-gray-400 font-normal">(opcional)</span>
+          <label htmlFor="resena-comentario" className="block text-sm font-medium text-texto-cuerpo mb-1">
+            Comentario <span className="text-texto-tenue font-normal">(opcional)</span>
           </label>
           <textarea
             id="resena-comentario"
@@ -87,9 +87,9 @@ export function ResenaModal({
             maxLength={MAX_COMENTARIO}
             disabled={isSubmitting}
             placeholder="Contá cómo fue el trato y el trabajo..."
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
           />
-          <p className="text-[11px] text-gray-400 text-right mt-1">
+          <p className="text-[11px] text-texto-tenue text-right mt-1">
             {comentario.length}/{MAX_COMENTARIO}
           </p>
         </div>

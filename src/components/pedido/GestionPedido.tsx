@@ -19,11 +19,11 @@ import { cn, formatDateTime } from '@/utils';
 const LIMITE_MOTIVO_CANCELACION = 500;
 
 const inputClass =
-  'w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent text-sm';
+  'w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent text-sm';
 
 function ErrorBox({ children }: { children: React.ReactNode }) {
   return (
-    <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+    <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
       {children}
     </div>
   );
@@ -79,10 +79,10 @@ export function CancelarPedidoModal({
     <FormModal title="Cancelar pedido" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <ErrorBox>{error}</ErrorBox>}
-        <div className="text-sm text-gray-600 space-y-2">
+        <div className="text-sm text-texto-medio space-y-2">
           <p>El pedido deja de estar visible para los especialistas y no se puede reabrir.</p>
           {pendientes > 0 && (
-            <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">
+            <p className="rounded-lg bg-alerta-suave border border-alerta-borde px-3 py-2 text-alerta-oscuro">
               {pendientes === 1
                 ? 'La propuesta pendiente se va a cerrar'
                 : `Las ${pendientes} propuestas pendientes se van a cerrar`}{' '}
@@ -92,8 +92,8 @@ export function CancelarPedidoModal({
           {publicarOtro && <p>Después te llevamos a publicar el pedido nuevo.</p>}
         </div>
         <div>
-          <label htmlFor="motivo-cancelacion" className="block text-sm font-medium text-gray-700 mb-1">
-            Motivo <span className="font-normal text-gray-400">(opcional)</span>
+          <label htmlFor="motivo-cancelacion" className="block text-sm font-medium text-texto-cuerpo mb-1">
+            Motivo <span className="font-normal text-texto-tenue">(opcional)</span>
           </label>
           <textarea
             id="motivo-cancelacion"
@@ -105,7 +105,7 @@ export function CancelarPedidoModal({
           />
           <Contador valor={motivo} max={LIMITE_MOTIVO_CANCELACION} />
           {pendientes > 0 && (
-            <p className="text-xs text-gray-400">Los especialistas ven el motivo en el aviso.</p>
+            <p className="text-xs text-texto-tenue">Los especialistas ven el motivo en el aviso.</p>
           )}
         </div>
         <div className="flex gap-3">
@@ -194,7 +194,7 @@ export function EditarPedidoModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <ErrorBox>{error}</ErrorBox>}
         <div>
-          <label htmlFor="editar-titulo" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="editar-titulo" className="block text-sm font-medium text-texto-cuerpo mb-1">
             Título
           </label>
           <input
@@ -207,7 +207,7 @@ export function EditarPedidoModal({
           <Contador valor={titulo} max={LIMITES_PEDIDO.titulo} />
         </div>
         <div>
-          <label htmlFor="editar-descripcion" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="editar-descripcion" className="block text-sm font-medium text-texto-cuerpo mb-1">
             Descripción
           </label>
           <textarea
@@ -220,7 +220,7 @@ export function EditarPedidoModal({
           <Contador valor={descripcion} max={LIMITES_PEDIDO.descripcion} />
         </div>
         <div>
-          <label htmlFor="editar-barrio" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="editar-barrio" className="block text-sm font-medium text-texto-cuerpo mb-1">
             Barrio
           </label>
           <select
@@ -228,7 +228,7 @@ export function EditarPedidoModal({
             value={barrio}
             onChange={(e) => setBarrio(e.target.value)}
             disabled={isSubmitting}
-            className={cn(inputClass, 'bg-white')}
+            className={cn(inputClass, 'bg-superficie')}
           >
             {barrios.map((b) => (
               <option key={b} value={b}>
@@ -239,8 +239,8 @@ export function EditarPedidoModal({
         </div>
         {(tipos.length > 0 || tipo) && (
           <div className="space-y-2" data-testid="editar-tipo-trabajo">
-            <p className="text-sm font-medium text-gray-700">
-              Tipo de trabajo <span className="font-normal text-gray-400">(opcional)</span>
+            <p className="text-sm font-medium text-texto-cuerpo">
+              Tipo de trabajo <span className="font-normal text-texto-tenue">(opcional)</span>
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de trabajo">
               {/* Un chip que ya no está en el catálogo se muestra igual para poder quitarlo. */}
@@ -256,8 +256,8 @@ export function EditarPedidoModal({
                     className={cn(
                       'px-3 py-1.5 rounded-full border text-sm transition-colors text-left',
                       activo
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+                        ? 'bg-primario border-primario text-texto-invertido'
+                        : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
                     )}
                   >
                     {titulo}
@@ -265,10 +265,10 @@ export function EditarPedidoModal({
                 );
               })}
             </div>
-            <p className="text-xs text-gray-500">Sirve para estimar el rango de ofertas. Tocalo de nuevo para quitarlo.</p>
+            <p className="text-xs text-texto-secundario">Sirve para estimar el rango de ofertas. Tocalo de nuevo para quitarlo.</p>
           </div>
         )}
-        {sinCambios && !invalido && <p className="text-xs text-gray-500">Todavía no cambiaste nada.</p>}
+        {sinCambios && !invalido && <p className="text-xs text-texto-secundario">Todavía no cambiaste nada.</p>}
         <div className="flex gap-3">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
             Cerrar
@@ -295,11 +295,11 @@ export function EditarBloqueadoModal({
 }) {
   return (
     <FormModal title="No se puede editar" onClose={onClose}>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-texto-medio">
         {pendientes === 1 ? 'Este pedido ya tiene una propuesta pendiente' : `Este pedido ya tiene ${pendientes} propuestas pendientes`}
         : los especialistas ofertaron sobre lo que publicaste, así que no se puede cambiar.
       </p>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-texto-medio">
         Si necesitás cambiar algo, podés cancelarlo y publicar uno nuevo. Las propuestas pendientes se cierran y no les
         consume cupo a los especialistas.
       </p>
@@ -341,20 +341,20 @@ export function PedidoCanceladoAviso({
       role="status"
       className={cn(
         'rounded-2xl border p-4 flex items-start gap-3',
-        porAdmin ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-200',
+        porAdmin ? 'bg-alerta-suave border-alerta-borde' : 'bg-superficie-suave border-borde',
         className,
       )}
     >
-      <Icono size={18} className={cn('flex-shrink-0 mt-0.5', porAdmin ? 'text-amber-700' : 'text-gray-500')} aria-hidden="true" />
+      <Icono size={18} className={cn('flex-shrink-0 mt-0.5', porAdmin ? 'text-alerta' : 'text-icono-secundario')} aria-hidden="true" />
       <div className="min-w-0 space-y-1">
-        <p className={cn('text-sm font-semibold', porAdmin ? 'text-amber-900' : 'text-gray-800')}>{titulo}</p>
+        <p className={cn('text-sm font-semibold', porAdmin ? 'text-alerta-oscuro' : 'text-texto-oscuro')}>{titulo}</p>
         {pedido.motivoCancelacion && (
-          <p className="text-sm text-gray-700 break-words">
-            <span className="text-gray-500">Motivo: </span>
+          <p className="text-sm text-texto-cuerpo break-words">
+            <span className="text-texto-secundario">Motivo: </span>
             {pedido.motivoCancelacion}
           </p>
         )}
-        {pedido.canceladoEn && <p className="text-xs text-gray-400">{formatDateTime(pedido.canceladoEn)}</p>}
+        {pedido.canceladoEn && <p className="text-xs text-texto-tenue">{formatDateTime(pedido.canceladoEn)}</p>}
       </div>
     </div>
   );

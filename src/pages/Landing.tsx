@@ -16,10 +16,10 @@ export function Landing() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 px-4">
-            Solucioná tus problemas, <span className="text-blue-600">encontrá a tu experto.</span>
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-texto px-4">
+            Solucioná tus problemas, <span className="text-boton">encontrá a tu experto.</span>
           </h1>
-          <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto px-4">
+          <p className="mt-4 text-lg text-texto-medio max-w-2xl mx-auto px-4">
             La plataforma líder en Buenos Aires para conectar especialistas verificados con clientes que necesitan soluciones hoy mismo.
           </p>
         </motion.div>
@@ -48,7 +48,7 @@ export function Landing() {
             <Button
               size="lg"
               leftIcon={<Download size={18} />}
-              className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 border-none shadow-lg shadow-orange-500/30"
+              className="w-full sm:w-auto bg-gradient-to-r from-promo-desde to-promo-hasta hover:from-promo-desde-hover hover:to-promo-hasta-hover border-none shadow-lg shadow-promo-hasta/30"
             >
               Descargar app
             </Button>
@@ -69,8 +69,8 @@ export function Landing() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: i * 0.05 }}
             >
-              <Card className="flex flex-col items-center justify-center py-6 hover:border-blue-500 transition-all cursor-pointer">
-                <Icon size={32} className="text-blue-600 mb-3" aria-hidden="true" />
+              <Card className="flex flex-col items-center justify-center py-6 hover:border-boton-vivo transition-all cursor-pointer">
+                <Icon size={32} className="text-boton mb-3" aria-hidden="true" />
                 <span className="font-semibold text-sm">{cat.nombre}</span>
               </Card>
             </motion.div>
@@ -80,7 +80,7 @@ export function Landing() {
       </section>
 
       {/* Features */}
-      <section className="bg-blue-600 rounded-3xl p-8 text-white mx-4">
+      <section className="bg-boton rounded-3xl p-8 text-texto-invertido mx-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <FeatureItem 
             icon={<ShieldCheck size={32} />} 
@@ -101,13 +101,13 @@ export function Landing() {
       </section>
 
       {/* Specialist CTA */}
-      <section className="bg-gray-100 rounded-3xl p-8 mx-4 text-center space-y-4">
+      <section className="bg-superficie-hundida rounded-3xl p-8 mx-4 text-center space-y-4">
         <h2 className="text-2xl font-bold">¿Sos especialista?</h2>
-        <p className="text-gray-600 max-w-md mx-auto">
+        <p className="text-texto-medio max-w-md mx-auto">
           Unite a la red más grande de prestadores de servicios en Buenos Aires y hacé crecer tu negocio.
         </p>
         <Link to="/register?role=especialista">
-          <Button variant="outline" className="border-blue-600 text-blue-600 hover:bg-blue-50">
+          <Button variant="outline" className="border-boton text-boton hover:bg-boton-suave">
             Registrarme como especialista
           </Button>
         </Link>
@@ -119,11 +119,11 @@ export function Landing() {
 function FeatureItem({ icon, title, desc }: { icon: any, title: string, desc: string }) {
   return (
     <div className="flex flex-col items-center text-center space-y-2">
-      <div className="p-3 bg-white/10 rounded-2xl mb-2">
+      <div className="p-3 bg-velo-claro/10 rounded-2xl mb-2">
         {icon}
       </div>
       <h3 className="font-bold text-lg">{title}</h3>
-      <p className="text-blue-100 text-sm">{desc}</p>
+      <p className="text-boton-tenue text-sm">{desc}</p>
     </div>
   );
 }

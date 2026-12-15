@@ -52,8 +52,8 @@ export function CupoPropuestas({
         'rounded-lg border',
         compact ? 'px-3 py-2 text-xs' : 'px-4 py-3 text-sm',
         agotado
-          ? 'bg-amber-50 border-amber-200 text-amber-800'
-          : 'bg-teal-50 border-teal-100 text-teal-800',
+          ? 'bg-alerta-suave border-alerta-borde text-alerta-texto'
+          : 'bg-primario-suave border-primario-tenue text-primario-fuerte',
         className,
       )}
       data-testid="cupo-propuestas"

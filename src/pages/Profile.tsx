@@ -27,7 +27,7 @@ function StarDisplay({ value }: { value: number }) {
         <Star
           key={n}
           size={14}
-          className={n <= Math.round(value) ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}
+          className={n <= Math.round(value) ? 'text-estrella fill-estrella' : 'text-estrella-vacia fill-estrella-vacia'}
         />
       ))}
     </div>
@@ -72,12 +72,12 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
     <Card className="p-4 space-y-2">
       <div className="flex items-start justify-between">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0">{icon}</div>
+          <div className="p-2 bg-superficie-hundida rounded-lg text-texto-secundario flex-shrink-0">{icon}</div>
           <div className="min-w-0">
-            <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">{label}</p>
+            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">{label}</p>
             {!editing && (
               <p className="font-medium mt-0.5 break-words">
-                {value || <span className="text-gray-400 italic text-sm font-normal">Sin completar</span>}
+                {value || <span className="text-texto-tenue italic text-sm font-normal">Sin completar</span>}
               </p>
             )}
           </div>
@@ -96,7 +96,7 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={placeholder}
-              className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[80px]"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[80px]"
             />
           ) : (
             <input
@@ -105,10 +105,10 @@ function FieldCard({ icon, label, value, onSave, textarea = false, placeholder }
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={placeholder}
-              className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent"
             />
           )}
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-error-texto">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={cancel} disabled={saving}>
               Cancelar
@@ -171,18 +171,18 @@ function NombreCard({
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent';
+    'w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent';
 
   return (
     <Card className="p-4 space-y-2">
       <div className="flex items-start justify-between">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0"><UserIcon size={20} /></div>
+          <div className="p-2 bg-superficie-hundida rounded-lg text-icono-secundario flex-shrink-0"><UserIcon size={20} /></div>
           <div className="min-w-0">
-            <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Nombre y apellido</p>
+            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Nombre y apellido</p>
             {!editing && (
               <p className="font-medium mt-0.5 break-words">
-                {nombre} {apellido || <span className="text-amber-700 italic text-sm font-normal">(falta el apellido)</span>}
+                {nombre} {apellido || <span className="text-alerta italic text-sm font-normal">(falta el apellido)</span>}
               </p>
             )}
           </div>
@@ -196,7 +196,7 @@ function NombreCard({
       {editing && (
         <div className="space-y-2 pl-[52px]">
           <div>
-            <label htmlFor="perfil-nombre" className="block text-xs font-medium text-gray-600 mb-1">Nombre</label>
+            <label htmlFor="perfil-nombre" className="block text-xs font-medium text-texto-medio mb-1">Nombre</label>
             <input
               id="perfil-nombre"
               autoFocus
@@ -208,10 +208,10 @@ function NombreCard({
               aria-invalid={intentado && !nombreOk}
               className={inputClass}
             />
-            {intentado && !nombreOk && <p className="mt-1 text-xs text-red-600">Ingresá tu nombre</p>}
+            {intentado && !nombreOk && <p className="mt-1 text-xs text-error-texto">Ingresá tu nombre</p>}
           </div>
           <div>
-            <label htmlFor="perfil-apellido" className="block text-xs font-medium text-gray-600 mb-1">Apellido</label>
+            <label htmlFor="perfil-apellido" className="block text-xs font-medium text-texto-medio mb-1">Apellido</label>
             <input
               id="perfil-apellido"
               type="text"
@@ -222,10 +222,10 @@ function NombreCard({
               aria-invalid={intentado && !apellidoOk}
               className={inputClass}
             />
-            {intentado && !apellidoOk && <p className="mt-1 text-xs text-red-600">Ingresá tu apellido</p>}
+            {intentado && !apellidoOk && <p className="mt-1 text-xs text-error-texto">Ingresá tu apellido</p>}
           </div>
           {errores.map((m) => (
-            <p key={m} className="text-xs text-red-600">{m}</p>
+            <p key={m} className="text-xs text-error-texto">{m}</p>
           ))}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => setEditing(false)} disabled={saving}>
@@ -359,14 +359,14 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
     <Card className="p-4 space-y-3">
       <div className="flex items-start justify-between">
         <div className="flex items-center space-x-3 min-w-0">
-          <div className="p-2 bg-gray-100 rounded-lg text-gray-500 flex-shrink-0"><Briefcase size={20} /></div>
+          <div className="p-2 bg-superficie-hundida rounded-lg text-icono-secundario flex-shrink-0"><Briefcase size={20} /></div>
           <div className="min-w-0">
-            <p className="text-xs text-gray-400 uppercase font-bold tracking-wider">Oficios</p>
+            <p className="text-xs text-texto-tenue uppercase font-bold tracking-wider">Oficios</p>
             {!editing && !conOficios && (
-              <p className="text-gray-400 italic text-sm mt-0.5">Sin completar</p>
+              <p className="text-texto-tenue italic text-sm mt-0.5">Sin completar</p>
             )}
             {editing && (
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-texto-secundario mt-0.5">
                 {modoSolicitud
                   ? `Elegí la lista completa que querés tener (${draft.length} elegidos)`
                   : `Elegí todos los que hacés (${draft.length} elegidos)`}
@@ -384,56 +384,56 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
       {!editing && conOficios && <OficioChips oficios={oficios} />}
 
       {!editing && solicitud && (
-        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+        <div className="rounded-xl bg-alerta-suave border border-alerta-borde p-3 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-alerta-oscuro">
             <Clock size={16} aria-hidden="true" />
             Cambio en revisión
           </div>
-          <p className="text-xs text-amber-800">
+          <p className="text-xs text-alerta-texto">
             Un administrador tiene que aprobarlo. Hasta entonces seguís con tus oficios actuales.
           </p>
           {agrega.length > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] font-bold uppercase text-gray-500">Agrega</p>
+              <p className="text-[11px] font-bold uppercase text-texto-secundario">Agrega</p>
               <CambioChips items={agrega} tipo="agrega" />
             </div>
           )}
           {quita.length > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] font-bold uppercase text-gray-500">Quita</p>
+              <p className="text-[11px] font-bold uppercase text-texto-secundario">Quita</p>
               <CambioChips items={quita} tipo="quita" />
             </div>
           )}
           {solicitud.motivo && (
-            <p className="text-xs text-gray-600 italic">"{solicitud.motivo}"</p>
+            <p className="text-xs text-texto-medio italic">"{solicitud.motivo}"</p>
           )}
           <Button
             variant="outline"
             size="sm"
             isLoading={cancelando}
             onClick={handleCancelarSolicitud}
-            className="border-red-200 text-red-600 hover:bg-red-50"
+            className="border-error-borde text-error-texto hover:bg-error-suave"
           >
             Cancelar solicitud
           </Button>
         </div>
       )}
 
-      {!editing && error && <p className="text-xs text-red-600">{error}</p>}
+      {!editing && error && <p className="text-xs text-error-texto">{error}</p>}
 
       {editing && (
         <div className="space-y-3">
           {isLoading ? (
-            <p className="text-sm text-gray-400">Cargando rubros...</p>
+            <p className="text-sm text-texto-tenue">Cargando rubros...</p>
           ) : catsError ? (
-            <p className="text-sm text-red-600">{catsError}</p>
+            <p className="text-sm text-error-texto">{catsError}</p>
           ) : (
             <CategoryMultiSelect categorias={categorias} value={draft} onChange={setDraft} disabled={saving} />
           )}
           {modoSolicitud && (
             <>
               {requiereAprobacion && (
-                <p className="text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2">
+                <p className="text-xs rounded-lg bg-alerta-suave border border-alerta-borde text-alerta-texto px-3 py-2">
                   Ya tenés oficios cargados: el cambio lo tiene que aprobar un administrador. Podés mandarlo
                   como solicitud.
                 </p>
@@ -444,14 +444,14 @@ function OficiosCard({ oficios, solicitud, onSave, onSolicitudChange, onRecargar
                 placeholder="Motivo (opcional): por ejemplo, la matrícula o la experiencia que tenés"
                 maxLength={500}
                 disabled={saving}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[70px]"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[70px]"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-texto-secundario">
                 Lo revisa un administrador. Te avisamos cuando lo apruebe o lo rechace.
               </p>
             </>
           )}
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-error-texto">{error}</p>}
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={cancel} disabled={saving}>
               Cancelar
@@ -591,10 +591,10 @@ export function Profile() {
               apellido={user.apellido}
               src={user.avatar}
               size="lg"
-              className="border-4 border-white shadow-md"
+              className="border-4 border-borde-superficie shadow-md"
             />
             {user.verificado && (
-              <div className="absolute -bottom-1 -right-1 bg-green-500 text-white p-1 rounded-full border-2 border-white">
+              <div className="absolute -bottom-1 -right-1 bg-verificado-medio text-texto-invertido p-1 rounded-full border-2 border-borde-superficie">
                 <ShieldCheck size={16} />
               </div>
             )}
@@ -602,7 +602,7 @@ export function Profile() {
         )}
         <div className="text-center">
           <h2 className="text-xl font-bold">{user.nombre} {user.apellido}</h2>
-          <p className="text-gray-500 text-sm">{user.email}</p>
+          <p className="text-texto-secundario text-sm">{user.email}</p>
           {isEspecialista && profile?.docVerificado && (
             <div className="mt-2"><DocVerificadoBadge /></div>
           )}
@@ -611,12 +611,12 @@ export function Profile() {
 
       {isLoading && (
         <div className="flex justify-center py-6">
-          <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
       {loadError && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+        <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
           {loadError}
         </div>
       )}
@@ -625,7 +625,7 @@ export function Profile() {
         <>
           {/* Datos personales */}
           <section className="space-y-2">
-            <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
+            <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
               Datos personales
             </h3>
             <NombreCard nombre={profile.nombre ?? ''} apellido={profile.apellido ?? ''} onSave={saveNombre} />
@@ -648,7 +648,7 @@ export function Profile() {
           {/* Datos profesionales (solo ESPECIALISTA) */}
           {isEspecialista && (
             <section className="space-y-2">
-              <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
+              <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
                 Datos profesionales
               </h3>
               <OficiosCard
@@ -679,7 +679,7 @@ export function Profile() {
           {/* Plan (solo ESPECIALISTA) */}
           {isEspecialista && profile.plan && (
             <section className="space-y-2">
-              <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">Plan</h3>
+              <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">Plan</h3>
               <CupoPropuestas plan={profile.plan} cupo={profile.cupo} />
               <PedirPremium
                 plan={profile.plan}
@@ -697,17 +697,17 @@ export function Profile() {
           {isEspecialista && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">
+                <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">
                   Mis calificaciones
                 </h3>
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <span className="font-semibold text-gray-700">{totalTrabajos}</span>
+                <div className="flex items-center gap-2 text-sm text-texto-secundario">
+                  <span className="font-semibold text-texto-cuerpo">{totalTrabajos}</span>
                   <span>trabajos</span>
                   {promedio !== null && (
                     <>
-                      <span className="text-gray-300">·</span>
+                      <span className="text-texto-apagado">·</span>
                       <StarDisplay value={promedio} />
-                      <span className="font-semibold text-gray-700">{promedio.toFixed(1)}</span>
+                      <span className="font-semibold text-texto-cuerpo">{promedio.toFixed(1)}</span>
                     </>
                   )}
                 </div>
@@ -717,22 +717,22 @@ export function Profile() {
                   {calificaciones.map((c, i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2"
+                      className="bg-superficie rounded-2xl border border-borde-suave p-4 space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <StarDisplay value={c.puntuacion} />
-                        <span className="text-xs text-gray-400">{formatDate(c.creadoEn)}</span>
+                        <span className="text-xs text-texto-tenue">{formatDate(c.creadoEn)}</span>
                       </div>
-                      <p className="text-sm text-gray-700 italic">"{c.comentario}"</p>
-                      <p className="text-xs text-gray-500 font-medium">
+                      <p className="text-sm text-texto-cuerpo italic">"{c.comentario}"</p>
+                      <p className="text-xs text-texto-secundario font-medium">
                         — {c.cliente.nombre} {c.cliente.apellido}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 px-4 py-8 text-center">
-                  <p className="text-sm text-gray-400">Aún no tenés calificaciones.</p>
+                <div className="bg-superficie rounded-2xl border border-borde-suave px-4 py-8 text-center">
+                  <p className="text-sm text-texto-tenue">Aún no tenés calificaciones.</p>
                 </div>
               )}
             </section>
@@ -742,19 +742,19 @@ export function Profile() {
 
       {/* Ajustes */}
       <section className="space-y-3">
-        <h3 className="font-bold text-gray-400 text-xs uppercase tracking-widest ml-1">Ajustes</h3>
-        <Card className="divide-y divide-gray-100 p-0">
+        <h3 className="font-bold text-texto-tenue text-xs uppercase tracking-widest ml-1">Ajustes</h3>
+        <Card className="divide-y divide-borde-suave p-0">
           <MenuItem icon={<Settings size={20} />} label="Configuración de cuenta" />
           <MenuItem
-            icon={<LogOut size={20} className="text-red-500" />}
+            icon={<LogOut size={20} className="text-error-medio" />}
             label="Cerrar sesión"
             onClick={handleLogout}
-            color="text-red-500"
+            color="text-error-medio"
           />
         </Card>
       </section>
 
-      <div className="text-center text-gray-400 text-[10px] mt-8">
+      <div className="text-center text-texto-tenue text-[10px] mt-8">
         Mi Chamba v0.1.0 (MVP)
       </div>
     </div>
@@ -772,13 +772,13 @@ function MenuItem({
   return (
     <button
       onClick={onClick}
-      className="flex items-center justify-between w-full p-4 hover:bg-gray-50 transition-colors"
+      className="flex items-center justify-between w-full p-4 hover:bg-superficie-hover transition-colors"
     >
       <div className="flex items-center space-x-3">
-        <div className="text-gray-400">{icon}</div>
-        <span className={`font-medium ${color || 'text-gray-700'}`}>{label}</span>
+        <div className="text-texto-tenue">{icon}</div>
+        <span className={`font-medium ${color || 'text-texto-cuerpo'}`}>{label}</span>
       </div>
-      <ChevronRight size={18} className="text-gray-300" />
+      <ChevronRight size={18} className="text-icono-apagado" />
     </button>
   );
 }

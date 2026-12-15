@@ -7,7 +7,7 @@ import { Role } from '@/types';
 import { Mail, Lock, User as UserIcon, Briefcase, Check, X } from 'lucide-react';
 
 const inputClass =
-  'appearance-none block w-full pl-10 px-3 py-2 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm';
+  'appearance-none block w-full pl-10 px-3 py-2 border border-borde-fuerte rounded-xl shadow-sm placeholder-texto-placeholder focus:outline-none focus:ring-foco-suave focus:border-foco-suave sm:text-sm';
 
 export function Register() {
   const [nombre, setNombre] = useState('');
@@ -50,14 +50,14 @@ export function Register() {
   return (
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-texto">
           Creá tu cuenta en Mi Chamba
         </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
+        <p className="mt-2 text-center text-sm text-texto-medio">
           ¿Ya tenés cuenta?{' '}
           <button
             onClick={() => navigate('/login')}
-            className="font-medium text-teal-700 hover:text-teal-600"
+            className="font-medium text-primario hover:text-primario-medio"
           >
             Iniciá sesión
           </button>
@@ -68,7 +68,7 @@ export function Register() {
         <Card className="px-4 py-8 sm:px-10">
           <form className="space-y-6" onSubmit={handleSubmit} noValidate>
             {errores.length > 0 && (
-              <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div role="alert" className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {errores.length === 1 ? (
                   errores[0]
                 ) : (
@@ -83,12 +83,12 @@ export function Register() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="nombre" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="nombre" className="block text-sm font-medium text-texto-cuerpo">
                   Nombre
                 </label>
                 <div className="mt-1 relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <UserIcon className="h-5 w-5 text-gray-400" />
+                    <UserIcon className="h-5 w-5 text-icono" />
                   </div>
                   <input
                     id="nombre"
@@ -103,16 +103,16 @@ export function Register() {
                     placeholder="Tu nombre"
                   />
                 </div>
-                {intentado && !nombreOk && <p className="mt-1 text-xs text-red-600">Ingresá tu nombre</p>}
+                {intentado && !nombreOk && <p className="mt-1 text-xs text-error-texto">Ingresá tu nombre</p>}
               </div>
 
               <div>
-                <label htmlFor="apellido" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="apellido" className="block text-sm font-medium text-texto-cuerpo">
                   Apellido
                 </label>
                 <div className="mt-1 relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <UserIcon className="h-5 w-5 text-gray-400" />
+                    <UserIcon className="h-5 w-5 text-icono" />
                   </div>
                   <input
                     id="apellido"
@@ -127,17 +127,17 @@ export function Register() {
                     placeholder="Tu apellido"
                   />
                 </div>
-                {intentado && !apellidoOk && <p className="mt-1 text-xs text-red-600">Ingresá tu apellido</p>}
+                {intentado && !apellidoOk && <p className="mt-1 text-xs text-error-texto">Ingresá tu apellido</p>}
               </div>
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="block text-sm font-medium text-texto-cuerpo">
                 Email
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-icono" />
                 </div>
                 <input
                   id="email"
@@ -153,12 +153,12 @@ export function Register() {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="password" className="block text-sm font-medium text-texto-cuerpo">
                 Contraseña
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-icono" />
                 </div>
                 <input
                   id="password"
@@ -180,7 +180,7 @@ export function Register() {
                   return (
                     <li
                       key={r.id}
-                      className={`flex items-center gap-1.5 ${r.ok ? 'text-teal-700' : mal ? 'text-red-600' : 'text-gray-500'}`}
+                      className={`flex items-center gap-1.5 ${r.ok ? 'text-primario' : mal ? 'text-error-texto' : 'text-texto-secundario'}`}
                     >
                       {r.ok ? <Check size={14} aria-hidden /> : <X size={14} aria-hidden />}
                       <span>{r.texto}</span>
@@ -192,12 +192,12 @@ export function Register() {
             </div>
 
             <div>
-              <label htmlFor="repetir" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="repetir" className="block text-sm font-medium text-texto-cuerpo">
                 Repetir contraseña
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-icono" />
                 </div>
                 <input
                   id="repetir"
@@ -213,15 +213,15 @@ export function Register() {
                 />
               </div>
               {(intentado || repetir.length >= password.length) && repetir.length > 0 && !coinciden && (
-                <p className="mt-1 text-xs text-red-600">Las contraseñas no coinciden</p>
+                <p className="mt-1 text-xs text-error-texto">Las contraseñas no coinciden</p>
               )}
               {intentado && repetir.length === 0 && (
-                <p className="mt-1 text-xs text-red-600">Repetí la contraseña</p>
+                <p className="mt-1 text-xs text-error-texto">Repetí la contraseña</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-2">
                 ¿Cómo vas a usar Mi Chamba?
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -230,8 +230,8 @@ export function Register() {
                   onClick={() => setRol(Role.CLIENTE)}
                   className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all gap-2 ${
                     rol === Role.CLIENTE
-                      ? 'border-teal-700 bg-teal-50 text-teal-700'
-                      : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      ? 'border-primario bg-primario-suave text-primario'
+                      : 'border-borde bg-superficie text-texto-medio hover:border-borde-fuerte'
                   }`}
                 >
                   <UserIcon size={24} />
@@ -245,8 +245,8 @@ export function Register() {
                   onClick={() => setRol(Role.ESPECIALISTA)}
                   className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all gap-2 ${
                     rol === Role.ESPECIALISTA
-                      ? 'border-teal-700 bg-teal-50 text-teal-700'
-                      : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      ? 'border-primario bg-primario-suave text-primario'
+                      : 'border-borde bg-superficie text-texto-medio hover:border-borde-fuerte'
                   }`}
                 >
                   <Briefcase size={24} />

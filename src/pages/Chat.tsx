@@ -176,7 +176,7 @@ export function Chat() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -184,7 +184,7 @@ export function Chat() {
   if (error) {
     return (
       <div className="py-20 text-center space-y-4">
-        <h2 className="text-xl font-bold text-red-600">{error}</h2>
+        <h2 className="text-xl font-bold text-error-texto">{error}</h2>
         <Button onClick={() => navigate(-1)}>Volver</Button>
       </div>
     );
@@ -197,10 +197,10 @@ export function Chat() {
     // En md y arriba se resta además el md:pt-4 (1rem) de <main>.
     <div className="flex flex-col h-[calc(100dvh-9rem)] md:h-[calc(100dvh-5rem)]">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-100 bg-white flex-shrink-0">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-borde-suave bg-superficie flex-shrink-0">
         <button
           onClick={() => navigate(-1)}
-          className="p-1 -ml-1 text-gray-500 hover:text-gray-700"
+          className="p-1 -ml-1 text-icono-secundario hover:text-icono-activo"
         >
           <ChevronLeft size={24} />
         </button>
@@ -216,7 +216,7 @@ export function Chat() {
           {especialistaProfileLink ? (
             <Link
               to={especialistaProfileLink}
-              className="font-bold text-base leading-tight truncate hover:text-teal-700 hover:underline transition-colors block"
+              className="font-bold text-base leading-tight truncate hover:text-primario hover:underline transition-colors block"
             >
               {interlocutor ?? tituloPedido ?? 'Chat'}
             </Link>
@@ -226,7 +226,7 @@ export function Chat() {
             </h1>
           )}
           {tituloPedido && (
-            <p className="text-xs text-gray-400 truncate">{tituloPedido}</p>
+            <p className="text-xs text-texto-tenue truncate">{tituloPedido}</p>
           )}
           {interlocutorInactivo && <CuentaDesactivadaBadge className="mt-0.5" />}
           {/* Oficios del especialista: solo en desktop, en 375 px no entran en el header. */}
@@ -240,7 +240,7 @@ export function Chat() {
         {hasProposal && (
           <button
             onClick={() => setMobileProposalOpen(true)}
-            className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold flex-shrink-0"
+            className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primario-suave text-primario text-xs font-semibold flex-shrink-0"
           >
             <FileText size={14} />
             Propuesta
@@ -253,18 +253,18 @@ export function Chat() {
           aria-label={connected ? 'Conectado' : 'Reconectando...'}
         >
           {connected ? (
-            <Wifi size={14} className="text-teal-600" />
+            <Wifi size={14} className="text-primario-medio" />
           ) : (
-            <WifiOff size={14} className="text-gray-400" />
+            <WifiOff size={14} className="text-icono" />
           )}
-          <span className={cn('hidden sm:inline', connected ? 'text-teal-600' : 'text-gray-400')}>
+          <span className={cn('hidden sm:inline', connected ? 'text-primario-medio' : 'text-texto-tenue')}>
             {connected ? 'Conectado' : 'Reconectando...'}
           </span>
         </span>
         {/* Flag — always visible; desktop users without sidebar can still report */}
         <button
           onClick={() => setReportOpen(true)}
-          className="p-1.5 text-gray-400 hover:text-red-600 transition-colors flex-shrink-0"
+          className="p-1.5 text-icono hover:text-error transition-colors flex-shrink-0"
           title="Reportar conversación"
         >
           <Flag size={18} />
@@ -275,9 +275,9 @@ export function Chat() {
       <div className="flex flex-1 min-h-0">
         {/* Sidebar — desktop only, shown when proposal is ready */}
         {hasProposal && (
-          <aside className="hidden md:flex flex-col w-[300px] min-w-[300px] border-r border-gray-200 bg-white overflow-y-auto">
-            <div className="p-4 border-b border-gray-100">
-              <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide">
+          <aside className="hidden md:flex flex-col w-[300px] min-w-[300px] border-r border-borde bg-superficie overflow-y-auto">
+            <div className="p-4 border-b border-borde-suave">
+              <h2 className="text-sm font-bold text-texto-cuerpo uppercase tracking-wide">
                 {localFinalizado || orderEstado === OrderStatus.FINALIZADO
                   ? 'Pedido finalizado'
                   : orderEstado === OrderStatus.CANCELADO
@@ -303,10 +303,10 @@ export function Chat() {
                 onFinalizado={() => setLocalFinalizado(true)}
               />
             </div>
-            <div className="p-4 border-t border-gray-100">
+            <div className="p-4 border-t border-borde-suave">
               <button
                 onClick={() => setReportOpen(true)}
-                className="flex w-full items-center gap-2 text-sm text-gray-400 hover:text-red-600 transition-colors"
+                className="flex w-full items-center gap-2 text-sm text-texto-tenue hover:text-error-texto transition-colors"
               >
                 <Flag size={15} />
                 Reportar conversación
@@ -317,9 +317,9 @@ export function Chat() {
 
         {/* Chat column */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-100 shadow-inner">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-superficie-hundida shadow-inner">
             {messages.length === 0 && !isLoading && (
-              <p className="text-center text-gray-400 text-sm mt-10">
+              <p className="text-center text-texto-tenue text-sm mt-10">
                 No hay mensajes aún. ¡Empezá la conversación!
               </p>
             )}
@@ -336,18 +336,18 @@ export function Chat() {
               return (
                 <div key={msg.id} className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
                   {!isOwn && (
-                    <span className="text-xs text-gray-500 mb-1 ml-1 font-medium">{senderName}</span>
+                    <span className="text-xs text-texto-secundario mb-1 ml-1 font-medium">{senderName}</span>
                   )}
                   <div
                     className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
                       isOwn
-                        ? 'bg-teal-700 text-white rounded-br-sm'
-                        : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm shadow-sm'
+                        ? 'bg-primario text-texto-invertido rounded-br-sm'
+                        : 'bg-superficie border border-borde text-texto rounded-bl-sm shadow-sm'
                     } ${msg.id.startsWith('temp-') ? 'opacity-70' : ''}`}
                   >
                     {text}
                   </div>
-                  <span className="text-[10px] text-gray-400 mt-1 mx-1">
+                  <span className="text-[10px] text-texto-tenue mt-1 mx-1">
                     {formatDateTime(msg.createdAt)}
                   </span>
                 </div>
@@ -356,11 +356,11 @@ export function Chat() {
 
             {isTyping && (
               <div className="flex items-start">
-                <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+                <div className="bg-superficie border border-borde rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
                   <div className="flex gap-1 items-center h-4">
-                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                    <span className="w-2 h-2 bg-icono rounded-full animate-bounce [animation-delay:0ms]" />
+                    <span className="w-2 h-2 bg-icono rounded-full animate-bounce [animation-delay:150ms]" />
+                    <span className="w-2 h-2 bg-icono rounded-full animate-bounce [animation-delay:300ms]" />
                   </div>
                 </div>
               </div>
@@ -371,10 +371,10 @@ export function Chat() {
 
           {/* Reseña desde el chat: solo cuando el trabajo terminó (resena no null). */}
           {resena && (resena.disponible && resenaHechaId !== resena.propuestaId ? (
-            <div className="px-4 py-3 bg-amber-50 border-t border-amber-200 flex items-center justify-between gap-3 flex-shrink-0">
+            <div className="px-4 py-3 bg-alerta-suave border-t border-alerta-borde flex items-center justify-between gap-3 flex-shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <Star size={18} className="text-amber-500 fill-amber-400 flex-shrink-0" aria-hidden="true" />
-                <p className="text-sm text-amber-900 min-w-0">
+                <Star size={18} className="text-estrella-borde fill-estrella flex-shrink-0" aria-hidden="true" />
+                <p className="text-sm text-alerta-oscuro min-w-0">
                   <span className="font-semibold">El trabajo terminó.</span>{' '}
                   <span className="hidden sm:inline">Contá cómo te fue.</span>
                 </p>
@@ -384,25 +384,25 @@ export function Chat() {
               </Button>
             </div>
           ) : (
-            <div className="px-4 py-2 bg-white border-t border-gray-100 flex items-center gap-2 text-sm text-teal-700 flex-shrink-0">
+            <div className="px-4 py-2 bg-superficie border-t border-borde-suave flex items-center gap-2 text-sm text-primario flex-shrink-0">
               <CheckCircle size={16} className="flex-shrink-0" aria-hidden="true" />
               Ya dejaste tu reseña
             </div>
           ))}
 
           {toastError && (
-            <div className="px-4 py-2.5 bg-red-50 border-t border-red-100 flex items-center justify-between gap-3 flex-shrink-0">
-              <p className="text-sm text-red-700">{toastError}</p>
-              <button onClick={() => setToastError(null)} className="text-red-400 hover:text-red-600 flex-shrink-0">
+            <div className="px-4 py-2.5 bg-error-suave border-t border-error-tenue flex items-center justify-between gap-3 flex-shrink-0">
+              <p className="text-sm text-error-fuerte">{toastError}</p>
+              <button onClick={() => setToastError(null)} className="text-error-claro hover:text-error flex-shrink-0">
                 <X size={16} />
               </button>
             </div>
           )}
 
           {isClosed ? (
-            <div className="flex items-center gap-3 px-4 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
-              <Lock size={15} className="text-gray-400 flex-shrink-0" />
-              <p className="text-sm text-gray-500">
+            <div className="flex items-center gap-3 px-4 py-4 border-t border-borde-suave bg-superficie-suave flex-shrink-0">
+              <Lock size={15} className="text-icono flex-shrink-0" />
+              <p className="text-sm text-texto-secundario">
                 {cerradaPorCancelacion
                   ? textoChatCerradoPorCancelacion(user?.rol, canceladoPor)
                   : getClosedBannerText(proposal?.estado, orderEstado, user?.rol, !!proposal && esAbandonada(proposal))}
@@ -411,7 +411,7 @@ export function Chat() {
           ) : (
             <form
               onSubmit={handleSend}
-              className="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-white flex-shrink-0"
+              className="flex items-center gap-2 px-4 py-3 border-t border-borde-suave bg-superficie flex-shrink-0"
             >
               <input
                 ref={inputRef}
@@ -419,12 +419,12 @@ export function Chat() {
                 value={input}
                 onChange={handleInputChange}
                 placeholder="Escribí un mensaje..."
-                className="flex-1 px-4 py-2.5 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent text-sm"
+                className="flex-1 px-4 py-2.5 rounded-full border border-borde-fuerte focus:outline-none focus:ring-2 focus:ring-foco focus:border-transparent text-sm"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || !connected}
-                className="w-11 h-11 rounded-full bg-teal-700 text-white flex items-center justify-center disabled:opacity-40 hover:bg-teal-800 transition-colors flex-shrink-0"
+                className="w-11 h-11 rounded-full bg-primario text-texto-invertido flex items-center justify-center disabled:opacity-40 hover:bg-primario-hover transition-colors flex-shrink-0"
               >
                 <Send size={18} />
               </button>
@@ -437,15 +437,15 @@ export function Chat() {
       {mobileProposalOpen && proposal && (
         <div className="fixed inset-0 z-[100] md:hidden flex flex-col justify-end">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-velo/40"
             onClick={() => setMobileProposalOpen(false)}
           />
-          <div className="relative bg-white rounded-t-2xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-gray-100">
-              <h2 className="text-sm font-bold text-gray-900">Propuesta activa</h2>
+          <div className="relative bg-superficie rounded-t-2xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-borde-suave">
+              <h2 className="text-sm font-bold text-texto">Propuesta activa</h2>
               <button
                 onClick={() => setMobileProposalOpen(false)}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                className="p-1 text-icono hover:text-icono-fuerte"
               >
                 <X size={20} />
               </button>
@@ -464,13 +464,13 @@ export function Chat() {
                 onRecargar={reloadChat}
                 onFinalizado={() => setLocalFinalizado(true)}
               />
-              <div className="pt-3 border-t border-gray-100">
+              <div className="pt-3 border-t border-borde-suave">
                 <button
                   onClick={() => {
                     setMobileProposalOpen(false);
                     setReportOpen(true);
                   }}
-                  className="flex items-center gap-2 text-sm text-gray-400 hover:text-red-600 transition-colors"
+                  className="flex items-center gap-2 text-sm text-texto-tenue hover:text-error-texto transition-colors"
                 >
                   <Flag size={15} />
                   Reportar conversación
@@ -705,8 +705,8 @@ function ProposalPanelContent({
   return (
     <div className="space-y-4">
       {orderFinalizado && (
-        <div className="rounded-xl bg-teal-600 px-4 py-3 text-center">
-          <p className="text-white font-bold uppercase tracking-wide text-xs">
+        <div className="rounded-xl bg-primario-medio px-4 py-3 text-center">
+          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
             Trabajo finalizado y calificado
           </p>
         </div>
@@ -716,32 +716,32 @@ function ProposalPanelContent({
         (isEspecialista ? (
           <AvisoCierrePorCancelacion canceladoPor={canceladoPor} />
         ) : (
-          <div role="status" className="rounded-xl bg-gray-100 border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-800">
+          <div role="status" className="rounded-xl bg-superficie-hundida border border-borde px-3 py-2.5 text-sm font-semibold text-texto-oscuro">
             {canceladoPor === 'ADMIN' ? 'Pedido dado de baja por un administrador' : 'Cancelaste este pedido'}
           </div>
         ))}
 
       {orderCancelled && (
-        <div className="rounded-xl bg-red-600 px-4 py-3 text-center">
-          <p className="text-white font-bold uppercase tracking-wide text-xs">
+        <div className="rounded-xl bg-error px-4 py-3 text-center">
+          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
             Trabajo cancelado por el cliente
           </p>
         </div>
       )}
 
       {actionError && (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 border border-red-200">
+        <div className="rounded-lg bg-error-suave px-3 py-2 text-xs text-error-fuerte border border-error-borde">
           {actionError}
         </div>
       )}
 
       <div className="flex items-start justify-between gap-2">
-        <span className="text-2xl font-bold text-gray-900">
+        <span className="text-2xl font-bold text-texto">
           {formatCurrency(proposal.precioOferta)}
         </span>
         <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
           {proposal.version != null && (
-            <span className="text-xs font-semibold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-semibold text-primario-medio bg-primario-suave px-2.5 py-1 rounded-full">
               v{proposal.version}
             </span>
           )}
@@ -753,7 +753,7 @@ function ProposalPanelContent({
         </div>
       </div>
 
-      <p className="text-sm text-gray-700 italic bg-gray-50 rounded-xl px-4 py-3 border border-gray-100 leading-relaxed">
+      <p className="text-sm text-texto-cuerpo italic bg-superficie-suave rounded-xl px-4 py-3 border border-borde-suave leading-relaxed">
         "{proposal.descripcion}"
       </p>
 
@@ -811,17 +811,17 @@ function ProposalPanelContent({
         <FormModal title="Cancelar trabajo" onClose={() => { setCancelOpen(false); setCancelMotivo(''); setActionError(''); }}>
           <form onSubmit={handleCancelWork} className="space-y-4">
             {actionError && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {actionError}
               </div>
             )}
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-texto-medio">
               {isCliente
                 ? 'El pedido quedará cerrado definitivamente y no podrá reabrirse.'
                 : 'Tu propuesta quedará retirada y el pedido volverá a estar disponible para otros especialistas.'}
             </p>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Motivo de cancelación
               </label>
               <textarea
@@ -829,7 +829,7 @@ function ProposalPanelContent({
                 value={cancelMotivo}
                 onChange={(e) => setCancelMotivo(e.target.value)}
                 placeholder="Explicá brevemente por qué cancelás..."
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[100px] text-sm"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[100px] text-sm"
               />
             </div>
             <div className="flex gap-3 pt-1">
@@ -954,12 +954,12 @@ function ReportModal({ chatId, onClose }: { chatId: string; onClose: () => void 
     <FormModal title="Reportar conversación" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
             {error}
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-texto-cuerpo mb-1">
             Motivo del reporte
           </label>
           <textarea
@@ -967,7 +967,7 @@ function ReportModal({ chatId, onClose }: { chatId: string; onClose: () => void 
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
             placeholder="Describí lo ocurrido en esta conversación..."
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[120px]"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[120px]"
           />
         </div>
         <div className="flex gap-3 pt-1">

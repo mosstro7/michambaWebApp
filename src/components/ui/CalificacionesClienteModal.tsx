@@ -16,7 +16,7 @@ export function ClienteReputacion({ cliente, className }: { cliente?: ClienteRes
   const nombre = `${cliente.nombre} ${cliente.apellido}`.trim();
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-texto-secundario">
         <span>
           Cliente:{' '}
           <button
@@ -27,7 +27,7 @@ export function ClienteReputacion({ cliente, className }: { cliente?: ClienteRes
               e.stopPropagation();
               setOpen(true);
             }}
-            className="font-medium text-gray-700 underline decoration-dotted underline-offset-2 hover:text-teal-700"
+            className="font-medium text-texto-cuerpo underline decoration-dotted underline-offset-2 hover:text-primario"
             aria-label={`Ver reseñas de ${nombre}`}
             data-testid="cliente-nombre"
           >
@@ -70,29 +70,29 @@ export function CalificacionesClienteModal({
   return (
     <FormModal title={`Reseñas de ${nombre}`} onClose={onClose}>
       {error ? (
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-error-texto">{error}</p>
       ) : !data ? (
         <div className="flex justify-center py-8">
-          <div className="w-6 h-6 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-4 border-primario border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
         <div className="space-y-3">
           <RatingStars calificacion={{ promedio: data.promedio, cantidad: data.cantidad }} className="text-sm" />
           {data.calificaciones.length === 0 ? (
-            <p className="text-sm text-gray-500">Todavía no tiene reseñas de especialistas.</p>
+            <p className="text-sm text-texto-secundario">Todavía no tiene reseñas de especialistas.</p>
           ) : (
             <ul className="space-y-3">
               {data.calificaciones.map((c) => (
-                <li key={c.id} className="rounded-xl border border-gray-100 bg-gray-50 p-3 space-y-2">
+                <li key={c.id} className="rounded-xl border border-borde-suave bg-superficie-suave p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <StarDisplay value={c.puntuacion} size={14} />
-                    <span className="text-xs text-gray-400">{formatDate(c.creadoEn)}</span>
+                    <span className="text-xs text-texto-tenue">{formatDate(c.creadoEn)}</span>
                   </div>
                   <DesenlaceBadge desenlace={c.desenlace} />
                   {c.comentario && (
-                    <p className="text-sm text-gray-700 italic break-words">"{c.comentario}"</p>
+                    <p className="text-sm text-texto-cuerpo italic break-words">"{c.comentario}"</p>
                   )}
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                  <div className="flex items-center gap-2 text-xs text-texto-secundario">
                     <Avatar
                       nombre={c.especialista.nombre}
                       apellido={c.especialista.apellido}

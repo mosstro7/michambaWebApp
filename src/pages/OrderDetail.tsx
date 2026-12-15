@@ -329,7 +329,7 @@ export function OrderDetail() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -337,11 +337,11 @@ export function OrderDetail() {
   if (noEsTuyo) {
     return (
       <div className="py-20 flex flex-col items-center text-center space-y-3">
-        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-500">
+        <div className="w-12 h-12 rounded-full bg-superficie-hundida flex items-center justify-center text-icono-secundario">
           <Lock size={22} aria-hidden="true" />
         </div>
         <h2 className="text-xl font-bold">Este pedido no es tuyo</h2>
-        <p className="text-sm text-gray-500 max-w-xs">
+        <p className="text-sm text-texto-secundario max-w-xs">
           Solo el cliente que lo publicó puede ver este pedido y sus propuestas.
         </p>
         <Button onClick={() => navigate('/')} className="mt-2">
@@ -386,20 +386,20 @@ export function OrderDetail() {
   return (
     <div className="space-y-6 pt-4 pb-20">
       <div className="flex items-center">
-        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-500">
+        <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-icono-secundario">
           <ChevronLeft size={24} />
         </button>
         <h1 className="text-xl font-bold ml-2">Detalle del Pedido</h1>
       </div>
 
-      <Card className="border-l-4 border-l-teal-700">
+      <Card className="border-l-4 border-l-primario">
         <div className="flex items-center space-x-3 mb-4">
-          <div className="p-2 bg-teal-50 rounded-lg text-teal-700">
+          <div className="p-2 bg-primario-suave rounded-lg text-primario">
             <CategoryIcon size={24} aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-lg font-bold">{order.titulo || categoryName}</h2>
-            <div className="flex items-center text-xs text-gray-500 space-x-3">
+            <div className="flex items-center text-xs text-texto-secundario space-x-3">
               {categoryName && (
                 <span className="flex items-center">
                   <Tag size={12} className="mr-1" /> {categoryName}
@@ -414,7 +414,7 @@ export function OrderDetail() {
             </div>
           </div>
         </div>
-        <p className="text-gray-700 bg-gray-50 p-4 rounded-xl border border-gray-100 leading-relaxed whitespace-pre-line break-words">
+        <p className="text-texto-cuerpo bg-superficie-suave p-4 rounded-xl border border-borde-suave leading-relaxed whitespace-pre-line break-words">
           {order.descripcion}
         </p>
         {/* Solo llega al cliente dueño y al admin; el especialista no recibe la clave.
@@ -455,24 +455,24 @@ export function OrderDetail() {
 
       {/* CLIENTE dueño: cambio de rubro con aprobación del admin (solo ABIERTO) */}
       {isOwner && order.solicitudPendiente && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+        <div className="rounded-2xl bg-alerta-suave border border-alerta-borde p-4 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-alerta-oscuro">
             <Clock size={16} aria-hidden="true" />
             Cambio de rubro en revisión
           </div>
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-amber-900">
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-alerta-oscuro">
             <span>{order.solicitudPendiente.actuales[0]?.nombre ?? categoryName}</span>
             <ArrowRight size={14} aria-label="a" />
             <span className="font-semibold">{order.solicitudPendiente.propuestas[0]?.nombre}</span>
           </p>
-          <p className="text-xs text-amber-800">Un administrador tiene que aprobarlo.</p>
-          {solicitudError && <p className="text-xs text-red-600">{solicitudError}</p>}
+          <p className="text-xs text-alerta-texto">Un administrador tiene que aprobarlo.</p>
+          {solicitudError && <p className="text-xs text-error-texto">{solicitudError}</p>}
           <Button
             variant="outline"
             size="sm"
             isLoading={cancelandoSolicitud}
             onClick={handleCancelarSolicitud}
-            className="border-red-200 text-red-600 hover:bg-red-50"
+            className="border-error-borde text-error-texto hover:bg-error-suave"
           >
             Cancelar solicitud
           </Button>
@@ -484,7 +484,7 @@ export function OrderDetail() {
           role={avisoOk ? 'status' : 'alert'}
           className={cn(
             'rounded-lg px-4 py-3 text-sm border flex items-start justify-between gap-3',
-            avisoOk ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-amber-50 text-amber-900 border-amber-200',
+            avisoOk ? 'bg-primario-suave text-primario-fuerte border-primario-borde' : 'bg-alerta-suave text-alerta-oscuro border-alerta-borde',
           )}
         >
           <span className="flex items-start gap-2">
@@ -530,7 +530,7 @@ export function OrderDetail() {
             variant="outline"
             size="sm"
             leftIcon={<Ban size={14} />}
-            className="border-red-200 text-red-600 hover:bg-red-50"
+            className="border-error-borde text-error-texto hover:bg-error-suave"
             onClick={() => {
               setAvisoPedido('');
               setCancelarOpen({ publicarOtro: false });
@@ -616,10 +616,10 @@ export function OrderDetail() {
       )}
 
       {isOwner && order.estado === OrderStatus.EN_PROGRESO && (
-        <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-info-suave border border-info-borde p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <p className="font-semibold text-blue-900 text-sm">Trabajo en progreso</p>
-            <p className="text-xs text-blue-500">Cuando esté terminado, podés finalizarlo y calificar.</p>
+            <p className="font-semibold text-info-oscuro text-sm">Trabajo en progreso</p>
+            <p className="text-xs text-info">Cuando esté terminado, podés finalizarlo y calificar.</p>
           </div>
           <Button
             size="sm"
@@ -632,9 +632,9 @@ export function OrderDetail() {
       )}
 
       {isOwner && order.estado === OrderStatus.FINALIZADO && (
-        <div className="rounded-2xl bg-teal-50 border border-teal-200 px-4 py-3 flex items-center gap-3">
-          <CheckCircle size={18} className="text-teal-600 flex-shrink-0" />
-          <span className="text-sm font-semibold text-teal-800">Trabajo finalizado y calificado</span>
+        <div className="rounded-2xl bg-primario-suave border border-primario-borde px-4 py-3 flex items-center gap-3">
+          <CheckCircle size={18} className="text-primario-medio flex-shrink-0" />
+          <span className="text-sm font-semibold text-primario-fuerte">Trabajo finalizado y calificado</span>
         </div>
       )}
 
@@ -643,7 +643,7 @@ export function OrderDetail() {
         <section className="space-y-4">
           <h3 className="font-bold text-lg">Propuestas Recibidas ({propuestas.length})</h3>
           {chatError && (
-            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+            <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
               {chatError}
             </div>
           )}
@@ -664,9 +664,9 @@ export function OrderDetail() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 bg-white rounded-2xl border border-gray-100">
-              <p className="text-gray-500">Aún no has recibido propuestas.</p>
-              <p className="text-xs text-gray-400 mt-1">
+            <div className="text-center py-10 bg-superficie rounded-2xl border border-borde-suave">
+              <p className="text-texto-secundario">Aún no has recibido propuestas.</p>
+              <p className="text-xs text-texto-tenue mt-1">
                 Te notificaremos cuando alguien se postule.
               </p>
             </div>
@@ -678,7 +678,7 @@ export function OrderDetail() {
       {isEspecialista && miPropuesta && (
         <section className="space-y-3">
           {editSuccess && (
-            <div className="rounded-lg bg-teal-50 px-4 py-3 text-sm text-teal-700 border border-teal-200 flex items-center gap-2">
+            <div className="rounded-lg bg-primario-suave px-4 py-3 text-sm text-primario border border-primario-borde flex items-center gap-2">
               <CheckCircle size={16} />
               Oferta actualizada correctamente
             </div>
@@ -686,7 +686,7 @@ export function OrderDetail() {
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg">Mi Propuesta</h3>
             {miPropuesta.version != null && (
-              <span className="text-xs font-semibold text-teal-600 bg-teal-50 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold text-primario-medio bg-primario-suave px-2.5 py-1 rounded-full">
                 Propuesta v{miPropuesta.version}
               </span>
             )}
@@ -694,17 +694,17 @@ export function OrderDetail() {
           <Card
             className={cn(
               miCerradaPorCancelacion
-                ? 'border-red-200'
+                ? 'border-error-borde'
                 : esCanceladaPorCliente(miPropuesta, order.estado)
-                ? 'border-red-200'
+                ? 'border-error-borde'
                 : miPropuesta.estado === ProposalStatus.ACEPTADA
-                ? 'border-teal-400 bg-teal-50/40'
+                ? 'border-primario-claro bg-primario-suave/40'
                 : miPropuesta.estado === ProposalStatus.RECHAZADA
-                ? 'border-red-200 bg-red-50/20'
+                ? 'border-error-borde bg-error-suave/20'
                 : miAbandonada
-                ? 'border-red-200'
+                ? 'border-error-borde'
                 : miPropuesta.estado === ProposalStatus.RETIRADA
-                ? 'border-gray-200 bg-gray-50/60'
+                ? 'border-borde bg-superficie-suave/60'
                 : '',
             )}
           >
@@ -715,13 +715,13 @@ export function OrderDetail() {
               <AvisoTrabajoCancelado canceladoPor={order.canceladoPor} className="mb-4" />
             )}
             {miPropuesta.estado === ProposalStatus.ACEPTADA && !esCanceladaPorCliente(miPropuesta, order.estado) && (
-              <div className="flex items-center gap-2 text-teal-700 text-sm font-medium mb-4">
+              <div className="flex items-center gap-2 text-primario text-sm font-medium mb-4">
                 <CheckCircle size={16} />
                 Propuesta aceptada — no se puede modificar
               </div>
             )}
             {miPropuesta.estado === ProposalStatus.RECHAZADA && (
-              <div className="flex items-center gap-2 text-red-700 text-sm font-medium mb-4">
+              <div className="flex items-center gap-2 text-error-fuerte text-sm font-medium mb-4">
                 <X size={16} />
                 Esta oferta fue rechazada por el cliente
               </div>
@@ -733,25 +733,25 @@ export function OrderDetail() {
                 className="mb-4"
               />
             ) : miPropuesta.estado === ProposalStatus.RETIRADA && (
-              <div className="flex items-center gap-2 text-gray-500 text-sm font-medium mb-4">
+              <div className="flex items-center gap-2 text-texto-secundario text-sm font-medium mb-4">
                 <X size={16} />
                 Retiraste esta propuesta
               </div>
             )}
             <div className="space-y-3 mb-4">
               <div>
-                <span className="text-[10px] text-gray-400 uppercase font-bold block mb-0.5">
+                <span className="text-[10px] text-texto-tenue uppercase font-bold block mb-0.5">
                   Precio ofrecido
                 </span>
-                <span className="text-xl font-bold text-gray-900">
+                <span className="text-xl font-bold text-texto">
                   {formatCurrency(miPropuesta.precioOferta)}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-gray-400 uppercase font-bold block mb-0.5">
+                <span className="text-[10px] text-texto-tenue uppercase font-bold block mb-0.5">
                   Mensaje
                 </span>
-                <p className="text-sm text-gray-700 italic bg-gray-50 rounded-xl px-4 py-3 border border-gray-100 leading-relaxed">
+                <p className="text-sm text-texto-cuerpo italic bg-superficie-suave rounded-xl px-4 py-3 border border-borde-suave leading-relaxed">
                   "{miPropuesta.descripcion}"
                 </p>
               </div>
@@ -788,7 +788,7 @@ export function OrderDetail() {
                     </Button>
                   )}
                   {reactivateError && (
-                    <p className="text-xs text-amber-800 mt-2 text-center">{reactivateError}</p>
+                    <p className="text-xs text-alerta-texto mt-2 text-center">{reactivateError}</p>
                   )}
                 </>
               ) :miPropuesta.estado === ProposalStatus.ACEPTADA || miPropuesta.estado === ProposalStatus.CANCELADA ? (
@@ -801,11 +801,11 @@ export function OrderDetail() {
                     Abrir chat
                   </Button>
                   {chatError && (
-                    <p className="text-xs text-red-600 mt-2 text-center">{chatError}</p>
+                    <p className="text-xs text-error-texto mt-2 text-center">{chatError}</p>
                   )}
                 </>
               ) : miPropuesta.estado === ProposalStatus.RECHAZADA ? (
-                <p className="text-xs text-red-500 text-center">
+                <p className="text-xs text-error-medio text-center">
                   Esta oferta fue rechazada — ya no puede modificarse.
                 </p>
               ) : miPropuesta.estado === ProposalStatus.RETIRADA ? (
@@ -819,16 +819,16 @@ export function OrderDetail() {
                     Reactivar propuesta
                   </Button>
                   {reactivateError && (
-                    <p className="text-xs text-red-600 mt-2 text-center">{reactivateError}</p>
+                    <p className="text-xs text-error-texto mt-2 text-center">{reactivateError}</p>
                   )}
                 </>
               ) : withdrawConfirmOpen ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-gray-700 text-center font-medium">
+                  <p className="text-sm text-texto-cuerpo text-center font-medium">
                     ¿Estás seguro de que querés retirar tu propuesta?
                   </p>
                   {withdrawError && (
-                    <p className="text-xs text-red-600 text-center">{withdrawError}</p>
+                    <p className="text-xs text-error-texto text-center">{withdrawError}</p>
                   )}
                   <div className="flex gap-2">
                     <Button
@@ -840,7 +840,7 @@ export function OrderDetail() {
                       Cancelar
                     </Button>
                     <Button
-                      className="flex-1 bg-red-600 hover:bg-red-700 border-red-600"
+                      className="flex-1 bg-peligro hover:bg-peligro-hover border-peligro"
                       isLoading={isWithdrawing}
                       onClick={handleWithdraw}
                     >
@@ -859,7 +859,7 @@ export function OrderDetail() {
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 border-red-200 text-red-600 hover:bg-red-50"
+                    className="flex-1 border-error-borde text-error-texto hover:bg-error-suave"
                     onClick={() => { setWithdrawConfirmOpen(true); setWithdrawError(''); }}
                   >
                     Retirar
@@ -871,21 +871,21 @@ export function OrderDetail() {
 
           {propuestasAnteriores.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-gray-500">Propuestas anteriores en este pedido</h4>
+              <h4 className="text-sm font-semibold text-texto-secundario">Propuestas anteriores en este pedido</h4>
               {propuestasAnteriores.map((p) => {
                 const est = estadoVisible(p, 'especialista', order.estado, order.canceladoPor);
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-gray-50 px-4 py-3"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-borde-suave bg-superficie-suave px-4 py-3"
                   >
                     <div className="min-w-0 space-y-1">
                       <span className={cn('inline-block text-[10px] uppercase font-bold px-2 py-0.5 rounded-full', est.className)}>
                         {est.label}
                       </span>
-                      <p className="text-xs text-gray-400">Enviada el {formatDate(p.createdAt)}</p>
+                      <p className="text-xs text-texto-tenue">Enviada el {formatDate(p.createdAt)}</p>
                     </div>
-                    <span className="text-sm font-bold text-gray-700 flex-shrink-0">{formatCurrency(p.precioOferta)}</span>
+                    <span className="text-sm font-bold text-texto-cuerpo flex-shrink-0">{formatCurrency(p.precioOferta)}</span>
                   </div>
                 );
               })}
@@ -898,9 +898,9 @@ export function OrderDetail() {
           las suyas terminaron (se retiró después de aceptado y el pedido volvió a
           ABIERTO). No se usa yaPropuse del feed: queda en true igual. */}
       {isEspecialista && puedeProponerNueva && order.estado === OrderStatus.ABIERTO && (
-        <div className="sticky bottom-4 mx-auto w-full md:relative bg-white p-4 rounded-2xl shadow-lg border border-gray-100">
+        <div className="sticky bottom-4 mx-auto w-full md:relative bg-superficie p-4 rounded-2xl shadow-lg border border-borde-suave">
           {misPropuestas.length > 0 && (
-            <p className="text-xs text-gray-500 mb-2 text-center">
+            <p className="text-xs text-texto-secundario mb-2 text-center">
               El pedido volvió a estar abierto. Podés enviar una propuesta nueva.
             </p>
           )}
@@ -925,16 +925,16 @@ export function OrderDetail() {
             </div>
           )}
           {clienteInactivo ? (
-            <p className="text-xs text-gray-500 mt-2 text-center">
+            <p className="text-xs text-texto-secundario mt-2 text-center">
               La cuenta del cliente está desactivada.
             </p>
           ) : !esDeMisOficios && (
-            <p className="text-xs text-gray-500 mt-2 text-center">
+            <p className="text-xs text-texto-secundario mt-2 text-center">
               Este pedido no es de tus oficios.
               {sinOficios && (
                 <>
                   {' '}
-                  <Link to="/profile" className="text-teal-700 font-semibold hover:underline">
+                  <Link to="/profile" className="text-primario font-semibold hover:underline">
                     Cargá tus oficios en tu perfil
                   </Link>
                 </>
@@ -1058,20 +1058,20 @@ function ProposalModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
+      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 space-y-5 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">Enviar Propuesta</h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte">
             <X size={20} />
           </button>
         </div>
 
         {success ? (
           <div className="flex flex-col items-center py-6 space-y-3 text-center">
-            <CheckCircle size={48} className="text-teal-700" />
+            <CheckCircle size={48} className="text-primario" />
             <p className="font-semibold text-lg">¡Propuesta enviada!</p>
-            <p className="text-sm text-gray-500">El cliente verá tu oferta en breve.</p>
+            <p className="text-sm text-texto-secundario">El cliente verá tu oferta en breve.</p>
             <Button className="w-full mt-2" onClick={onClose}>
               Cerrar
             </Button>
@@ -1079,7 +1079,7 @@ function ProposalModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {error}
               </div>
             )}
@@ -1092,7 +1092,7 @@ function ProposalModal({
               compact
             />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Precio ofrecido (ARS)
               </label>
               <input
@@ -1103,11 +1103,11 @@ function ProposalModal({
                 onChange={(e) => setPrecio(e.target.value)}
                 onKeyDown={(e) => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
                 placeholder="Ej: 15000"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Mensaje para el cliente
               </label>
               <textarea
@@ -1115,7 +1115,7 @@ function ProposalModal({
                 value={mensaje}
                 onChange={(e) => setMensaje(e.target.value)}
                 placeholder="Contale tu experiencia, disponibilidad y por qué sos la mejor opción..."
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[120px]"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[120px]"
               />
             </div>
             <div className="flex gap-3 pt-1">
@@ -1197,17 +1197,17 @@ function CambioRubroModal({
 
   return (
     <FormModal title="Cambiar rubro" onClose={onClose}>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-texto-secundario">
           Elegí el rubro correcto para tu pedido. Lo revisa un administrador y te avisamos cuando lo apruebe.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">{error}</div>
+            <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">{error}</div>
           )}
           {isLoading ? (
-            <p className="text-sm text-gray-400">Cargando rubros...</p>
+            <p className="text-sm text-texto-tenue">Cargando rubros...</p>
           ) : catsError ? (
-            <p className="text-sm text-red-600">{catsError}</p>
+            <p className="text-sm text-error-texto">{catsError}</p>
           ) : (
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Rubro nuevo">
               {opciones.map((c) => {
@@ -1224,8 +1224,8 @@ function CambioRubroModal({
                     className={cn(
                       'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors disabled:opacity-50',
                       selected
-                        ? 'bg-teal-700 border-teal-700 text-white'
-                        : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+                        ? 'bg-primario border-primario text-texto-invertido'
+                        : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
                     )}
                   >
                     <Icon size={14} aria-hidden="true" className="flex-shrink-0" />
@@ -1241,7 +1241,7 @@ function CambioRubroModal({
             placeholder="Motivo (opcional)"
             maxLength={500}
             disabled={isSubmitting}
-            className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[80px] text-sm"
+            className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[80px] text-sm"
           />
           <div className="flex gap-3">
             <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
@@ -1319,19 +1319,19 @@ function EditProposalModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl shadow-xl p-6 max-h-[92vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-velo/50" onClick={onClose} />
+      <div className="relative w-full sm:max-w-md bg-superficie rounded-t-3xl sm:rounded-2xl shadow-xl p-6 max-h-[92vh] overflow-y-auto">
 
         {/* Overlay de confirmación */}
         {confirmOpen && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/95 rounded-t-3xl sm:rounded-2xl px-6">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-superficie/95 rounded-t-3xl sm:rounded-2xl px-6">
             <div className="text-center space-y-4 w-full">
-              <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto">
-                <AlertTriangle size={22} className="text-amber-500" />
+              <div className="w-12 h-12 rounded-full bg-alerta-suave border border-alerta-borde flex items-center justify-center mx-auto">
+                <AlertTriangle size={22} className="text-alerta-medio" />
               </div>
               <div>
                 <p className="font-semibold text-base">¿Estás seguro de que querés editar tu oferta?</p>
-                <p className="text-sm text-gray-500 mt-1">Se notificará al cliente.</p>
+                <p className="text-sm text-texto-secundario mt-1">Se notificará al cliente.</p>
               </div>
               <div className="flex gap-3">
                 <Button
@@ -1360,32 +1360,32 @@ function EditProposalModal({
           <div>
             <h3 className="text-lg font-bold">Mi Propuesta</h3>
             {proposal.version != null && (
-              <span className="text-xs text-teal-600 font-semibold">
+              <span className="text-xs text-primario-medio font-semibold">
                 Propuesta v{proposal.version}
               </span>
             )}
           </div>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 mt-0.5">
+          <button onClick={onClose} className="p-1 text-icono hover:text-icono-fuerte mt-0.5">
             <X size={20} />
           </button>
         </div>
 
         {isAceptada ? (
           <div className="space-y-4">
-            <div className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-sm text-teal-800 flex items-center gap-2">
+            <div className="rounded-xl bg-primario-suave border border-primario-borde px-4 py-3 text-sm text-primario-fuerte flex items-center gap-2">
               <CheckCircle size={16} className="flex-shrink-0" />
               Propuesta aceptada — no se puede modificar
             </div>
-            <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm">
+            <div className="bg-superficie-suave rounded-xl p-4 space-y-2 text-sm">
               <div>
-                <span className="text-gray-500 font-medium">Precio: </span>
-                <span className="font-bold text-gray-900">
+                <span className="text-texto-secundario font-medium">Precio: </span>
+                <span className="font-bold text-texto">
                   {formatCurrency(proposal.precioOferta)}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500 font-medium">Mensaje: </span>
-                <span className="text-gray-700 italic">"{proposal.descripcion}"</span>
+                <span className="text-texto-secundario font-medium">Mensaje: </span>
+                <span className="text-texto-cuerpo italic">"{proposal.descripcion}"</span>
               </div>
             </div>
             <Button
@@ -1399,17 +1399,17 @@ function EditProposalModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+              <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
                 {error}
               </div>
             )}
             {noChanges && (
-              <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700 border border-amber-200">
+              <div className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta border border-alerta-borde">
                 No realizaste ningún cambio en tu oferta.
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Precio ofrecido (ARS)
               </label>
               <input
@@ -1419,18 +1419,18 @@ function EditProposalModal({
                 value={precio}
                 onChange={(e) => { setPrecio(e.target.value); setNoChanges(false); }}
                 onKeyDown={(e) => ['e', 'E', '+', '-'].includes(e.key) && e.preventDefault()}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-texto-cuerpo mb-1">
                 Mensaje para el cliente
               </label>
               <textarea
                 required
                 value={mensaje}
                 onChange={(e) => { setMensaje(e.target.value); setNoChanges(false); }}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[110px]"
+                className="w-full px-4 py-3 rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[110px]"
               />
             </div>
             <div className="flex gap-3 pt-1">
@@ -1556,21 +1556,21 @@ function ProposalCard({
       className={cn(
         'transition-all',
         isCancelled
-          ? 'border-red-200'
+          ? 'border-error-borde'
           : isAceptada
-          ? 'border-teal-400 bg-teal-50/40'
+          ? 'border-primario-claro bg-primario-suave/40'
           : isRechazada
           ? 'opacity-50'
           : isAbandonada
-          ? 'border-red-200'
+          ? 'border-error-borde'
           : isRetirada || isCerradaPorCancelacion
-          ? 'opacity-60 border-gray-200'
-          : 'hover:border-teal-400',
+          ? 'opacity-60 border-borde'
+          : 'hover:border-primario-claro',
       )}
     >
       {isCancelled && (
-        <div className="rounded-xl bg-red-600 px-4 py-3 mb-4 text-center">
-          <p className="text-white font-bold uppercase tracking-wide text-xs">
+        <div className="rounded-xl bg-error px-4 py-3 mb-4 text-center">
+          <p className="text-texto-invertido font-bold uppercase tracking-wide text-xs">
             Trabajo cancelado por el cliente
           </p>
         </div>
@@ -1588,7 +1588,7 @@ function ProposalCard({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <Link
                 to={`/especialistas/${proposal.especialistaId}`}
-                className="font-bold hover:text-teal-700 hover:underline transition-colors"
+                className="font-bold hover:text-primario hover:underline transition-colors"
               >
                 {nombreCompleto}
               </Link>
@@ -1604,14 +1604,14 @@ function ProposalCard({
         </div>
         <div className="text-right">
           <div className="flex items-center justify-end gap-1.5">
-            <span className="text-[10px] text-gray-400 uppercase font-bold">Oferta</span>
+            <span className="text-[10px] text-texto-tenue uppercase font-bold">Oferta</span>
             {displayVersion != null && (
-              <span className="text-[10px] font-semibold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded-full">
+              <span className="text-[10px] font-semibold text-primario-medio bg-primario-suave px-1.5 py-0.5 rounded-full">
                 v{displayVersion}
               </span>
             )}
           </div>
-          <span className="text-base font-bold text-gray-900">
+          <span className="text-base font-bold text-texto">
             {formatCurrency(proposal.precioOferta)}
           </span>
         </div>
@@ -1623,9 +1623,9 @@ function ProposalCard({
         </div>
       )}
 
-      <p className="text-sm text-gray-600 mb-2 italic">"{proposal.descripcion}"</p>
+      <p className="text-sm text-texto-medio mb-2 italic">"{proposal.descripcion}"</p>
 
-      <p className="text-[11px] text-gray-400 mb-4">
+      <p className="text-[11px] text-texto-tenue mb-4">
         Última actualización: {formatDateTime(latestUpdated)}
       </p>
 
@@ -1635,8 +1635,8 @@ function ProposalCard({
         </CuentaDesactivadaAviso>
       )}
 
-      {acceptError && <p className="text-xs text-red-600 mb-3">{acceptError}</p>}
-      {chatError && <p className="text-xs text-red-600 mb-3">{chatError}</p>}
+      {acceptError && <p className="text-xs text-error-texto mb-3">{acceptError}</p>}
+      {chatError && <p className="text-xs text-error-texto mb-3">{chatError}</p>}
 
       {!isRechazada && (
         <>
@@ -1647,7 +1647,7 @@ function ProposalCard({
               className="mb-3"
             />
           ) : isRetirada && (
-            <div className="flex items-center gap-2 text-gray-500 text-sm mb-3 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
+            <div className="flex items-center gap-2 text-texto-secundario text-sm mb-3 bg-superficie-suave rounded-lg px-3 py-2 border border-borde-suave">
               <X size={14} className="flex-shrink-0" />
               El especialista retiró esta propuesta
             </div>
@@ -1655,13 +1655,13 @@ function ProposalCard({
 
           {isPendiente && rejectConfirmOpen ? (
             <div className="space-y-2 mb-3">
-              <p className="text-sm text-gray-700 font-medium text-center">
+              <p className="text-sm text-texto-cuerpo font-medium text-center">
                 ¿Rechazar la propuesta de {nombreCompleto}?
               </p>
-              <p className="text-xs text-gray-400 text-center">
+              <p className="text-xs text-texto-tenue text-center">
                 El especialista será notificado del rechazo.
               </p>
-              {rejectError && <p className="text-xs text-red-600 text-center">{rejectError}</p>}
+              {rejectError && <p className="text-xs text-error-texto text-center">{rejectError}</p>}
               <div className="flex gap-2">
                 <Button
                   variant="outline"
@@ -1674,7 +1674,7 @@ function ProposalCard({
                 </Button>
                 <Button
                   size="sm"
-                  className="flex-1 rounded-lg bg-red-600 hover:bg-red-700 border-red-600"
+                  className="flex-1 rounded-lg bg-peligro hover:bg-peligro-hover border-peligro"
                   isLoading={isRejecting}
                   onClick={handleReject}
                 >
@@ -1700,7 +1700,7 @@ function ProposalCard({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 rounded-lg border-red-200 text-red-600 hover:bg-red-50"
+                  className="flex-1 rounded-lg border-error-borde text-error-texto hover:bg-error-suave"
                   disabled={isAccepting || rejectConfirmOpen}
                   onClick={() => { setRejectConfirmOpen(true); setRejectError(''); }}
                 >
@@ -1727,7 +1727,7 @@ function ProposalCard({
       )}
 
       {hasHistory && (
-        <div className="mt-3 pt-3 border-t border-gray-50">
+        <div className="mt-3 pt-3 border-t border-borde-tenue">
           <VersionHistoryAccordion versions={proposal.versionHistory!} compact />
         </div>
       )}
@@ -1746,15 +1746,15 @@ function VersionHistoryAccordion({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={compact ? '' : 'pt-4 border-t border-gray-100'}>
+    <div className={compact ? '' : 'pt-4 border-t border-borde-suave'}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cn(
           'flex items-center gap-1.5 font-medium',
           compact
-            ? 'text-xs text-gray-400 hover:text-gray-600'
-            : 'text-sm text-gray-500 hover:text-gray-700',
+            ? 'text-xs text-texto-tenue hover:text-texto-medio'
+            : 'text-sm text-texto-secundario hover:text-texto-cuerpo',
         )}
       >
         <ChevronDown
@@ -1772,18 +1772,18 @@ function VersionHistoryAccordion({
               <li
                 key={v.version}
                 className={cn(
-                  'bg-gray-50 rounded-xl px-4 py-3',
+                  'bg-superficie-suave rounded-xl px-4 py-3',
                   compact ? 'text-xs' : 'text-sm',
                 )}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-teal-600 uppercase text-[10px]">
+                  <span className="font-bold text-primario-medio uppercase text-[10px]">
                     v{v.version}
                   </span>
-                  <span className="text-gray-400 text-[10px]">{formatDateTime(v.creadoEn)}</span>
+                  <span className="text-texto-tenue text-[10px]">{formatDateTime(v.creadoEn)}</span>
                 </div>
-                <div className="font-semibold text-gray-900">{formatCurrency(v.precio)}</div>
-                <div className="text-gray-500 italic mt-0.5">"{v.mensaje}"</div>
+                <div className="font-semibold text-texto">{formatCurrency(v.precio)}</div>
+                <div className="text-texto-secundario italic mt-0.5">"{v.mensaje}"</div>
               </li>
             ))}
         </ul>

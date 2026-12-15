@@ -22,7 +22,7 @@ export function Dashboard() {
 function Spinner() {
   return (
     <div className="flex justify-center items-center py-20">
-      <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
     </div>
   );
 }
@@ -30,7 +30,7 @@ function Spinner() {
 function LoadError({ message }: { message: string }) {
   return (
     <div className="py-20 text-center">
-      <p className="text-red-600 font-medium">{message}</p>
+      <p className="text-error-texto font-medium">{message}</p>
       <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
         Reintentar
       </Button>
@@ -71,7 +71,7 @@ function ClienteDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Mis Pedidos</h1>
-          <p className="text-gray-500 text-sm">Gestiona tus solicitudes de servicio</p>
+          <p className="text-texto-secundario text-sm">Gestiona tus solicitudes de servicio</p>
         </div>
         <Button
           size="sm"
@@ -94,7 +94,7 @@ function ClienteDashboard() {
           <div className="col-span-full py-12 flex flex-col items-center justify-center text-center space-y-4">
             <div>
               <h3 className="font-semibold text-lg">No tienes pedidos aún</h3>
-              <p className="text-gray-500">Publica tu primera necesidad para recibir propuestas.</p>
+              <p className="text-texto-secundario">Publica tu primera necesidad para recibir propuestas.</p>
             </div>
             <Button onClick={() => navigate('/new-order')}>Publicar Pedido</Button>
           </div>
@@ -183,7 +183,7 @@ function EspecialistaDashboard() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Feed de Pedidos</h1>
-            <p className="text-gray-500 text-sm">
+            <p className="text-texto-secundario text-sm">
               {alcance === 'mios' ? 'Pedidos de tus oficios' : 'Pedidos de otros rubros'}
             </p>
           </div>
@@ -192,14 +192,14 @@ function EspecialistaDashboard() {
           )}
         </div>
 
-        <div className="flex rounded-xl bg-gray-100 p-1 text-sm font-semibold" role="tablist">
+        <div className="flex rounded-xl bg-superficie-hundida p-1 text-sm font-semibold" role="tablist">
           <button
             role="tab"
             aria-selected={alcance === 'mios'}
             onClick={() => changeAlcance('mios')}
             className={cn(
               'flex-1 rounded-lg px-3 py-1.5 transition-colors',
-              alcance === 'mios' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700',
+              alcance === 'mios' ? 'bg-superficie text-primario shadow-sm' : 'text-texto-secundario hover:text-texto-cuerpo',
             )}
           >
             Mis oficios
@@ -210,7 +210,7 @@ function EspecialistaDashboard() {
             onClick={() => changeAlcance('otros')}
             className={cn(
               'flex-1 rounded-lg px-3 py-1.5 transition-colors',
-              alcance === 'otros' ? 'bg-white text-teal-700 shadow-sm' : 'text-gray-500 hover:text-gray-700',
+              alcance === 'otros' ? 'bg-superficie text-primario shadow-sm' : 'text-texto-secundario hover:text-texto-cuerpo',
             )}
           >
             Ver otros rubros
@@ -218,7 +218,7 @@ function EspecialistaDashboard() {
         </div>
 
         {alcance === 'otros' && (
-          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+          <div className="flex items-start gap-2 rounded-xl bg-alerta-suave border border-alerta-borde px-4 py-3 text-sm text-alerta-texto">
             <Eye size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
             Solo para mirar: no podés proponer en rubros que no son tuyos.
           </div>
@@ -256,17 +256,17 @@ function EspecialistaDashboard() {
 
         {hasFilters && !sinOficiosMios && (
           <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-500">
+            <span className="text-texto-secundario">
               {pedidos.length} resultado{pedidos.length !== 1 ? 's' : ''}
             </span>
-            <button onClick={clearFilters} className="text-teal-600 hover:text-teal-700 font-medium">
+            <button onClick={clearFilters} className="text-primario-medio hover:text-primario font-medium">
               Limpiar filtros
             </button>
           </div>
         )}
 
         {error && (
-          <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <div className="rounded-lg bg-error-suave px-4 py-3 text-sm text-error-fuerte border border-error-borde">
             {error}
           </div>
         )}
@@ -274,12 +274,12 @@ function EspecialistaDashboard() {
 
       {sinOficiosMios ? (
         <div className="py-12 flex flex-col items-center text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-teal-50 flex items-center justify-center text-teal-700">
+          <div className="w-12 h-12 rounded-full bg-primario-suave flex items-center justify-center text-primario">
             <UserCog size={24} aria-hidden="true" />
           </div>
           <div>
             <h3 className="font-semibold text-lg">Cargá tus oficios para ver pedidos</h3>
-            <p className="text-gray-500 text-sm">
+            <p className="text-texto-secundario text-sm">
               El feed te muestra los pedidos de los rubros en los que trabajás.
             </p>
           </div>
@@ -307,13 +307,13 @@ function EspecialistaDashboard() {
             ))
           ) : (
             <div className="col-span-full py-12 text-center space-y-2">
-              <p className="text-gray-500">
+              <p className="text-texto-secundario">
                 {hasFilters ? 'No hay pedidos con los filtros seleccionados.' : 'No hay pedidos disponibles.'}
               </p>
               {hasFilters && (
                 <button
                   onClick={clearFilters}
-                  className="text-teal-600 hover:text-teal-700 text-sm font-medium"
+                  className="text-primario-medio hover:text-primario text-sm font-medium"
                 >
                   Limpiar filtros
                 </button>
@@ -362,8 +362,8 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
         className={cn(
           'flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-medium transition-colors whitespace-nowrap',
           isActive
-            ? 'border-teal-600 bg-teal-50 text-teal-700'
-            : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300',
+            ? 'border-primario-medio bg-primario-suave text-primario'
+            : 'border-borde bg-superficie text-texto-medio hover:border-borde-fuerte',
         )}
       >
         <MapPin size={14} />
@@ -375,14 +375,14 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 z-30 bg-white border border-gray-200 rounded-2xl shadow-lg w-56 overflow-hidden">
-          <div className="p-2 border-b border-gray-100">
+        <div className="absolute right-0 top-full mt-1.5 z-30 bg-superficie border border-borde rounded-2xl shadow-lg w-56 overflow-hidden">
+          <div className="p-2 border-b border-borde-suave">
             <input
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar barrio..."
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-borde focus:outline-none focus:ring-2 focus:ring-foco-suave focus:border-transparent"
             />
           </div>
           <ul className="max-h-52 overflow-y-auto py-1">
@@ -390,8 +390,8 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
               <button
                 onClick={() => { onChange('ALL'); setOpen(false); setSearch(''); }}
                 className={cn(
-                  'w-full text-left px-4 py-2 text-sm hover:bg-gray-50 transition-colors flex items-center gap-2',
-                  !isActive ? 'text-teal-700 font-semibold' : 'text-gray-700',
+                  'w-full text-left px-4 py-2 text-sm hover:bg-superficie-hover transition-colors flex items-center gap-2',
+                  !isActive ? 'text-primario font-semibold' : 'text-texto-cuerpo',
                 )}
               >
                 {!isActive && <Check size={14} className="flex-shrink-0" />}
@@ -403,8 +403,8 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
                 <button
                   onClick={() => { onChange(barrio); setOpen(false); setSearch(''); }}
                   className={cn(
-                    'w-full text-left px-4 py-2 text-sm hover:bg-gray-50 transition-colors flex items-center gap-2',
-                    value === barrio ? 'text-teal-700 font-semibold' : 'text-gray-700',
+                    'w-full text-left px-4 py-2 text-sm hover:bg-superficie-hover transition-colors flex items-center gap-2',
+                    value === barrio ? 'text-primario font-semibold' : 'text-texto-cuerpo',
                   )}
                 >
                   {value === barrio ? (
@@ -417,7 +417,7 @@ function BarrioSelector({ barrios, value, onChange }: BarrioSelectorProps) {
               </li>
             ))}
             {filtered.length === 0 && (
-              <li className="px-4 py-3 text-sm text-gray-400 text-center">
+              <li className="px-4 py-3 text-sm text-texto-tenue text-center">
                 Sin resultados
               </li>
             )}
@@ -449,25 +449,25 @@ function OrderCard({
 }) {
   const Icon = getCategoryIcon(categoryName);
   const statusColors = {
-    [OrderStatus.ABIERTO]: 'bg-green-100 text-green-700',
-    [OrderStatus.EN_PROGRESO]: 'bg-blue-100 text-blue-700',
-    [OrderStatus.FINALIZADO]: 'bg-gray-100 text-gray-700',
-    [OrderStatus.CANCELADO]: 'bg-red-100 text-red-700',
+    [OrderStatus.ABIERTO]: 'bg-estado-abierto-suave text-estado-abierto',
+    [OrderStatus.EN_PROGRESO]: 'bg-estado-en-curso-suave text-estado-en-curso',
+    [OrderStatus.FINALIZADO]: 'bg-superficie-hundida text-texto-cuerpo',
+    [OrderStatus.CANCELADO]: 'bg-error-tenue text-error-fuerte',
   };
 
   return (
     <Link to={`/order/${order.id}`} state={linkState}>
-      <Card className="hover:border-teal-500 transition-colors">
+      <Card className="hover:border-primario-vivo transition-colors">
         <div className="flex justify-between items-start mb-3">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center text-teal-700 flex-shrink-0">
+            <div className="w-10 h-10 bg-primario-suave rounded-xl flex items-center justify-center text-primario flex-shrink-0">
               <Icon size={20} aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 leading-tight">
+              <h3 className="font-bold text-texto leading-tight">
                 {order.titulo || categoryName}
               </h3>
-              <p className="text-xs text-gray-500">{order.barrio}</p>
+              <p className="text-xs text-texto-secundario">{order.barrio}</p>
             </div>
           </div>
           <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -480,7 +480,7 @@ function OrderCard({
               {order.estado === OrderStatus.CANCELADO && order.canceladoPor === 'ADMIN' ? 'Dado de baja' : order.estado}
             </span>
             {yaPropuse && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-teal-100 text-teal-800">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-primario-tenue text-primario-fuerte">
                 <CheckCircle size={11} aria-hidden="true" />
                 Ya propusiste
               </span>
@@ -490,18 +490,18 @@ function OrderCard({
 
         {fotoPortada ? (
           <div className="flex gap-3 mb-4">
-            <p className="text-sm text-gray-600 line-clamp-3 flex-1 min-w-0">{order.descripcion}</p>
+            <p className="text-sm text-texto-medio line-clamp-3 flex-1 min-w-0">{order.descripcion}</p>
             <div className="relative w-16 h-16 flex-shrink-0">
               <img
                 src={fotoPortada}
                 alt=""
                 loading="lazy"
-                className="w-16 h-16 rounded-xl object-cover bg-gray-100 border border-gray-100"
+                className="w-16 h-16 rounded-xl object-cover bg-superficie-hundida border border-borde-suave"
                 data-testid="foto-portada"
               />
               {cantidadFotos > 1 && (
                 <span
-                  className="absolute bottom-1 right-1 px-1.5 rounded-full bg-black/60 text-white text-[10px] font-semibold leading-4"
+                  className="absolute bottom-1 right-1 px-1.5 rounded-full bg-velo/60 text-texto-invertido text-[10px] font-semibold leading-4"
                   aria-label={`${cantidadFotos} fotos`}
                 >
                   {cantidadFotos}
@@ -510,17 +510,17 @@ function OrderCard({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-gray-600 line-clamp-2 mb-4 h-10">{order.descripcion}</p>
+          <p className="text-sm text-texto-medio line-clamp-2 mb-4 h-10">{order.descripcion}</p>
         )}
 
         <ClienteReputacion cliente={cliente} className="-mt-2 mb-3" />
 
-        <div className="flex justify-between items-center pt-3 border-t border-gray-50 text-[10px] sm:text-xs">
+        <div className="flex justify-between items-center pt-3 border-t border-borde-tenue text-[10px] sm:text-xs">
           <div className="flex flex-col">
-            <span className="text-gray-400 uppercase font-medium">Publicado</span>
-            <span className="text-gray-900">{formatDate(order.createdAt)}</span>
+            <span className="text-texto-tenue uppercase font-medium">Publicado</span>
+            <span className="text-texto">{formatDate(order.createdAt)}</span>
           </div>
-          <span className="text-teal-700 font-semibold text-xs hover:text-teal-800">
+          <span className="text-primario font-semibold text-xs hover:text-primario-fuerte">
             Ver detalle →
           </span>
         </div>

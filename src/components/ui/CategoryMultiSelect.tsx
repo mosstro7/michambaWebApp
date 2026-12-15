@@ -32,8 +32,8 @@ export function CategoryMultiSelect({ categorias, value, onChange, disabled = fa
             className={cn(
               'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors disabled:opacity-50',
               selected
-                ? 'bg-teal-700 border-teal-700 text-white'
-                : 'bg-white border-gray-300 text-gray-700 hover:border-teal-600 hover:text-teal-700',
+                ? 'bg-primario border-primario text-texto-invertido'
+                : 'bg-superficie border-borde-fuerte text-texto-cuerpo hover:border-primario-medio hover:text-primario',
             )}
           >
             <Icon size={14} aria-hidden="true" className="flex-shrink-0" />
@@ -54,7 +54,7 @@ export function CambioChips({ items, tipo }: { items: Category[]; tipo: 'agrega'
           key={c.id}
           className={cn(
             'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold',
-            tipo === 'agrega' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700 line-through',
+            tipo === 'agrega' ? 'bg-positivo-suave text-positivo' : 'bg-error-tenue text-error-fuerte line-through',
           )}
         >
           {tipo === 'agrega' ? <Plus size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
@@ -74,7 +74,7 @@ export function OficioChips({ oficios }: { oficios: Category[] }) {
         return (
           <span
             key={o.id}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primario-suave text-primario-fuerte text-xs font-semibold"
           >
             <Icon size={12} aria-hidden="true" className="flex-shrink-0" />
             {o.nombre}

@@ -76,20 +76,20 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
 
   if (solicitud) {
     return (
-      <div className={cn('rounded-lg border border-amber-200 bg-amber-50 space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
-        <p className={cn('flex items-center gap-1.5 font-semibold text-amber-900', texto)}>
+      <div className={cn('rounded-lg border border-alerta-borde bg-alerta-suave space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
+        <p className={cn('flex items-center gap-1.5 font-semibold text-alerta-oscuro', texto)}>
           <Clock size={14} aria-hidden="true" />
           Solicitud de Premium en revisión
         </p>
-        <p className="text-xs text-amber-800">Un administrador la tiene que aprobar. Te avisamos cuando la revise.</p>
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        <p className="text-xs text-alerta-texto">Un administrador la tiene que aprobar. Te avisamos cuando la revise.</p>
+        {error && <p className="text-xs text-error-texto">{error}</p>}
         <Button
           type="button"
           variant="outline"
           size="sm"
           isLoading={cancelando}
           onClick={cancelar}
-          className="border-red-200 text-red-600 hover:bg-red-50"
+          className="border-error-borde text-error-texto hover:bg-error-suave"
         >
           Cancelar solicitud
         </Button>
@@ -104,21 +104,21 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
           type="button"
           size="sm"
           variant="outline"
-          leftIcon={<Sparkles size={14} className="text-amber-500" aria-hidden="true" />}
+          leftIcon={<Sparkles size={14} className="text-alerta-medio" aria-hidden="true" />}
           onClick={() => { setAbierto(true); setError(''); }}
-          className="border-amber-300 text-amber-800 hover:bg-amber-50"
+          className="border-alerta-borde-fuerte text-alerta-texto hover:bg-alerta-suave"
         >
           Pasar a Premium
         </Button>
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-error-texto">{error}</p>}
       </div>
     );
   }
 
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-white space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
-      <p className={cn('font-semibold text-gray-900', texto)}>Pedir el plan Premium</p>
-      <p className="text-xs text-gray-500">
+    <div className={cn('rounded-lg border border-borde bg-superficie space-y-2', compact ? 'px-3 py-2' : 'px-4 py-3', className)}>
+      <p className={cn('font-semibold text-texto', texto)}>Pedir el plan Premium</p>
+      <p className="text-xs text-texto-secundario">
         Con Premium enviás propuestas sin límite. Lo revisa un administrador.
       </p>
       <label htmlFor="motivo-premium" className="sr-only">Motivo (opcional)</label>
@@ -129,9 +129,9 @@ export function PedirPremium({ plan, solicitud, onSolicitudChange, onRecargar, c
         maxLength={LIMITE_MOTIVO_SOLICITUD}
         disabled={enviando}
         placeholder="Motivo (opcional)"
-        className="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-600 focus:border-transparent min-h-[60px]"
+        className="w-full px-3 py-2 text-sm rounded-xl border border-borde-fuerte focus:ring-2 focus:ring-foco focus:border-transparent min-h-[60px]"
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-error-texto">{error}</p>}
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => setAbierto(false)} disabled={enviando}>
           Cancelar

@@ -6,9 +6,9 @@ import { cn } from '@/utils';
 // ─── Cómo terminó el trabajo ────────────────────────────────────────────────
 
 const DESENLACE: Record<DesenlaceTrabajo, { label: string; className: string }> = {
-  FINALIZADO: { label: 'Trabajo finalizado', className: 'bg-teal-50 text-teal-800 border-teal-200' },
-  CANCELADO_POR_CLIENTE: { label: 'Cancelado por el cliente', className: 'bg-red-50 text-red-700 border-red-200' },
-  ESPECIALISTA_SE_RETIRO: { label: 'El especialista se retiró', className: 'bg-amber-50 text-amber-800 border-amber-200' },
+  FINALIZADO: { label: 'Trabajo finalizado', className: 'bg-primario-suave text-primario-fuerte border-primario-borde' },
+  CANCELADO_POR_CLIENTE: { label: 'Cancelado por el cliente', className: 'bg-error-suave text-error-fuerte border-error-borde' },
+  ESPECIALISTA_SE_RETIRO: { label: 'El especialista se retiró', className: 'bg-alerta-suave text-alerta-texto border-alerta-borde' },
 };
 
 export function DesenlaceBadge({ desenlace, className }: { desenlace?: DesenlaceTrabajo | null; className?: string }) {
@@ -50,13 +50,13 @@ export function RatingStars({
   const { promedio, cantidad } = calificacion;
   const sinResenas = promedio === null || cantidad === 0;
   const contenido = sinResenas ? (
-    <span className="text-gray-400">Sin reseñas</span>
+    <span className="text-texto-tenue">Sin reseñas</span>
   ) : (
     <>
-      <Star size={13} className="text-amber-400 fill-amber-400 flex-shrink-0" aria-hidden="true" />
-      <span className="font-semibold text-gray-800">{formatPromedio(promedio)}</span>
-      <span className="text-gray-400">·</span>
-      <span className="text-gray-500">{cantidad}</span>
+      <Star size={13} className="text-estrella fill-estrella flex-shrink-0" aria-hidden="true" />
+      <span className="font-semibold text-texto-oscuro">{formatPromedio(promedio)}</span>
+      <span className="text-texto-tenue">·</span>
+      <span className="text-texto-secundario">{cantidad}</span>
     </>
   );
   const label = sinResenas
@@ -73,7 +73,7 @@ export function RatingStars({
           e.stopPropagation();
           onClick();
         }}
-        className={cn(base, 'rounded-full hover:bg-amber-50 px-1 -mx-1 underline-offset-2 hover:underline')}
+        className={cn(base, 'rounded-full hover:bg-alerta-suave px-1 -mx-1 underline-offset-2 hover:underline')}
         aria-label={`${label}. Ver reseñas`}
       >
         {contenido}
@@ -96,7 +96,7 @@ export function StarDisplay({ value, size = 16 }: { value: number; size?: number
           key={n}
           size={size}
           aria-hidden="true"
-          className={n <= Math.round(value) ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'}
+          className={n <= Math.round(value) ? 'text-estrella fill-estrella' : 'text-estrella-vacia fill-estrella-vacia'}
         />
       ))}
     </div>
@@ -135,7 +135,7 @@ export function StarInput({
             size={size}
             className={cn(
               'transition-colors',
-              n <= (hovered || value) ? 'text-amber-400 fill-amber-400' : 'text-gray-200',
+              n <= (hovered || value) ? 'text-estrella fill-estrella' : 'text-estrella-vacia',
             )}
           />
         </button>

@@ -78,18 +78,18 @@ export function AvatarUpload({ nombre, apellido, fotoUrl, onChange }: AvatarUplo
           apellido={apellido}
           src={preview ?? fotoUrl ?? undefined}
           size="lg"
-          className={`border-4 border-white shadow-md ${busy === 'subiendo' ? 'opacity-60' : ''}`}
+          className={`border-4 border-borde-superficie shadow-md ${busy === 'subiendo' ? 'opacity-60' : ''}`}
         />
         {busy === 'subiendo' && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-borde-superficie border-t-transparent rounded-full animate-spin" />
           </div>
         )}
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy !== null}
-          className="absolute -bottom-1 -right-1 p-2 rounded-full bg-teal-700 text-white border-2 border-white shadow hover:bg-teal-800 disabled:opacity-50"
+          className="absolute -bottom-1 -right-1 p-2 rounded-full bg-primario text-texto-invertido border-2 border-borde-superficie shadow hover:bg-primario-hover disabled:opacity-50"
           aria-label={fotoUrl ? 'Cambiar foto' : 'Subir foto'}
           title={fotoUrl ? 'Cambiar foto' : 'Subir foto'}
         >
@@ -108,12 +108,12 @@ export function AvatarUpload({ nombre, apellido, fotoUrl, onChange }: AvatarUplo
           type="button"
           onClick={handleBorrar}
           disabled={busy !== null}
-          className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-red-600 disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-xs text-texto-secundario hover:text-error-texto disabled:opacity-50"
         >
           <Trash2 size={12} /> {busy === 'borrando' ? 'Quitando...' : 'Quitar foto'}
         </button>
       )}
-      {error && <p className="text-xs text-red-600 text-center max-w-xs">{error}</p>}
+      {error && <p className="text-xs text-error-texto text-center max-w-xs">{error}</p>}
     </div>
   );
 }

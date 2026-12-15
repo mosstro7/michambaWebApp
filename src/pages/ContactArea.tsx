@@ -72,7 +72,7 @@ export function ContactArea() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <div className="w-8 h-8 border-4 border-teal-700 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primario border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -80,7 +80,7 @@ export function ContactArea() {
   if (error) {
     return (
       <div className="py-20 text-center">
-        <p className="text-red-600 font-medium">{error}</p>
+        <p className="text-error-texto font-medium">{error}</p>
         <Button onClick={() => window.location.reload()} className="mt-4" variant="outline">
           Reintentar
         </Button>
@@ -92,13 +92,13 @@ export function ContactArea() {
     <div className="space-y-6 pt-4 pb-20">
       <div>
         <h1 className="text-2xl font-bold">Área de Contacto</h1>
-        <p className="text-gray-500 text-sm">Tus chats con especialistas, por pedido</p>
+        <p className="text-texto-secundario text-sm">Tus chats con especialistas, por pedido</p>
       </div>
 
       {activos.length + terminados.length === 0 ? (
         <div className="py-16 text-center space-y-2">
-          <p className="text-gray-500 font-medium">No tenés chats activos</p>
-          <p className="text-sm text-gray-400">
+          <p className="text-texto-secundario font-medium">No tenés chats activos</p>
+          <p className="text-sm text-texto-tenue">
             Aquí verás los chats que inicies con especialistas en tus pedidos.
           </p>
         </div>
@@ -124,7 +124,7 @@ export function ContactArea() {
 function OrderContactGroup({ titulo, chats, info }: { titulo: string; chats: Chat[]; info: Map<string, InfoChat> }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-bold text-gray-900 px-1">{titulo}</h3>
+      <h3 className="font-bold text-texto px-1">{titulo}</h3>
       <div className="space-y-2">
         {chats.map((chat) => (
           <SpecialistChatRow key={chat.id} chat={chat} info={info.get(chat.id)} />
@@ -149,9 +149,9 @@ function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
     <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
       <Card
         className={cn(
-          'hover:border-teal-500 transition-colors',
-          terminado && 'bg-gray-50/80',
-          noLeidos > 0 && 'border-teal-500 bg-teal-50/40',
+          'hover:border-primario-vivo transition-colors',
+          terminado && 'bg-superficie-suave/80',
+          noLeidos > 0 && 'border-primario-vivo bg-primario-suave/40',
         )}
       >
         <div className="flex items-center gap-3">
@@ -163,10 +163,10 @@ function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
-              <p className="flex-1 min-w-0 font-semibold text-gray-900 truncate">{nombreEspecialista}</p>
+              <p className="flex-1 min-w-0 font-semibold text-texto truncate">{nombreEspecialista}</p>
               {chat.ultimoMensaje?.createdAt && (
                 <span
-                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-teal-700 font-semibold' : 'text-gray-400')}
+                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-primario font-semibold' : 'text-texto-tenue')}
                   data-testid="chat-hora"
                 >
                   {horaMensaje(chat.ultimoMensaje.createdAt)}
@@ -176,7 +176,7 @@ function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
             {estaInactivo(especialista) && <CuentaDesactivadaBadge className="mb-0.5" />}
             <div className="flex items-center gap-2">
               <p
-                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-gray-900 font-semibold' : 'text-gray-400')}
+                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-texto font-semibold' : 'text-texto-tenue')}
                 data-testid="chat-ultimo"
               >
                 {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
@@ -185,7 +185,7 @@ function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
             </div>
             <EstadoTrabajoBadges info={info} className="mt-1.5" />
           </div>
-          <ArrowRight size={16} className="text-teal-600 flex-shrink-0" />
+          <ArrowRight size={16} className="text-primario-medio flex-shrink-0" />
         </div>
       </Card>
     </Link>

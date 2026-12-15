@@ -21,9 +21,9 @@ export function ResenasPendientes({ className }: { className?: string }) {
   if (items.length === 0) return null;
 
   return (
-    <section className={cn('rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-3', className)}>
-      <h2 className="flex items-center gap-2 text-sm font-bold text-amber-900">
-        <Star size={16} className="text-amber-500 fill-amber-400" aria-hidden="true" />
+    <section className={cn('rounded-2xl border border-alerta-borde bg-alerta-suave/60 p-4 space-y-3', className)}>
+      <h2 className="flex items-center gap-2 text-sm font-bold text-alerta-oscuro">
+        <Star size={16} className="text-estrella-borde fill-estrella" aria-hidden="true" />
         Reseñas pendientes ({items.length})
       </h2>
       <ul className="space-y-2">
@@ -34,7 +34,7 @@ export function ResenasPendientes({ className }: { className?: string }) {
               <Link
                 to={p.chatId ? `/chats/${p.chatId}` : `/order/${p.pedido.id}`}
                 state={{ titulo: p.pedido.titulo }}
-                className="flex items-center gap-3 rounded-xl bg-white border border-amber-100 px-3 py-2.5 hover:border-amber-300 transition-colors"
+                className="flex items-center gap-3 rounded-xl bg-superficie border border-alerta-tenue px-3 py-2.5 hover:border-alerta-borde-fuerte transition-colors"
               >
                 <Avatar
                   nombre={p.contraparte.nombre}
@@ -43,11 +43,11 @@ export function ResenasPendientes({ className }: { className?: string }) {
                   size="sm"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 truncate">{p.pedido.titulo}</p>
-                  <p className="text-xs text-gray-500 truncate">{nombre}</p>
+                  <p className="text-sm font-semibold text-texto truncate">{p.pedido.titulo}</p>
+                  <p className="text-xs text-texto-secundario truncate">{nombre}</p>
                   <DesenlaceBadge desenlace={p.desenlace} className="mt-1" />
                 </div>
-                <span className="flex items-center gap-0.5 text-xs font-semibold text-teal-700 flex-shrink-0">
+                <span className="flex items-center gap-0.5 text-xs font-semibold text-primario flex-shrink-0">
                   Reseñar
                   <ChevronRight size={14} aria-hidden="true" />
                 </span>
