@@ -30,18 +30,13 @@ const fechaAR = new Intl.DateTimeFormat('es-AR', {
   month: '2-digit',
   year: 'numeric',
 });
-const fechaCortaAR = new Intl.DateTimeFormat('es-AR', {
-  timeZone: 'America/Argentina/Buenos_Aires',
-  day: '2-digit',
-  month: '2-digit',
-});
-
 export function formatFechaAR(date: string | Date) {
   return fechaAR.format(new Date(date));
 }
 
+// Sin el año, es-AR ignora month: '2-digit' y da "13/1": se recorta la completa.
 export function formatFechaCortaAR(date: string | Date) {
-  return fechaCortaAR.format(new Date(date));
+  return formatFechaAR(date).slice(0, 5);
 }
 
 const rtf = new Intl.RelativeTimeFormat('es-AR', { numeric: 'auto' });
