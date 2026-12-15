@@ -20,7 +20,7 @@ export default defineConfig(({mode}) => {
           start_url: '/',
           display: 'standalone',
           background_color: '#ffffff',
-          theme_color: '#0F766E',
+          theme_color: '#4A2E17',
           icons: [
             {
               src: 'pwa-192x192.png',
