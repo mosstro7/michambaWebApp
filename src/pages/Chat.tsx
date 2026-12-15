@@ -69,7 +69,33 @@ export function Chat() {
 
   const handleSocketError = useCallback((msg: string) => setToastError(msg), []);
 
-  const { messages, setMessages, isTyping, connected, sendMessage, emitTyping } = useChat(chatId, handleSocketError);
+  // Reconexión del socket o vuelta a la pestaña: se releen mensajes y chat.
+  const resyncRef = useRef<() => void>(() => {});
+  const handleResync = useCallback(() => resyncRef.current(), []);
+
+  const { messages, setMessages, isTyping, connected, sendMessage, emitTyping } = useChat(chatId, handleSocketError, handleResync);
+
+  useEffect(() => {
+    resyncRef.current = () => {
+      if (!chatId) return;
+      getChatMessages(chatId)
+        .then((delServidor) =>
+          // Los temporales que el servidor todavía no confirmó se conservan al final.
+          setMessages((prev) => [
+            ...delServidor,
+            ...prev.filter(
+              (m) =>
+                m.id.startsWith('temp-') &&
+                !delServidor.some((s) => s.remitenteId === m.remitenteId && s.contenido === m.contenido),
+            ),
+          ]),
+        )
+        .catch((err) => console.error('[Chat] resync mensajes:', err));
+      getChat(chatId)
+        .then(setChatInfo)
+        .catch((err) => console.error('[Chat] resync chat:', err));
+    };
+  }, [chatId, setMessages]);
 
   useEffect(() => {
     if (!chatId) return;

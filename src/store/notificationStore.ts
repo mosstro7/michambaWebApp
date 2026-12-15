@@ -13,6 +13,11 @@ interface NotificationState {
   // La última que llegó por socket (no las de load). Las pantallas que tienen
   // que releer datos al llegar una (ver useAlLlegarNotificacion) la miran.
   ultima: Notificacion | null;
+  // Sube cada vez que hay que releer todo: el socket volvió a conectarse o la
+  // pestaña volvió a estar visible. Lo que llegó mientras tanto no pasó por
+  // `ultima`, así que las pantallas en vivo releen (useAlLlegarNotificacion).
+  resync: number;
+  marcarResync: () => void;
   // Trae la primera página y el contador del servidor (reemplaza lo local).
   load: () => Promise<void>;
   // Suma una que llegó por socket; si ya está (mismo id) no hace nada.
@@ -35,6 +40,9 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
   items: [],
   unreadCount: 0,
   ultima: null,
+  resync: 0,
+
+  marcarResync: () => set((state) => ({ resync: state.resync + 1 })),
 
   load: async () => {
     const gen = ++generation;
