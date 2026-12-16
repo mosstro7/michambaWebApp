@@ -219,6 +219,10 @@ body {
 
   /* Foco: solo con teclado y con el acento de la paleta, en vez del recuadro
      negro del navegador. Las utilidades (outline-none, ring) siguen mandando. */
+  /* Color de base: los elementos con transición de colores no arrancan en negro. */
+  * {
+    outline-color: var(--color-foco);
+  }
   :focus:not(:focus-visible) {
     outline: none;
   }
