@@ -13,7 +13,7 @@ import {
   type VerificacionAdmin,
   type Solicitud,
 } from '@/lib/api';
-import { formatDate, formatDateTime, tiempoRelativo } from '@/utils';
+import { formatDateTime, formatFechaAR, tiempoRelativo } from '@/utils';
 import { FileCheck, Inbox, Star, Search } from 'lucide-react';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
@@ -466,11 +466,14 @@ export function Admin() {
                           </span>
                         )}
                         {/* Debajo del nombre en todos los tamaños: con cuatro acciones, una columna
-                            propia hacía que la tabla se saliera del ancho también en desktop. */}
-                        <div className="flex flex-wrap gap-x-1 -ml-2 whitespace-nowrap">{acciones}</div>
+                            propia hacía que la tabla se saliera del ancho también en desktop.
+                            El ancho mínimo las deja en dos líneas, no una por línea. */}
+                        <div className={accionesFilaClass}>{acciones}</div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-texto-secundario">{u.email}</td>
+                    <td className="px-4 py-3 text-texto-secundario">
+                      <span className="block max-w-[210px] truncate" title={u.email}>{u.email}</span>
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`text-xs font-bold px-2 py-1 rounded-full ${
@@ -490,7 +493,7 @@ export function Admin() {
                         (() => {
                           const destino: PlanEspecialista = u.plan === 'PREMIUM' ? 'GRATUITO' : 'PREMIUM';
                           return (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-w-[210px]">
                               {u.plan === 'PREMIUM' ? (
                                 <>
                                   <BadgePlus />
@@ -535,7 +538,7 @@ export function Admin() {
                         <span className="text-texto-tenue">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-texto-secundario">{formatDate(u.createdAt)}</td>
+                    <td className="px-4 py-3 text-texto-secundario whitespace-nowrap">{formatFechaAR(u.createdAt)}</td>
                     <td className="px-4 py-3 text-texto-secundario whitespace-nowrap" data-testid="usuario-actividad">
                       <UltimaActividad usuario={u} />
                     </td>
@@ -550,6 +553,17 @@ export function Admin() {
     </div>
   );
 }
+
+// Acciones de la fila: chicas, y la última (Desactivar / Reactivar) separada del
+// resto con una línea vertical.
+const accionesFilaClass = [
+  'flex flex-wrap items-center min-w-[19rem] -ml-1.5 whitespace-nowrap',
+  '[&_a]:px-1.5 [&_a]:py-1 [&_button]:px-1.5 [&_button]:py-1',
+  '[&>:last-child]:relative [&>:last-child]:ml-3',
+  "[&>:last-child]:before:content-[''] [&>:last-child]:before:absolute [&>:last-child]:before:-left-1.5",
+  '[&>:last-child]:before:top-1/2 [&>:last-child]:before:-translate-y-1/2',
+  '[&>:last-child]:before:h-4 [&>:last-child]:before:w-px [&>:last-child]:before:bg-borde-fuerte',
+].join(' ');
 
 function UltimaActividad({ usuario }: { usuario: Usuario }) {
   if (!usuario.ultimaActividad) return <span className="text-texto-tenue">—</span>;
