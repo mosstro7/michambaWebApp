@@ -11,6 +11,7 @@ import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { cn } from '@/utils';
 
 interface PedidoChats {
@@ -90,10 +91,7 @@ export function ContactArea() {
 
   return (
     <div className="space-y-6 pt-4 pb-20">
-      <div>
-        <h1 className="text-2xl font-bold">Área de Contacto</h1>
-        <p className="text-texto-secundario text-sm">Tus chats con especialistas, por pedido</p>
-      </div>
+      <EncabezadoSeccion titulo="Área de Contacto" subtitulo="Tus chats con especialistas, por pedido" />
 
       {activos.length + terminados.length === 0 ? (
         <div className="py-16 text-center space-y-2">

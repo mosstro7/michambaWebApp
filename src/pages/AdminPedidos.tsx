@@ -11,6 +11,7 @@ import {
 import { OrderStatus } from '@/types';
 import { useCategorias } from '@/hooks/useCategorias';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { FormModal } from '@/components/ui/Modal';
 import { Contador } from '@/components/ui/Contador';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
@@ -103,10 +104,7 @@ export function AdminPedidos() {
 
   return (
     <div className="space-y-5 pt-4 pb-20">
-      <div>
-        <h1 className="text-2xl font-bold">Pedidos</h1>
-        <p className="text-texto-secundario text-sm">Todos los pedidos publicados, del más nuevo al más viejo</p>
-      </div>
+      <EncabezadoSeccion titulo="Pedidos" subtitulo="Todos los pedidos publicados, del más nuevo al más viejo" />
 
       <div className="space-y-3">
         <div className="relative">

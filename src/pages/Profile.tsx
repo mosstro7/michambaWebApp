@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore';
 import { getMe, updateMe, getPerfilEspecialista, crearSolicitud, cancelarSolicitud, isApiError, LIMITES_NOMBRE } from '@/lib/api';
 import type { Me, Calificacion, Solicitud } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { ConfirmModal } from '@/components/ui/Modal';
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
@@ -578,7 +579,7 @@ export function Profile() {
 
   return (
     <div className="space-y-6 pt-4 pb-20">
-      <h1 className="text-2xl font-bold">Perfil</h1>
+      <EncabezadoSeccion titulo="Perfil" />
 
       {/* Avatar + nombre */}
       <section className="flex flex-col items-center space-y-4">

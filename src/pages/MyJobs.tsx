@@ -19,6 +19,7 @@ import { MapPin, User, ArrowRight, MessageCircle, FileText } from 'lucide-react'
 import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 
 type Tab = 'trabajos' | 'propuestas';
 
@@ -81,9 +82,8 @@ export function MyJobs() {
   return (
     <div className="space-y-0 pt-4 pb-20">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold">Mis Trabajos</h1>
-        <p className="text-texto-secundario text-sm">Seguimiento de tus propuestas y trabajos activos</p>
-        {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-3" />}
+        <EncabezadoSeccion titulo="Mis Trabajos" subtitulo="Seguimiento de tus propuestas y trabajos activos" />
+        {isEspecialista && <CupoPropuestas plan={plan} cupo={cupo} className="mt-5" />}
         {isEspecialista && (
           <PedirPremium
             plan={plan}

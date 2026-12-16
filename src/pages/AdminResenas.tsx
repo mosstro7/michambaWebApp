@@ -11,6 +11,7 @@ import {
   type ResenaAdmin,
 } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { FormModal } from '@/components/ui/Modal';
 import { Contador } from '@/components/ui/Contador';
 import { CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
@@ -130,10 +131,10 @@ export function AdminResenas() {
           <ArrowLeft size={14} aria-hidden="true" />
           Panel
         </Link>
-        <h1 className="text-2xl font-bold">Moderar reseñas</h1>
-        <p className="text-texto-secundario text-sm">
-          Una reseña oculta sale del perfil y de los promedios. Su autor recibe un aviso con el motivo.
-        </p>
+        <EncabezadoSeccion
+          titulo="Moderar reseñas"
+          subtitulo="Una reseña oculta sale del perfil y de los promedios. Su autor recibe un aviso con el motivo."
+        />
       </div>
 
       <div className="space-y-2">
