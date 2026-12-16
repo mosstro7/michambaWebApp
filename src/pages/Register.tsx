@@ -51,7 +51,7 @@ export function Register() {
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h2 className="mt-6 text-center text-3xl font-extrabold text-texto">
-          Creá tu cuenta en Mi Chamba
+          Creá tu cuenta en Mi&nbsp;Chamba
         </h2>
         <p className="mt-2 text-center text-sm text-texto-medio">
           ¿Ya tenés cuenta?{' '}
@@ -222,7 +222,7 @@ export function Register() {
 
             <div>
               <label className="block text-sm font-medium text-texto-cuerpo mb-2">
-                ¿Cómo vas a usar Mi Chamba?
+                ¿Cómo vas a usar Mi&nbsp;Chamba?
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button

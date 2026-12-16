@@ -58,7 +58,7 @@ export function EstimacionRango({
       <div className="min-w-0">
         <p className="text-sm font-medium text-primario-oscuro">{texto}</p>
         <p className="text-xs text-primario-fuerte/70">
-          Es una referencia según {estimacion.muestras} ofertas en Mi Chamba. Cada especialista arma su precio.
+          Es una referencia según {estimacion.muestras} ofertas en Mi&nbsp;Chamba. Cada especialista arma su precio.
         </p>
       </div>
     </div>

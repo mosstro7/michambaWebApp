@@ -983,7 +983,7 @@ function ReportModal({ chatId, onClose }: { chatId: string; onClose: () => void 
     return (
       <SuccessModal
         title="Reporte enviado"
-        description="El equipo de Mi Chamba revisará la conversación."
+        description="El equipo de Mi&nbsp;Chamba revisará la conversación."
         onClose={onClose}
       />
     );

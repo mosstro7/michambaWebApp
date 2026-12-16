@@ -182,7 +182,7 @@ export function NotificationBell() {
                       {esAviso && (
                         <span className="flex items-center gap-1 text-[11px] font-bold text-alerta mb-0.5">
                           <Megaphone size={12} aria-hidden="true" />
-                          Aviso del equipo de Mi Chamba
+                          Aviso del equipo de Mi&nbsp;Chamba
                         </span>
                       )}
                       <span

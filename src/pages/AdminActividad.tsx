@@ -8,7 +8,7 @@ export function AdminActividad() {
     <div className="space-y-6 pt-4 pb-20">
       <div>
         <h1 className="text-2xl font-bold">Actividad reciente</h1>
-        <p className="text-texto-secundario text-sm">Todo lo que pasa en Mi Chamba, de lo más nuevo a lo más viejo</p>
+        <p className="text-texto-secundario text-sm">Todo lo que pasa en Mi&nbsp;Chamba, de lo más nuevo a lo más viejo</p>
       </div>
       <ActividadLista fuente={{ tipo: 'general' }} />
     </div>

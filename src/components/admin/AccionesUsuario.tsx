@@ -67,7 +67,7 @@ export function AvisoModal({
           </div>
         )}
         <p className="text-sm text-texto-medio">
-          Le llega como notificación en Mi Chamba. Para algo más largo o con adjuntos,{' '}
+          Le llega como notificación en Mi&nbsp;Chamba. Para algo más largo o con adjuntos,{' '}
           <a href={mailtoUsuario(usuario)} className="font-semibold text-primario hover:underline">
             escribile por mail
           </a>
