@@ -60,16 +60,16 @@ export function Login() {
       <div className="fixed inset-0 -z-10 bg-madera-veta" aria-hidden="true" />
       <div className="vidrio rounded-3xl shadow-sm px-4 pt-6 pb-6 sm:px-8 sm:mx-auto sm:w-full sm:max-w-lg">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-2 text-center text-3xl font-semibold text-texto">
-          Inicia sesión en Mi Chamba
-        </h2>
+        <h1 className="mt-2 text-center text-3xl font-semibold text-texto">
+          Iniciá sesión en Mi&nbsp;Chamba
+        </h1>
         <p className="mt-2 text-center text-sm text-texto-medio">
           O{' '}
           <button
             onClick={() => navigate('/register')}
             className="font-semibold text-primario underline underline-offset-2 hover:text-primario-oscuro"
           >
-            crea una cuenta nueva
+            creá una cuenta nueva
           </button>
         </p>
         <div className="flex items-center gap-3 mt-5" aria-hidden="true">
@@ -85,7 +85,7 @@ export function Login() {
             {desactivada && (
               <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
                 <p className="font-semibold">Tu cuenta fue desactivada</p>
-                <p>Se cerró tu sesión. Si creés que es un error, comunicate con el equipo de Mi Chamba.</p>
+                <p>Se cerró tu sesión. Si creés que es un error, comunicate con el equipo de Mi&nbsp;Chamba.</p>
               </div>
             )}
             {rechazoDesactivada && (

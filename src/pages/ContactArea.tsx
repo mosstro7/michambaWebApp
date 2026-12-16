@@ -8,9 +8,9 @@ import { NoLeidosBadge, horaMensaje } from '@/components/ui/NoLeidos';
 import { useEstadosChatsCliente, type InfoChat } from '@/hooks/useEstadosChats';
 import { EstadoTrabajoBadges, TituloTerminados } from '@/components/ui/EstadoTrabajoBadge';
 import { ArrowRight } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { cn } from '@/utils';
 
 interface PedidoChats {
@@ -90,10 +90,7 @@ export function ContactArea() {
 
   return (
     <div className="space-y-6 pt-4 pb-20">
-      <div>
-        <h1 className="text-2xl font-bold">Área de Contacto</h1>
-        <p className="text-texto-secundario text-sm">Tus chats con especialistas, por pedido</p>
-      </div>
+      <EncabezadoSeccion titulo="Área de Contacto" subtitulo="Tus chats con especialistas, por pedido" />
 
       {activos.length + terminados.length === 0 ? (
         <div className="py-16 text-center space-y-2">
@@ -123,9 +120,10 @@ export function ContactArea() {
 
 function OrderContactGroup({ titulo, chats, info }: { titulo: string; chats: Chat[]; info: Map<string, InfoChat> }) {
   return (
-    <section className="space-y-2">
-      <h2 className="font-titulo font-semibold text-texto px-1">{titulo}</h2>
-      <div className="space-y-2">
+    // Un bloque por pedido: el título y sus chats adentro del mismo marco.
+    <section className="bg-superficie border border-borde rounded-3xl shadow-sm overflow-hidden" data-testid="grupo-pedido">
+      <h2 className="font-titulo font-semibold text-texto px-4 pt-4 pb-3 break-words">{titulo}</h2>
+      <div className="border-t border-borde-suave divide-y divide-borde-suave">
         {chats.map((chat) => (
           <SpecialistChatRow key={chat.id} chat={chat} info={info.get(chat.id)} />
         ))}
@@ -146,48 +144,48 @@ function SpecialistChatRow({ chat, info }: { chat: Chat; info?: InfoChat }) {
   const esMio = !!miId && chat.ultimoMensaje?.remitenteId === miId;
 
   return (
-    <Link to={`/chats/${chat.id}`} data-testid="chat-card" data-chat-id={chat.id}>
-      <Card
-        className={cn(
-          'hover:border-primario-vivo transition-colors',
-          terminado && 'bg-superficie-suave/80',
-          noLeidos > 0 && 'border-primario-vivo bg-primario-suave/40',
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <Avatar
-            nombre={especialista?.nombre || 'E'}
-            apellido={especialista?.apellido}
-            src={especialista?.fotoUrl ?? undefined}
-            size="md"
-          />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-2">
-              <p className="flex-1 min-w-0 font-semibold text-texto truncate">{nombreEspecialista}</p>
-              {chat.ultimoMensaje?.createdAt && (
-                <span
-                  className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-primario font-semibold' : 'text-texto-tenue')}
-                  data-testid="chat-hora"
-                >
-                  {horaMensaje(chat.ultimoMensaje.createdAt)}
-                </span>
-              )}
-            </div>
-            {estaInactivo(especialista) && <CuentaDesactivadaBadge className="mb-0.5" />}
-            <div className="flex items-center gap-2">
-              <p
-                className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-texto font-semibold' : 'text-texto-tenue')}
-                data-testid="chat-ultimo"
-              >
-                {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
-              </p>
-              <NoLeidosBadge count={noLeidos} className="flex-shrink-0" />
-            </div>
-            <EstadoTrabajoBadges info={info} className="mt-1.5" />
-          </div>
-          <ArrowRight size={16} className="text-primario-medio flex-shrink-0" />
+    <Link
+      to={`/chats/${chat.id}`}
+      data-testid="chat-card"
+      data-chat-id={chat.id}
+      className={cn(
+        // El anillo de foco va hacia adentro: el bloque recorta lo que sobresale.
+        'flex items-center gap-3 p-4 transition-colors hover:bg-superficie-hover focus-visible:-outline-offset-2',
+        terminado && 'bg-superficie-suave/80',
+        noLeidos > 0 && 'bg-primario-suave/40',
+      )}
+    >
+      <Avatar
+        nombre={especialista?.nombre || 'E'}
+        apellido={especialista?.apellido}
+        src={especialista?.fotoUrl ?? undefined}
+        size="md"
+      />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-baseline gap-2">
+          <p className="flex-1 min-w-0 font-semibold text-texto truncate">{nombreEspecialista}</p>
+          {chat.ultimoMensaje?.createdAt && (
+            <span
+              className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-primario font-semibold' : 'text-texto-tenue')}
+              data-testid="chat-hora"
+            >
+              {horaMensaje(chat.ultimoMensaje.createdAt)}
+            </span>
+          )}
         </div>
-      </Card>
+        {estaInactivo(especialista) && <CuentaDesactivadaBadge className="mb-0.5" />}
+        <div className="flex items-center gap-2">
+          <p
+            className={cn('flex-1 min-w-0 text-sm truncate', noLeidos > 0 ? 'text-texto font-semibold' : 'text-texto-tenue')}
+            data-testid="chat-ultimo"
+          >
+            {ultimoMensaje ? `${esMio ? 'Vos: ' : ''}${ultimoMensaje}` : 'Sin mensajes aún'}
+          </p>
+          <NoLeidosBadge count={noLeidos} className="flex-shrink-0" />
+        </div>
+        <EstadoTrabajoBadges info={info} className="mt-1.5" />
+      </div>
+      <ArrowRight size={16} className="text-primario-medio flex-shrink-0" />
     </Link>
   );
 }

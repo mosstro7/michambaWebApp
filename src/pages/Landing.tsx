@@ -19,9 +19,13 @@ function Divisor({ className = '' }: { className?: string }) {
 
 export function Landing() {
   return (
-    <div className="flex flex-col space-y-10 pt-6 pb-20">
-      {/* Madera de fondo (solo landing y login) */}
-      <div className="fixed inset-0 -z-10 bg-madera-veta" aria-hidden="true" />
+    <>
+    {/* Madera de fondo (solo landing y login). Va fuera del contenedor: adentro,
+        space-y-10 le sumaba 40 px de margen inferior y, al ser fixed, dejaba una
+        franja crema al pie de la ventana. */}
+    <div className="fixed inset-0 -z-10 bg-madera-veta" aria-hidden="true" />
+    {/* En mobile el margen de abajo ya lo pone Layout (pb-20). */}
+    <div className="flex flex-col space-y-10 pt-6 md:pb-20">
 
       {/* Hero Section */}
       <section className="vidrio rounded-3xl mx-4 pt-10 pb-8 text-center space-y-6 shadow-sm">
@@ -129,6 +133,7 @@ export function Landing() {
         </Link>
       </section>
     </div>
+    </>
   );
 }
 

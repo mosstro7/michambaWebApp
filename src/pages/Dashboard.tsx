@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { getCategoryIcon } from '@/components/ui/CategoryIcon';
 import { useAuthStore } from '@/store/authStore';
 import { getMyOrders, getFeed, type AlcanceFeed, type FeedResponse } from '@/lib/api';
@@ -69,20 +70,20 @@ function ClienteDashboard() {
 
   return (
     <div className="space-y-6 pt-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Mis Pedidos</h1>
-          <p className="text-texto-secundario text-sm">Gestiona tus solicitudes de servicio</p>
-        </div>
-        <Button
-          size="sm"
-          className="flex-shrink-0"
-          onClick={() => navigate('/new-order')}
-          leftIcon={<Plus size={18} />}
-        >
-          Nuevo Pedido
-        </Button>
-      </div>
+      <EncabezadoSeccion
+        titulo="Mis Pedidos"
+        subtitulo="Gestioná tus solicitudes de servicio"
+        acciones={
+          <Button
+            size="sm"
+            className="flex-shrink-0"
+            onClick={() => navigate('/new-order')}
+            leftIcon={<Plus size={18} />}
+          >
+            Nuevo Pedido
+          </Button>
+        }
+      />
 
       <ResenasPendientes />
 
@@ -181,17 +182,16 @@ function EspecialistaDashboard() {
   return (
     <div className="space-y-5 pt-4">
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold">Feed de Pedidos</h1>
-            <p className="text-texto-secundario text-sm">
-              {alcance === 'mios' ? 'Pedidos de tus oficios' : 'Pedidos de otros rubros'}
-            </p>
-          </div>
-          {!sinOficiosMios && (
-            <BarrioSelector barrios={barrios} value={barrioFilter} onChange={setBarrioFilter} />
-          )}
-        </div>
+        <EncabezadoSeccion
+          className="mb-2"
+          titulo="Feed de Pedidos"
+          subtitulo={alcance === 'mios' ? 'Pedidos de tus oficios' : 'Pedidos de otros rubros'}
+          acciones={
+            !sinOficiosMios && (
+              <BarrioSelector barrios={barrios} value={barrioFilter} onChange={setBarrioFilter} />
+            )
+          }
+        />
 
         <div className="flex rounded-xl bg-superficie-hundida p-1 text-sm font-semibold" role="tablist">
           <button

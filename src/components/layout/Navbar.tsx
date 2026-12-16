@@ -49,7 +49,7 @@ export function Navbar() {
             <div className="w-8 h-8 bg-boton rounded-lg flex items-center justify-center">
               <span className="text-texto-invertido font-bold">M</span>
             </div>
-            <span className="font-bold text-xl tracking-tight">Mi Chamba</span>
+            <span className="font-bold text-xl tracking-tight whitespace-nowrap">Mi Chamba</span>
           </Link>
 
           {/* Mayúsculas solo acá: 13 px, 600, .16em. Activo: 700 con subrayado de 2 px. */}

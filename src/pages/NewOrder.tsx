@@ -13,6 +13,7 @@ import { useCategorias } from '@/hooks/useCategorias';
 import { BARRIOS } from '@/data/mockData';
 import { tiposDeTrabajo, estadoGuia, type TipoTrabajo } from '@/data/tiposTrabajo';
 import { Button } from '@/components/ui/Button';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { EstimacionRango, useEstimacion } from '@/components/pedido/EstimacionPrecio';
 import { ChevronLeft, Check } from 'lucide-react';
 
@@ -130,16 +131,19 @@ export function NewOrder() {
 
   return (
     <div className="max-w-xl mx-auto pt-4 pb-12">
-      <div className="flex items-center mb-6">
-        <button
-          onClick={() => (step === 1 ? navigate(-1) : setStep(step - 1))}
-          className="p-2 -ml-2 text-icono-secundario"
-          aria-label={step === 1 ? 'Volver' : 'Paso anterior'}
-        >
-          <ChevronLeft size={24} />
-        </button>
-        <h1 className="text-xl font-bold ml-2">Publicar Pedido</h1>
-      </div>
+      <EncabezadoSeccion
+        className="mb-6"
+        titulo="Publicar Pedido"
+        volver={
+          <button
+            onClick={() => (step === 1 ? navigate(-1) : setStep(step - 1))}
+            className="p-2 -ml-2 mr-1 text-icono-secundario"
+            aria-label={step === 1 ? 'Volver' : 'Paso anterior'}
+          >
+            <ChevronLeft size={24} />
+          </button>
+        }
+      />
 
       <div className="mb-8 space-y-3 px-2">
         <div className="flex items-center justify-between text-sm">

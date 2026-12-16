@@ -1,15 +1,16 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ExternalLink } from 'lucide-react';
 import { ActividadLista } from '@/components/admin/ActividadLista';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 
 // Actividad reciente de toda la plataforma (registro de auditoría).
 export function AdminActividad() {
   return (
     <div className="space-y-6 pt-4 pb-20">
-      <div>
-        <h1 className="text-2xl font-bold">Actividad reciente</h1>
-        <p className="text-texto-secundario text-sm">Todo lo que pasa en Mi Chamba, de lo más nuevo a lo más viejo</p>
-      </div>
+      <EncabezadoSeccion
+        titulo="Actividad reciente"
+        subtitulo={<>Todo lo que pasa en Mi&nbsp;Chamba, de lo más nuevo a lo más viejo</>}
+      />
       <ActividadLista fuente={{ tipo: 'general' }} />
     </div>
   );

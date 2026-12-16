@@ -50,9 +50,9 @@ export function Register() {
   return (
     <div className="min-h-[80vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-texto">
-          Creá tu cuenta en Mi Chamba
-        </h2>
+        <h1 className="mt-6 text-center text-3xl font-extrabold text-texto">
+          Creá tu cuenta en Mi&nbsp;Chamba
+        </h1>
         <p className="mt-2 text-center text-sm text-texto-medio">
           ¿Ya tenés cuenta?{' '}
           <button
@@ -222,7 +222,7 @@ export function Register() {
 
             <div>
               <label className="block text-sm font-medium text-texto-cuerpo mb-2">
-                ¿Cómo vas a usar Mi Chamba?
+                ¿Cómo vas a usar Mi&nbsp;Chamba?
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -236,7 +236,7 @@ export function Register() {
                 >
                   <UserIcon size={24} />
                   <span className="text-sm font-semibold">Cliente</span>
-                  <span className="text-xs text-center leading-tight opacity-70">
+                  <span className="text-xs text-center leading-tight text-texto-secundario">
                     Busco especialistas
                   </span>
                 </button>
@@ -251,7 +251,7 @@ export function Register() {
                 >
                   <Briefcase size={24} />
                   <span className="text-sm font-semibold">Especialista</span>
-                  <span className="text-xs text-center leading-tight opacity-70">
+                  <span className="text-xs text-center leading-tight text-texto-secundario">
                     Ofrezco servicios
                   </span>
                 </button>

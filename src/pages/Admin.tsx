@@ -16,6 +16,7 @@ import {
 import { formatDate, formatDateTime, tiempoRelativo } from '@/utils';
 import { FileCheck, Inbox, Star, Search } from 'lucide-react';
 import { ConfirmModal } from '@/components/ui/Modal';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 import { AccionesUsuario, AvisoModal, nombreCompleto } from '@/components/admin/AccionesUsuario';
 import { RevisionVerificacionesModal } from '@/components/admin/RevisionVerificacionesModal';
 import { RevisionSolicitudesModal } from '@/components/admin/RevisionSolicitudesModal';
@@ -198,11 +199,11 @@ export function Admin() {
 
   return (
     <div className="space-y-6 pt-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Panel de Administración</h1>
-          <p className="text-texto-secundario text-sm">Gestión de usuarios registrados</p>
-        </div>
+      <EncabezadoSeccion
+        envolver
+        titulo="Panel de Administración"
+        subtitulo="Gestión de usuarios registrados"
+        acciones={
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -239,7 +240,8 @@ export function Admin() {
             Moderar reseñas
           </Link>
         </div>
-      </div>
+        }
+      />
 
       {solicitudesOpen && (
         <RevisionSolicitudesModal

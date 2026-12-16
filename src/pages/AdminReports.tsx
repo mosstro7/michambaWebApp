@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, ExternalLink } from 'lucide-react';
 import { getReports, toggleReportRevisado, isApiError } from '@/lib/api';
 import type { Report } from '@/lib/api';
 import { formatDateTime } from '@/utils';
+import { EncabezadoSeccion } from '@/components/ui/EncabezadoSeccion';
 
 const ROL_COLORS: Record<string, string> = {
   CLIENTE: 'bg-rol-cliente-suave text-rol-cliente',
@@ -54,10 +55,7 @@ export function AdminReports() {
 
   return (
     <div className="space-y-6 pt-4">
-      <div>
-        <h1 className="text-2xl font-bold">Reportes</h1>
-        <p className="text-texto-secundario text-sm">Denuncias enviadas por usuarios</p>
-      </div>
+      <EncabezadoSeccion titulo="Reportes" subtitulo="Denuncias enviadas por usuarios" />
 
       {isLoading && (
         <div className="flex justify-center py-20">
