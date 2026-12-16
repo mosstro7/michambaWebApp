@@ -72,7 +72,7 @@ function ClienteDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Mis Pedidos</h1>
-          <p className="text-texto-secundario text-sm">Gestiona tus solicitudes de servicio</p>
+          <p className="text-texto-secundario text-sm">Gestioná tus solicitudes de servicio</p>
         </div>
         <Button
           size="sm"
