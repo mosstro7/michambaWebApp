@@ -250,7 +250,7 @@ function ChatJobCard({ chat, info }: { chat: Chat; info?: InfoChat }) {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2">
-              <h3 className="flex-1 min-w-0 font-titulo font-semibold text-texto truncate">{pedido?.titulo || 'Pedido'}</h3>
+              <h2 className="flex-1 min-w-0 font-titulo font-semibold text-texto truncate">{pedido?.titulo || 'Pedido'}</h2>
               {chat.ultimoMensaje?.createdAt && (
                 <span
                   className={cn('flex-shrink-0 text-xs', noLeidos > 0 ? 'text-primario font-semibold' : 'text-texto-tenue')}
@@ -315,9 +315,9 @@ function ProposalRow({ proposal }: { proposal: ProposalWithOrder }) {
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-texto truncate">
+            <h2 className="font-sans font-bold text-texto truncate">
               {pedido?.titulo || 'Pedido'}
-            </h3>
+            </h2>
             {proposal.version != null && (
               <span className="text-[10px] font-semibold text-texto-tenue bg-superficie-hundida px-1.5 py-0.5 rounded-full flex-shrink-0">
                 v{proposal.version}

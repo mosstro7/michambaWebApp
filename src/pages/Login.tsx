@@ -60,9 +60,9 @@ export function Login() {
       <div className="fixed inset-0 -z-10 bg-madera-veta" aria-hidden="true" />
       <div className="vidrio rounded-3xl shadow-sm px-4 pt-6 pb-6 sm:px-8 sm:mx-auto sm:w-full sm:max-w-lg">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-2 text-center text-3xl font-semibold text-texto">
+        <h1 className="mt-2 text-center text-3xl font-semibold text-texto">
           Iniciá sesión en Mi&nbsp;Chamba
-        </h2>
+        </h1>
         <p className="mt-2 text-center text-sm text-texto-medio">
           O{' '}
           <button
