@@ -68,6 +68,7 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
       'USUARIO_REGISTRADO',
       'LOGIN',
       'LOGIN_FALLIDO',
+      'LOGIN_BLOQUEADO',
       'OFICIOS_CARGADOS',
       'PLAN_CAMBIADO',
       'USUARIO_DESACTIVADO',
@@ -84,6 +85,7 @@ export function grupoDe(accion: string): GrupoAuditoria | null {
 // Acciones que se marcan como alerta (rojo) aunque su grupo tenga otro color.
 export const ACCIONES_ALERTA = new Set<string>([
   'LOGIN_FALLIDO',
+  'LOGIN_BLOQUEADO',
   'USUARIO_DESACTIVADO',
   'REPORTE_CREADO',
   'TRABAJO_ABANDONADO',
@@ -203,6 +205,13 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       const causa = str(m.causa);
       const detalle = causa === 'PASSWORD' ? ' (contraseña incorrecta)' : causa === 'INACTIVO' ? ' (cuenta desactivada)' : '';
       return ['Intento de inicio de sesión fallido en la cuenta de ', afectado, detalle];
+    }
+    case 'LOGIN_BLOQUEADO': {
+      const intentos = num(m.intentos);
+      const minutos = num(m.minutos);
+      const causa = intentos !== null ? plural(intentos, 'intento fallido', 'intentos fallidos') : 'demasiados intentos fallidos';
+      const espera = minutos !== null ? plural(minutos, 'minuto', 'minutos') : 'unos minutos';
+      return [`Inicio de sesión bloqueado: ${causa}. Bloqueado por ${espera}.`];
     }
     case 'OFICIOS_CARGADOS': {
       const ids = strs(m.categoriaIds);

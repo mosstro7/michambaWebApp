@@ -66,6 +66,7 @@ const ESTILO_GRUPO: Record<GrupoAuditoria, { icon: LucideIcon; className: string
 const ICONO_ACCION: Partial<Record<string, LucideIcon>> = {
   LOGIN: LogIn,
   LOGIN_FALLIDO: ShieldAlert,
+  LOGIN_BLOQUEADO: ShieldAlert,
   USUARIO_DESACTIVADO: UserX,
   USUARIO_REACTIVADO: UserCheck,
   PLAN_CAMBIADO: Crown,
