@@ -41,8 +41,14 @@ export function Navbar() {
 
   return (
     <nav aria-label="Barra superior" className="sticky top-0 z-50 bg-superficie border-b border-borde h-16 shadow-sm">
-      {/* Mismo ancho que el contenedor de Layout (en mobile, ancho completo) */}
-      <div className="w-full h-full mx-auto px-4 flex items-center justify-between md:max-w-2xl lg:max-w-4xl">
+      {/* Mismo ancho que el contenedor de Layout (en mobile, ancho completo). Para el
+          admin va por rol y no por ruta: así no salta al pasar a Perfil. */}
+      <div
+        className={cn(
+          'w-full h-full mx-auto px-4 flex items-center justify-between md:max-w-2xl',
+          user?.rol === Role.ADMIN ? 'lg:max-w-[1200px]' : 'lg:max-w-4xl',
+        )}
+      >
         {/* Left: logo + nav links */}
         <div className="flex items-center gap-1">
           <Link to="/" className="flex items-center space-x-2 flex-shrink-0 mr-3">
