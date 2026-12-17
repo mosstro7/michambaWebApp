@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isApiError, login, MOTIVO_LOGOUT_KEY } from '@/lib/api';
 
@@ -14,6 +14,11 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Mail, Lock } from 'lucide-react';
 
+// Respaldo por si el 429 llega sin message.
+const TEXTO_LIMITE = 'Demasiados intentos fallidos. Probá de nuevo en unos minutos.';
+
+const normalizarEmail = (email: string) => email.trim().toLowerCase();
+
 export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,11 +27,34 @@ export function Login() {
   const [desactivada, setDesactivada] = useState(() => leerMotivoLogout() === 'CUENTA_DESACTIVADA');
   // message del 403 CUENTA_DESACTIVADA al intentar entrar.
   const [rechazoDesactivada, setRechazoDesactivada] = useState('');
+  // 429 por demasiados intentos: el aviso, el email (normalizado) que lo recibió
+  // y, si vino reintentarEn, hasta cuándo (en ms) queda deshabilitado el botón.
+  // Solo en memoria: recargar lo limpia.
+  const [limite, setLimite] = useState<{ texto: string; email: string; hasta: number | null } | null>(null);
+  const enEspera = !!limite?.hasta;
   const navigate = useNavigate();
+
+  // Se compara contra el reloj en vez de usar un único setTimeout: con el celular
+  // suspendido los timers se frenan y el botón tardaría de más en volver.
+  useEffect(() => {
+    const hasta = limite?.hasta;
+    if (!hasta) return;
+    const id = setInterval(() => {
+      if (Date.now() >= hasta) setLimite(null);
+    }, 500);
+    return () => clearInterval(id);
+  }, [limite]);
+
+  // El bloqueo es por email + IP: con otro email se puede intentar ya. Si vuelve
+  // al bloqueado no se re-bloquea acá, el backend responde 429 de nuevo.
+  useEffect(() => {
+    if (limite && normalizarEmail(email) !== limite.email) setLimite(null);
+  }, [email, limite]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setLimite(null);
     setRechazoDesactivada('');
     // El motivo se borra recién al intentar entrar, no al montar: al cerrar la
     // sesión el login se monta dos veces (la navegación de ProtectedRoute y
@@ -46,6 +74,16 @@ export function Login() {
       // rechazo del login, no una sesión vencida: se muestra el message tal cual.
       if (isApiError(err, 'CUENTA_DESACTIVADA')) {
         setRechazoDesactivada(err.message);
+        return;
+      }
+      if (isApiError(err) && err.status === 429) {
+        // Se lee del body: sin message, err.message es un "Error 429" genérico.
+        const { message, reintentarEn } = err.data ?? {};
+        setLimite({
+          texto: typeof message === 'string' && message ? message : TEXTO_LIMITE,
+          email: normalizarEmail(email),
+          hasta: typeof reintentarEn === 'number' && reintentarEn > 0 ? Date.now() + reintentarEn * 1000 : null,
+        });
         return;
       }
       setError(err.message || 'Email o contraseña incorrectos');
@@ -91,6 +129,11 @@ export function Login() {
             {rechazoDesactivada && (
               <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
                 {rechazoDesactivada}
+              </div>
+            )}
+            {limite && (
+              <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
+                {limite.texto}
               </div>
             )}
             {error && (
@@ -141,8 +184,8 @@ export function Login() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" isLoading={isLoading}>
-              Ingresar
+            <Button type="submit" className="w-full" isLoading={isLoading} disabled={enEspera}>
+              {enEspera ? 'Esperá para volver a intentar' : 'Ingresar'}
             </Button>
           </form>
         </Card>
