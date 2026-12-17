@@ -17,6 +17,8 @@ import { Mail, Lock } from 'lucide-react';
 // Respaldo por si el 429 llega sin message.
 const TEXTO_LIMITE = 'Demasiados intentos fallidos. Probá de nuevo en unos minutos.';
 
+const normalizarEmail = (email: string) => email.trim().toLowerCase();
+
 export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,28 +27,34 @@ export function Login() {
   const [desactivada, setDesactivada] = useState(() => leerMotivoLogout() === 'CUENTA_DESACTIVADA');
   // message del 403 CUENTA_DESACTIVADA al intentar entrar.
   const [rechazoDesactivada, setRechazoDesactivada] = useState('');
-  // 429 por demasiados intentos: el aviso y, si vino reintentarEn, hasta cuándo
-  // (en ms) queda deshabilitado el botón. Solo en memoria: recargar lo limpia.
-  const [limite, setLimite] = useState('');
-  const [bloqueadoHasta, setBloqueadoHasta] = useState<number | null>(null);
+  // 429 por demasiados intentos: el aviso, el email (normalizado) que lo recibió
+  // y, si vino reintentarEn, hasta cuándo (en ms) queda deshabilitado el botón.
+  // Solo en memoria: recargar lo limpia.
+  const [limite, setLimite] = useState<{ texto: string; email: string; hasta: number | null } | null>(null);
+  const enEspera = !!limite?.hasta;
   const navigate = useNavigate();
 
   // Se compara contra el reloj en vez de usar un único setTimeout: con el celular
   // suspendido los timers se frenan y el botón tardaría de más en volver.
   useEffect(() => {
-    if (bloqueadoHasta === null) return;
+    const hasta = limite?.hasta;
+    if (!hasta) return;
     const id = setInterval(() => {
-      if (Date.now() < bloqueadoHasta) return;
-      setBloqueadoHasta(null);
-      setLimite('');
+      if (Date.now() >= hasta) setLimite(null);
     }, 500);
     return () => clearInterval(id);
-  }, [bloqueadoHasta]);
+  }, [limite]);
+
+  // El bloqueo es por email + IP: con otro email se puede intentar ya. Si vuelve
+  // al bloqueado no se re-bloquea acá, el backend responde 429 de nuevo.
+  useEffect(() => {
+    if (limite && normalizarEmail(email) !== limite.email) setLimite(null);
+  }, [email, limite]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setLimite('');
+    setLimite(null);
     setRechazoDesactivada('');
     // El motivo se borra recién al intentar entrar, no al montar: al cerrar la
     // sesión el login se monta dos veces (la navegación de ProtectedRoute y
@@ -71,10 +79,11 @@ export function Login() {
       if (isApiError(err) && err.status === 429) {
         // Se lee del body: sin message, err.message es un "Error 429" genérico.
         const { message, reintentarEn } = err.data ?? {};
-        setLimite(typeof message === 'string' && message ? message : TEXTO_LIMITE);
-        if (typeof reintentarEn === 'number' && reintentarEn > 0) {
-          setBloqueadoHasta(Date.now() + reintentarEn * 1000);
-        }
+        setLimite({
+          texto: typeof message === 'string' && message ? message : TEXTO_LIMITE,
+          email: normalizarEmail(email),
+          hasta: typeof reintentarEn === 'number' && reintentarEn > 0 ? Date.now() + reintentarEn * 1000 : null,
+        });
         return;
       }
       setError(err.message || 'Email o contraseña incorrectos');
@@ -124,7 +133,7 @@ export function Login() {
             )}
             {limite && (
               <div role="alert" className="rounded-lg bg-alerta-suave px-4 py-3 text-sm text-alerta-oscuro border border-alerta-borde">
-                {limite}
+                {limite.texto}
               </div>
             )}
             {error && (
@@ -175,8 +184,8 @@ export function Login() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" isLoading={isLoading} disabled={bloqueadoHasta !== null}>
-              {bloqueadoHasta !== null ? 'Esperá para volver a intentar' : 'Ingresar'}
+            <Button type="submit" className="w-full" isLoading={isLoading} disabled={enEspera}>
+              {enEspera ? 'Esperá para volver a intentar' : 'Ingresar'}
             </Button>
           </form>
         </Card>
