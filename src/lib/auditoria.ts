@@ -211,7 +211,7 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
       const minutos = num(m.minutos);
       const causa = intentos !== null ? plural(intentos, 'intento fallido', 'intentos fallidos') : 'demasiados intentos fallidos';
       const espera = minutos !== null ? plural(minutos, 'minuto', 'minutos') : 'unos minutos';
-      return [`Inicio de sesión bloqueado: ${causa}. Bloqueado por ${espera}.`];
+      return ['Inicio de sesión bloqueado en la cuenta de ', afectado, `: ${causa}. Bloqueado por ${espera}.`];
     }
     case 'OFICIOS_CARGADOS': {
       const ids = strs(m.categoriaIds);
