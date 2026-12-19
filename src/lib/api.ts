@@ -697,6 +697,17 @@ export async function cancelOrder(orderId: string, motivo?: string) {
   });
 }
 
+// Tanda N. Solo el CLIENTE dueño, con el pedido EN_PROGRESO: desiste de la
+// propuesta aceptada (queda CANCELADA, desenlace CANCELADO_POR_CLIENTE), el pedido
+// vuelve a ABIERTO y las rechazadas automáticamente vuelven a PENDIENTE.
+// Motivo obligatorio (hasta 500). 409 si el pedido ya no está en progreso.
+export async function reabrirPedido(orderId: string, motivo: string) {
+  return apiFetch<{ estado: string }>(`/orders/${orderId}/reabrir`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo: motivo.trim() }),
+  });
+}
+
 // Límites del backend (se recortan y no pueden quedar vacíos).
 export const LIMITES_PEDIDO = { titulo: 120, descripcion: 2000, barrio: 60 } as const;
 

@@ -4,6 +4,7 @@ import {
   cancelOrder,
   editarPedido,
   isApiError,
+  reabrirPedido,
   LIMITES_PEDIDO,
   type EdicionPedido,
   type OrderDetalle,
@@ -120,6 +121,90 @@ export function CancelarPedidoModal({
             disabled={largo > LIMITE_MOTIVO_CANCELACION}
           >
             {publicarOtro ? 'Cancelar y publicar otro' : 'Cancelar pedido'}
+          </Button>
+        </div>
+      </form>
+    </FormModal>
+  );
+}
+
+// ─── Elegir otra propuesta con el pedido EN_PROGRESO (cliente, Tanda N) ─────
+// Motivo obligatorio: lo recibe el especialista que estaba aceptado. 409: el
+// pedido ya no está en progreso (se finalizó, se canceló o el especialista se retiró).
+
+export function ElegirOtraModal({
+  pedidoId,
+  onClose,
+  onReabierto,
+  onConflicto,
+}: {
+  pedidoId: string;
+  onClose: () => void;
+  onReabierto: () => void;
+  // El pedido cambió: la página lo relee y muestra el mensaje.
+  onConflicto: (mensaje: string) => void;
+}) {
+  const [motivo, setMotivo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const largo = motivo.trim().length;
+  const invalido = largo === 0 || largo > LIMITE_MOTIVO_CANCELACION;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (invalido) return;
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await reabrirPedido(pedidoId, motivo);
+      onReabierto();
+    } catch (err) {
+      if (isApiError(err) && err.status === 409) {
+        onConflicto('Este pedido ya no está en progreso, así que no pudimos reabrirlo. Fijate abajo cómo quedó.');
+        return;
+      }
+      const mensaje = (err as Error).message || 'No pudimos reabrir el pedido. Probá de nuevo.';
+      if (isApiError(err) && err.status === 400) {
+        onConflicto(mensaje);
+        return;
+      }
+      setError(mensaje);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <FormModal title="Elegir otra propuesta" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <ErrorBox>{error}</ErrorBox>}
+        <p className="text-sm text-texto-medio">
+          El pedido vuelve a estar abierto y las demás propuestas vuelven a estar disponibles. El especialista va a
+          recibir tu motivo.
+        </p>
+        <div>
+          <label htmlFor="motivo-elegir-otra" className="block text-sm font-medium text-texto-cuerpo mb-1">
+            Motivo
+          </label>
+          <textarea
+            id="motivo-elegir-otra"
+            required
+            // Con teclado físico el foco entra al modal; en el celular no, para no tapar el texto.
+            autoFocus={window.matchMedia('(pointer: fine)').matches}
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Contale por qué preferís elegir otra propuesta"
+            disabled={isSubmitting}
+            className={cn(inputClass, 'min-h-[90px]')}
+          />
+          <Contador valor={motivo} max={LIMITE_MOTIVO_CANCELACION} />
+        </div>
+        <div className="flex gap-3">
+          <Button type="button" variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
+            Volver
+          </Button>
+          <Button type="submit" className="flex-1 px-3" isLoading={isSubmitting} disabled={invalido}>
+            Elegir otra propuesta
           </Button>
         </div>
       </form>

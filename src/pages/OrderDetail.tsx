@@ -62,6 +62,7 @@ import {
   CancelarPedidoModal,
   EditarBloqueadoModal,
   EditarPedidoModal,
+  ElegirOtraModal,
   PedidoCanceladoAviso,
 } from '@/components/pedido/GestionPedido';
 import { Avatar } from '@/components/ui/Avatar';
@@ -114,6 +115,8 @@ export function OrderDetail() {
   const [isReactivating, setIsReactivating] = useState(false);
   const [reactivateError, setReactivateError] = useState('');
   const [finalizarOpen, setFinalizarOpen] = useState(false);
+  // CLIENTE dueño, EN_PROGRESO: desistir de la propuesta aceptada.
+  const [elegirOtraOpen, setElegirOtraOpen] = useState(false);
   const [cambioRubroOpen, setCambioRubroOpen] = useState(false);
   const [cancelandoSolicitud, setCancelandoSolicitud] = useState(false);
   const [solicitudError, setSolicitudError] = useState('');
@@ -620,14 +623,41 @@ export function OrderDetail() {
             <p className="font-semibold text-info-oscuro text-sm">Trabajo en progreso</p>
             <p className="text-xs text-info">Cuando esté terminado, podés finalizarlo y calificar.</p>
           </div>
-          <Button
-            size="sm"
-            className="flex-shrink-0 w-full sm:w-auto"
-            onClick={() => setFinalizarOpen(true)}
-          >
-            Finalizar trabajo
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto">
+            <Button
+              variant="accion"
+              size="sm"
+              onClick={() => {
+                setAvisoPedido('');
+                setElegirOtraOpen(true);
+              }}
+            >
+              Elegir otra propuesta
+            </Button>
+            <Button size="sm" onClick={() => setFinalizarOpen(true)}>
+              Finalizar trabajo
+            </Button>
+          </div>
         </div>
+      )}
+
+      {elegirOtraOpen && id && (
+        <ElegirOtraModal
+          pedidoId={id}
+          onClose={() => setElegirOtraOpen(false)}
+          onReabierto={() => {
+            setElegirOtraOpen(false);
+            setAvisoOk(true);
+            setAvisoPedido('Tu pedido volvió a estar abierto. Ya podés elegir otra propuesta.');
+            recargarPedido();
+          }}
+          onConflicto={(mensaje) => {
+            setElegirOtraOpen(false);
+            setAvisoOk(false);
+            setAvisoPedido(mensaje);
+            recargarPedido();
+          }}
+        />
       )}
 
       {isOwner && order.estado === OrderStatus.FINALIZADO && (
