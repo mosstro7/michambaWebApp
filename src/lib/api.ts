@@ -486,6 +486,7 @@ export const ACCIONES_AUDITORIA = [
   'FOTO_BORRADA',
   'FOTO_MODERADA',
   'TRABAJO_ABANDONADO',
+  'PROPUESTA_DESISTIDA',
   'PROPUESTA_ENVIADA',
   'PROPUESTA_EDITADA',
   'PROPUESTA_RETIRADA',
@@ -551,6 +552,8 @@ export interface ItemAuditoria {
     especialistasRechazados?: UsuarioAuditoria[];
     // PEDIDO_CANCELADO de un ABIERTO y PEDIDO_DADO_DE_BAJA.
     especialistasAfectados?: UsuarioAuditoria[];
+    // PROPUESTA_DESISTIDA y TRABAJO_ABANDONADO (Tanda N).
+    especialistasRevividos?: UsuarioAuditoria[];
   } | null;
   metadata: Record<string, unknown> | null;
 }
