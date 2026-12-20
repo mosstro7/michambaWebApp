@@ -606,8 +606,25 @@ export async function getCategories() {
   return apiFetch<{ id: string; nombre: string }[]>('/categories', {}, { auth: false });
 }
 
-export async function acceptProposal(id: string) {
-  return apiFetch<{ id: string; estado: string; pedidoId?: string }>(`/proposals/${id}/accept`, { method: 'PATCH' });
+// Tanda N2: versionVista es la versión que el cliente tiene en pantalla (la "v2" de
+// la tarjeta o del panel del chat). Si el especialista la editó después, 409
+// PROPUESTA_ACTUALIZADA y no se acepta nada (ver propuestaActualizada).
+export async function acceptProposal(id: string, versionVista: number | null | undefined) {
+  return apiFetch<{ id: string; estado: string; pedidoId?: string }>(`/proposals/${id}/accept`, {
+    method: 'PATCH',
+    body: JSON.stringify(versionVista != null ? { versionVista } : {}),
+  });
+}
+
+// El 409 PROPUESTA_ACTUALIZADA de acceptProposal, con los datos vigentes que trae en
+// data.propuesta. null si el error es otro.
+export function propuestaActualizada(err: unknown): { version?: number; precio?: number } | null {
+  if (!isApiError(err, 'PROPUESTA_ACTUALIZADA')) return null;
+  const p = (err.data?.propuesta ?? {}) as { version?: unknown; precio?: unknown };
+  return {
+    version: typeof p.version === 'number' ? p.version : undefined,
+    precio: typeof p.precio === 'number' ? p.precio : undefined,
+  };
 }
 
 export async function updateProposal(id: string, precio: number, mensaje: string) {
