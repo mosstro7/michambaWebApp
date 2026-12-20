@@ -1595,7 +1595,8 @@ function ProposalCard({
           : isAceptada
           ? 'border-primario-claro bg-primario-suave/40'
           : isRechazada
-          ? 'opacity-50'
+          ? // Atenuada con colores que pasan AA (con opacity el texto no llegaba a 4,5:1).
+            'bg-superficie-suave shadow-none text-texto-secundario'
           : isAbandonada
           ? 'border-error-borde'
           : isRetirada || isCerradaPorCancelacion
@@ -1618,6 +1619,7 @@ function ProposalCard({
             apellido={especialista?.apellido}
             src={especialista?.fotoUrl ?? undefined}
             size="md"
+            className={isRechazada ? 'grayscale' : undefined}
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -1646,7 +1648,7 @@ function ProposalCard({
               </span>
             )}
           </div>
-          <span className="text-base font-bold text-texto">
+          <span className={cn('text-base font-bold', isRechazada ? 'text-texto-secundario' : 'text-texto')}>
             {formatCurrency(proposal.precioOferta)}
           </span>
         </div>
