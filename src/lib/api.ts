@@ -486,6 +486,7 @@ export const ACCIONES_AUDITORIA = [
   'FOTO_BORRADA',
   'FOTO_MODERADA',
   'TRABAJO_ABANDONADO',
+  'PROPUESTA_DESISTIDA',
   'PROPUESTA_ENVIADA',
   'PROPUESTA_EDITADA',
   'PROPUESTA_RETIRADA',
@@ -551,6 +552,8 @@ export interface ItemAuditoria {
     especialistasRechazados?: UsuarioAuditoria[];
     // PEDIDO_CANCELADO de un ABIERTO y PEDIDO_DADO_DE_BAJA.
     especialistasAfectados?: UsuarioAuditoria[];
+    // PROPUESTA_DESISTIDA y TRABAJO_ABANDONADO (Tanda N).
+    especialistasRevividos?: UsuarioAuditoria[];
   } | null;
   metadata: Record<string, unknown> | null;
 }
@@ -603,8 +606,25 @@ export async function getCategories() {
   return apiFetch<{ id: string; nombre: string }[]>('/categories', {}, { auth: false });
 }
 
-export async function acceptProposal(id: string) {
-  return apiFetch<{ id: string; estado: string; pedidoId?: string }>(`/proposals/${id}/accept`, { method: 'PATCH' });
+// Tanda N2: versionVista es la versión que el cliente tiene en pantalla (la "v2" de
+// la tarjeta o del panel del chat). Si el especialista la editó después, 409
+// PROPUESTA_ACTUALIZADA y no se acepta nada (ver propuestaActualizada).
+export async function acceptProposal(id: string, versionVista: number | null | undefined) {
+  return apiFetch<{ id: string; estado: string; pedidoId?: string }>(`/proposals/${id}/accept`, {
+    method: 'PATCH',
+    body: JSON.stringify(versionVista != null ? { versionVista } : {}),
+  });
+}
+
+// El 409 PROPUESTA_ACTUALIZADA de acceptProposal, con los datos vigentes que trae en
+// data.propuesta. null si el error es otro.
+export function propuestaActualizada(err: unknown): { version?: number; precio?: number } | null {
+  if (!isApiError(err, 'PROPUESTA_ACTUALIZADA')) return null;
+  const p = (err.data?.propuesta ?? {}) as { version?: unknown; precio?: unknown };
+  return {
+    version: typeof p.version === 'number' ? p.version : undefined,
+    precio: typeof p.precio === 'number' ? p.precio : undefined,
+  };
 }
 
 export async function updateProposal(id: string, precio: number, mensaje: string) {
@@ -694,6 +714,17 @@ export async function cancelOrder(orderId: string, motivo?: string) {
   return apiFetch<{ estado: string }>(`/orders/${orderId}/cancel`, {
     method: 'PATCH',
     body: JSON.stringify(texto ? { motivo: texto } : {}),
+  });
+}
+
+// Tanda N. Solo el CLIENTE dueño, con el pedido EN_PROGRESO: desiste de la
+// propuesta aceptada (queda CANCELADA, desenlace CANCELADO_POR_CLIENTE), el pedido
+// vuelve a ABIERTO y las rechazadas automáticamente vuelven a PENDIENTE.
+// Motivo obligatorio (hasta 500). 409 si el pedido ya no está en progreso.
+export async function reabrirPedido(orderId: string, motivo: string) {
+  return apiFetch<{ estado: string }>(`/orders/${orderId}/reabrir`, {
+    method: 'PATCH',
+    body: JSON.stringify({ motivo: motivo.trim() }),
   });
 }
 

@@ -255,7 +255,7 @@ export interface ResenaChat {
 // PEDIDO_DADO_DE_BAJA: con pedidoId. tipo sigue siendo string: uno nuevo no rompe la campana.
 // MENSAJE_NUEVO: con chatId y pedidoId; una sola no leída por chat, y se marca
 // leída sola cuando el usuario abre el chat.
-export type TipoNotificacion = 'AVISO_ADMIN' | 'PEDIDO_DADO_DE_BAJA' | 'PEDIDO_CANCELADO' | 'MENSAJE_NUEVO' | (string & {});
+export type TipoNotificacion = 'AVISO_ADMIN' | 'PEDIDO_DADO_DE_BAJA' | 'PEDIDO_CANCELADO' | 'MENSAJE_NUEVO' | 'PROPUESTA_DESISTIDA' | 'PROPUESTA_REVIVIDA' | (string & {});
 
 export interface Notificacion {
   id: string;

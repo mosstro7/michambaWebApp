@@ -23,7 +23,7 @@ export function AvisoAlerta({
       <AlertTriangle size={18} className="flex-shrink-0 mt-0.5 text-error" aria-hidden="true" />
       <div className="min-w-0">
         <p className="text-sm font-bold text-error-fuerte">{titulo}</p>
-        {detalle && <p className="text-xs text-error-fuerte/80 mt-0.5">{detalle}</p>}
+        {detalle && <p className="text-xs text-error-fuerte mt-0.5">{detalle}</p>}
       </div>
     </div>
   );

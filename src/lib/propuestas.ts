@@ -1,4 +1,12 @@
 import { OrderStatus, ProposalStatus, type CanceladoPor, type DesenlaceTrabajo } from '@/types';
+import { formatCurrency } from '@/utils';
+
+// Aviso del 409 PROPUESTA_ACTUALIZADA: el especialista la editó después de que el
+// cliente la vio. No se aceptó nada.
+export function textoPropuestaActualizada({ version, precio }: { version?: number; precio?: number }) {
+  const datos = [version !== undefined && `v${version}`, precio !== undefined && formatCurrency(precio)].filter(Boolean);
+  return `El especialista actualizó su propuesta${datos.length ? ` (${datos.join(': ')})` : ''}. Revisala antes de aceptar.`;
+}
 
 type PropuestaEstado = { estado: ProposalStatus | string; desenlace?: DesenlaceTrabajo | null };
 

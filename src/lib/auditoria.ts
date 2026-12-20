@@ -37,6 +37,7 @@ export const GRUPOS_AUDITORIA: { id: GrupoAuditoria; label: string; acciones: Ac
       'PROPUESTA_RECHAZADA',
       'PROPUESTA_REACTIVADA',
       'PROPUESTA_ACEPTADA',
+      'PROPUESTA_DESISTIDA',
       'TRABAJO_ABANDONADO',
     ],
   },
@@ -180,6 +181,16 @@ function especialistasAfectados(resueltos: UsuarioAuditoria[] | undefined, ids: 
   return [` · ${plural(cantidad, uno, varios)}`, ...(lista.length ? [': ', ...listaUsuarios(lista)] : [])];
 }
 
+// Tanda N: al reabrirse el pedido, las rechazadas automáticamente vuelven a PENDIENTE.
+function propuestasRevividas(resueltos: UsuarioAuditoria[] | undefined, ids: unknown): ParteFrase[] {
+  return especialistasAfectados(
+    resueltos,
+    ids,
+    'propuesta volvió a estar en evaluación',
+    'propuestas volvieron a estar en evaluación',
+  );
+}
+
 export function armarFrase(item: ItemAuditoria, categoria: (id: string) => string): ParteFrase[] {
   const m = item.metadata ?? {};
   const u = item.usuarios ?? {};
@@ -303,8 +314,19 @@ export function armarFrase(item: ItemAuditoria, categoria: (id: string) => strin
         pedido,
         ' después de ser aceptado',
         reabierto ? ' · el pedido volvió a estar abierto' : '',
+        ...propuestasRevividas(u.especialistasRevividos, m.propuestasRevividas),
       ];
     }
+    case 'PROPUESTA_DESISTIDA':
+      return [
+        actor,
+        ' desistió de la propuesta de ',
+        persona(u.especialistaId, 'un especialista'),
+        ' en ',
+        pedido,
+        ' · el pedido volvió a estar abierto',
+        ...propuestasRevividas(u.especialistasRevividos, m.propuestasRevividas),
+      ];
     case 'PROPUESTA_ENVIADA':
       return [
         actor,

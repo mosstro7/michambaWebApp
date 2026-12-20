@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, Megaphone, MessageCircle } from 'lucide-react';
+import { Bell, ChevronDown, Megaphone, MessageCircle, RotateCcw, UserX, type LucideIcon } from 'lucide-react';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { Notificacion } from '@/types';
 import { cn, tiempoRelativo as timeAgo } from '@/utils';
@@ -14,6 +14,12 @@ function esLarga(n: Notificacion) {
   return n.contenido.length > LARGO_RECORTE || n.contenido.includes('\n');
 }
 
+// Tanda N: llevan ícono en lugar del punto de no leída.
+const ICONO_TIPO: Partial<Record<string, LucideIcon>> = {
+  PROPUESTA_REVIVIDA: RotateCcw,
+  PROPUESTA_DESISTIDA: UserX,
+};
+
 // Rutas de App.tsx: /chats/:id, /order/:id, /profile y /admin.
 // AVISO_ADMIN no tiene destino: se lee completo en el panel (se despliega).
 // PEDIDO_DADO_DE_BAJA, FOTO_QUITADA y RESENA_OCULTADA traen pedidoId y van al pedido. Un tipo desconocido sin
@@ -26,6 +32,8 @@ function esLarga(n: Notificacion) {
 // CALIFICACION_RECIBIDA (solo al especialista) va a su perfil público, donde
 // están las reseñas, aunque traiga pedidoId. PEDIDO_FINALIZADO y
 // PEDIDO_CANCELADO invitan a reseñar "desde el chat": van al chat o al pedido.
+// PROPUESTA_DESISTIDA y PROPUESTA_REVIVIDA traen pedidoId y, si hay chat, chatId:
+// misma regla, al chat o al pedido.
 function targetPath(n: Notificacion): string | null {
   if (n.tipo === 'AVISO_ADMIN') return null;
   if (n.tipo === 'CALIFICACION_RECIBIDA') return `/especialistas/${n.usuarioId}`;
@@ -151,6 +159,7 @@ export function NotificationBell() {
                 const larga = sinDestino && esLarga(n);
                 const expandida = expandidas.has(n.id);
                 const esAviso = n.tipo === 'AVISO_ADMIN';
+                const IconoTipo = ICONO_TIPO[n.tipo];
                 return (
                 <li key={n.id} data-tipo={n.tipo}>
                   <button
@@ -167,6 +176,12 @@ export function NotificationBell() {
                       <MessageCircle
                         size={16}
                         className={cn('mt-0.5 flex-shrink-0', n.leido ? 'text-icono' : 'text-primario-medio fill-primario-tenue')}
+                        aria-hidden="true"
+                      />
+                    ) : IconoTipo ? (
+                      <IconoTipo
+                        size={16}
+                        className={cn('mt-0.5 flex-shrink-0', n.leido ? 'text-icono' : 'text-primario-medio')}
                         aria-hidden="true"
                       />
                     ) : (

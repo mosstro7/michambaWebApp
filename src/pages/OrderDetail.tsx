@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   getOrder,
@@ -13,6 +13,7 @@ import {
   crearSolicitud,
   cancelarSolicitud,
   isApiError,
+  propuestaActualizada,
   type OrderDetalle,
   type Solicitud,
 } from '@/lib/api';
@@ -62,11 +63,12 @@ import {
   CancelarPedidoModal,
   EditarBloqueadoModal,
   EditarPedidoModal,
+  ElegirOtraModal,
   PedidoCanceladoAviso,
 } from '@/components/pedido/GestionPedido';
 import { Avatar } from '@/components/ui/Avatar';
 import { OficioChips } from '@/components/ui/CategoryMultiSelect';
-import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible } from '@/lib/propuestas';
+import { esAbandonada, esCanceladaPorCliente, esCerradaPorCancelacion, estadoVisible, textoPropuestaActualizada } from '@/lib/propuestas';
 import { AvisoAlerta, AvisoCierrePorCancelacion, AvisoTrabajoCancelado } from '@/components/ui/AvisoCierrePorCancelacion';
 import { EstimacionRango } from '@/components/pedido/EstimacionPrecio';
 import { RatingStars } from '@/components/ui/Resenas';
@@ -114,6 +116,8 @@ export function OrderDetail() {
   const [isReactivating, setIsReactivating] = useState(false);
   const [reactivateError, setReactivateError] = useState('');
   const [finalizarOpen, setFinalizarOpen] = useState(false);
+  // CLIENTE dueño, EN_PROGRESO: desistir de la propuesta aceptada.
+  const [elegirOtraOpen, setElegirOtraOpen] = useState(false);
   const [cambioRubroOpen, setCambioRubroOpen] = useState(false);
   const [cancelandoSolicitud, setCancelandoSolicitud] = useState(false);
   const [solicitudError, setSolicitudError] = useState('');
@@ -286,10 +290,18 @@ export function OrderDetail() {
       .catch((err) => console.error('[OrderDetail] getOrder tras crear propuesta:', err));
   };
 
-  const handleAcceptProposal = async (proposalId: string) => {
+  const handleAcceptProposal = async (proposalId: string, versionVista: number | null) => {
     try {
-      await acceptProposal(proposalId);
+      await acceptProposal(proposalId, versionVista);
     } catch (err) {
+      // 409 PROPUESTA_ACTUALIZADA: se espera la relectura, así la tarjeta ya muestra
+      // la versión nueva cuando aparece el aviso y el botón vuelve a habilitarse.
+      if (propuestaActualizada(err) && id) {
+        await getOrder(id)
+          .then(setOrder)
+          .catch((e) => console.error('[OrderDetail] getOrder:', e));
+        throw err;
+      }
       // 409: otra aceptación ganó, la propuesta ya fue procesada o el
       // especialista fue desactivado (ESPECIALISTA_INACTIVO). 400: la propuesta
       // ya no está pendiente. En todos los casos el pedido cambió: se relee
@@ -620,14 +632,41 @@ export function OrderDetail() {
             <p className="font-semibold text-info-oscuro text-sm">Trabajo en progreso</p>
             <p className="text-xs text-info">Cuando esté terminado, podés finalizarlo y calificar.</p>
           </div>
-          <Button
-            size="sm"
-            className="flex-shrink-0 w-full sm:w-auto"
-            onClick={() => setFinalizarOpen(true)}
-          >
-            Finalizar trabajo
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto">
+            <Button
+              variant="accion"
+              size="sm"
+              onClick={() => {
+                setAvisoPedido('');
+                setElegirOtraOpen(true);
+              }}
+            >
+              Elegir otra propuesta
+            </Button>
+            <Button size="sm" onClick={() => setFinalizarOpen(true)}>
+              Finalizar trabajo
+            </Button>
+          </div>
         </div>
+      )}
+
+      {elegirOtraOpen && id && (
+        <ElegirOtraModal
+          pedidoId={id}
+          onClose={() => setElegirOtraOpen(false)}
+          onReabierto={() => {
+            setElegirOtraOpen(false);
+            setAvisoOk(true);
+            setAvisoPedido('Tu pedido volvió a estar abierto. Ya podés elegir otra propuesta.');
+            recargarPedido();
+          }}
+          onConflicto={(mensaje) => {
+            setElegirOtraOpen(false);
+            setAvisoOk(false);
+            setAvisoPedido(mensaje);
+            recargarPedido();
+          }}
+        />
       )}
 
       {isOwner && order.estado === OrderStatus.FINALIZADO && (
@@ -656,7 +695,7 @@ export function OrderDetail() {
                   canceladoPor={order.canceladoPor}
                   canAccept={order.estado === OrderStatus.ABIERTO}
                   existingChat={chats.find((c) => c.especialistaId === proposal.especialistaId)}
-                  onAccept={() => handleAcceptProposal(proposal.id)}
+                  onAccept={(versionVista) => handleAcceptProposal(proposal.id, versionVista)}
                   onReject={() => handleRejectProposal(proposal.id)}
                   onChat={() => handleChatWithSpecialist(proposal)}
                 />
@@ -1486,12 +1525,23 @@ function ProposalCard({
   canceladoPor?: CanceladoPor | null;
   canAccept: boolean;
   existingChat?: Chat;
-  onAccept: () => Promise<void>;
+  // Recibe la versión que muestra la tarjeta.
+  onAccept: (versionVista: number | null) => Promise<void>;
   onReject: () => Promise<void>;
   onChat: () => Promise<void>;
 }) {
   const [isAccepting, setIsAccepting] = useState(false);
   const [acceptError, setAcceptError] = useState('');
+  // El especialista editó la propuesta después de que el cliente la vio. Recibe el
+  // foco: el botón lo pierde al deshabilitarse, y el siguiente Tab vuelve a "Aceptar".
+  const [avisoActualizada, setAvisoActualizada] = useState('');
+  const avisoActualizadaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!avisoActualizada) return;
+    // Centrado: el scroll del foco lo dejaba tapado por la TabBar en el celular.
+    avisoActualizadaRef.current?.focus({ preventScroll: true });
+    avisoActualizadaRef.current?.scrollIntoView({ block: 'center' });
+  }, [avisoActualizada]);
   const [isStartingChat, setIsStartingChat] = useState(false);
   const [chatError, setChatError] = useState('');
   const [rejectConfirmOpen, setRejectConfirmOpen] = useState(false);
@@ -1500,10 +1550,16 @@ function ProposalCard({
 
   const handleAccept = async () => {
     setAcceptError('');
+    setAvisoActualizada('');
     setIsAccepting(true);
     try {
-      await onAccept();
+      await onAccept(displayVersion);
     } catch (err: any) {
+      const actualizada = propuestaActualizada(err);
+      if (actualizada) {
+        setAvisoActualizada(textoPropuestaActualizada(actualizada));
+        return;
+      }
       setAcceptError(err.message || 'Error al aceptar la propuesta');
     } finally {
       setIsAccepting(false);
@@ -1565,7 +1621,8 @@ function ProposalCard({
           : isAceptada
           ? 'border-primario-claro bg-primario-suave/40'
           : isRechazada
-          ? 'opacity-50'
+          ? // Atenuada con colores que pasan AA (con opacity el texto no llegaba a 4,5:1).
+            'bg-superficie-suave shadow-none text-texto-secundario'
           : isAbandonada
           ? 'border-error-borde'
           : isRetirada || isCerradaPorCancelacion
@@ -1588,6 +1645,7 @@ function ProposalCard({
             apellido={especialista?.apellido}
             src={especialista?.fotoUrl ?? undefined}
             size="md"
+            className={isRechazada ? 'grayscale' : undefined}
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -1616,7 +1674,7 @@ function ProposalCard({
               </span>
             )}
           </div>
-          <span className="text-base font-bold text-texto">
+          <span className={cn('text-base font-bold', isRechazada ? 'text-texto-secundario' : 'text-texto')}>
             {formatCurrency(proposal.precioOferta)}
           </span>
         </div>
@@ -1640,6 +1698,17 @@ function ProposalCard({
         </CuentaDesactivadaAviso>
       )}
 
+      {avisoActualizada && isPendiente && (
+        <div
+          ref={avisoActualizadaRef}
+          role="alert"
+          tabIndex={-1}
+          className="flex items-start gap-2 rounded-lg bg-alerta-suave px-3 py-2.5 mb-3 text-sm text-alerta-oscuro border border-alerta-borde outline-none focus-visible:ring-2 focus-visible:ring-foco"
+        >
+          <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+          {avisoActualizada}
+        </div>
+      )}
       {acceptError && <p className="text-xs text-error-texto mb-3">{acceptError}</p>}
       {chatError && <p className="text-xs text-error-texto mb-3">{chatError}</p>}
 

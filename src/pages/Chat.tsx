@@ -9,6 +9,7 @@ import {
   createReport,
   cancelOrder,
   isApiError,
+  propuestaActualizada,
 } from '@/lib/api';
 import { CuentaDesactivadaAviso, CuentaDesactivadaBadge } from '@/components/ui/CuentaDesactivada';
 import { useAuthStore } from '@/store/authStore';
@@ -27,6 +28,7 @@ import {
   esCerradaPorCancelacion,
   estadoVisible,
   textoCierrePorCancelacion,
+  textoPropuestaActualizada,
 } from '@/lib/propuestas';
 import { AvisoCierrePorCancelacion } from '@/components/ui/AvisoCierrePorCancelacion';
 import {
@@ -646,6 +648,8 @@ function ProposalPanelContent({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState('');
+  // El especialista editó la propuesta después de que el cliente la vio.
+  const [avisoActualizada, setAvisoActualizada] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelMotivo, setCancelMotivo] = useState('');
   const [cancelSuccess, setCancelSuccess] = useState<{ title: string; description: string } | null>(null);
@@ -657,17 +661,22 @@ function ProposalPanelContent({
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
   const isCliente = userRole === Role.CLIENTE;
   const isEspecialista = userRole === Role.ESPECIALISTA;
-  const isEnProgreso = pedido?.estado === OrderStatus.EN_PROGRESO;
+  // El trabajo en curso es el de la propuesta aceptada: en los chats de los demás
+  // especialistas del pedido no van "Finalizar trabajo" ni "Cancelar trabajo".
+  const esTrabajoEnCurso =
+    pedido?.estado === OrderStatus.EN_PROGRESO && proposal.estado === ProposalStatus.ACEPTADA;
   const badge = panelBadge(proposal, userRole, pedido?.estado, canceladoPor);
   const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
 
   const runAction = async () => {
     if (!confirmAction) return;
     setActionError('');
+    setAvisoActualizada('');
     setIsSubmitting(true);
     try {
       if (confirmAction === 'accept') {
-        await acceptProposal(proposal.id);
+        // La misma versión que muestran el panel y la confirmación.
+        await acceptProposal(proposal.id, proposal.version);
         setSuccessMessage('Oferta aceptada');
       } else if (confirmAction === 'reject') {
         await updateProposalStatus(proposal.id, ProposalStatus.RECHAZADA);
@@ -678,6 +687,13 @@ function ProposalPanelContent({
       }
       setConfirmAction(null);
     } catch (err: any) {
+      const actualizada = propuestaActualizada(err);
+      if (actualizada) {
+        setAvisoActualizada(textoPropuestaActualizada(actualizada));
+        setConfirmAction(null);
+        onRecargar();
+        return;
+      }
       setActionError(err.message || 'No se pudo completar la acción');
       // 409: otra aceptación ganó, la propuesta ya fue procesada o el
       // especialista fue desactivado (ESPECIALISTA_INACTIVO). 400: ya no está
@@ -761,6 +777,12 @@ function ProposalPanelContent({
         </div>
       )}
 
+      {avisoActualizada && isPendiente && (
+        <div role="alert" className="rounded-lg bg-alerta-suave px-3 py-2.5 text-sm text-alerta-oscuro border border-alerta-borde">
+          {avisoActualizada}
+        </div>
+      )}
+
       {actionError && (
         <div className="rounded-lg bg-error-suave px-3 py-2 text-xs text-error-fuerte border border-error-borde">
           {actionError}
@@ -826,7 +848,7 @@ function ProposalPanelContent({
         </Button>
       )}
 
-      {isEnProgreso && isCliente && (
+      {esTrabajoEnCurso && isCliente && (
         <Button
           className="w-full"
           onClick={() => setFinalizarOpen(true)}
@@ -835,7 +857,7 @@ function ProposalPanelContent({
         </Button>
       )}
 
-      {isEnProgreso && (
+      {esTrabajoEnCurso && (
         <Button
           variant="danger"
           className="w-full mt-1"
@@ -933,7 +955,11 @@ function ProposalPanelContent({
       {confirmAction && (
         <ConfirmModal
           title={CONFIRM_TEXT[confirmAction].title}
-          description={CONFIRM_TEXT[confirmAction].description}
+          description={
+            confirmAction === 'accept'
+              ? `Vas a aceptar ${proposal.version != null ? `la versión ${proposal.version} por ` : ''}${formatCurrency(proposal.precioOferta)}. ${CONFIRM_TEXT.accept.description}`
+              : CONFIRM_TEXT[confirmAction].description
+          }
           confirmLabel={CONFIRM_TEXT[confirmAction].confirmLabel}
           danger={CONFIRM_TEXT[confirmAction].danger}
           aceptar={CONFIRM_TEXT[confirmAction].aceptar}
