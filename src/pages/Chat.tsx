@@ -657,7 +657,10 @@ function ProposalPanelContent({
   const isPendiente = proposal.estado === ProposalStatus.PENDIENTE;
   const isCliente = userRole === Role.CLIENTE;
   const isEspecialista = userRole === Role.ESPECIALISTA;
-  const isEnProgreso = pedido?.estado === OrderStatus.EN_PROGRESO;
+  // El trabajo en curso es el de la propuesta aceptada: en los chats de los demás
+  // especialistas del pedido no van "Finalizar trabajo" ni "Cancelar trabajo".
+  const esTrabajoEnCurso =
+    pedido?.estado === OrderStatus.EN_PROGRESO && proposal.estado === ProposalStatus.ACEPTADA;
   const badge = panelBadge(proposal, userRole, pedido?.estado, canceladoPor);
   const cerradaPorCancelacion = esCerradaPorCancelacion(proposal);
 
@@ -826,7 +829,7 @@ function ProposalPanelContent({
         </Button>
       )}
 
-      {isEnProgreso && isCliente && (
+      {esTrabajoEnCurso && isCliente && (
         <Button
           className="w-full"
           onClick={() => setFinalizarOpen(true)}
@@ -835,7 +838,7 @@ function ProposalPanelContent({
         </Button>
       )}
 
-      {isEnProgreso && (
+      {esTrabajoEnCurso && (
         <Button
           variant="danger"
           className="w-full mt-1"
