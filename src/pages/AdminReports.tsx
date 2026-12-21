@@ -122,7 +122,7 @@ export function AdminReports() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-texto-cuerpo max-w-xs">
-                        <span className="line-clamp-2">{r.motivo}</span>
+                        <span className="break-words">{r.motivo}</span>
                       </td>
                       <td className="px-4 py-3">
                         <Link
